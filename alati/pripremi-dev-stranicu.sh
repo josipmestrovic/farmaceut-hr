@@ -112,6 +112,11 @@ fi
 
 wp_dev plugin activate woocommerce
 
+# WooCommerce nakon aktivacije postavi _wc_activation_redirect.
+# Prvi WP-CLI poziv koji učita wp-admin tada napravi wp_safe_redirect i izađe
+# bez poruke, pa se naredba ne izvrši. Obriši transient prije aktivacije teme.
+wp_dev transient delete _wc_activation_redirect >/dev/null || true
+
 WC_LANG_DIR="$FARMACEUT_DEV_DIR/wp-content/languages/plugins"
 mkdir -p "$WC_LANG_DIR"
 if [ ! -f "$WC_LANG_DIR/woocommerce-hr.mo" ]; then
@@ -121,6 +126,11 @@ if [ ! -f "$WC_LANG_DIR/woocommerce-hr.mo" ]; then
 	fi
 fi
 wp_dev theme activate farmaceut
+AKTIVNA_TEMA=$(wp_dev option get stylesheet)
+if [ "$AKTIVNA_TEMA" != "farmaceut" ]; then
+	echo "Tema farmaceut nije aktivna (aktivna: ${AKTIVNA_TEMA})." >&2
+	exit 1
+fi
 wp_dev plugin activate farmaceut-cjenik
 
 # WooCommerce stranice, valuta i hrvatski prikaz cijena.

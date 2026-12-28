@@ -106,6 +106,8 @@ PR je gotov i spreman za merge tek kad je **sve** ispunjeno:
 
 Dok ovo nije ispunjeno, nastavi popravljati; ne prijavljuj PR kao gotov.
 
+Pad CI-ja nikad ne smije visjeti. Čim CI i Bugbot završe, a nešto je palo, popravak ima prednost pred svim ostalim poslom, uključujući i nove poruke od farmabota.
+
 ## Referentni stari repo (inspiracija)
 
 Privatni repo [josipmestrovic/farmaceut-webshop](https://github.com/josipmestrovic/farmaceut-webshop) je stari, napušteni prvi pokušaj webshopa. To nije živi kod. Umjesto njega napravljen je ovaj novi repo `farmaceut-hr`. Zadnji push u stari repo je 17. 9. 2026.
