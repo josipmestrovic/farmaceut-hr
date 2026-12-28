@@ -293,7 +293,7 @@ function farmaceut_blagajna_spremi_dodatke( int $narudzba_id ): void {
 		return;
 	}
 
-	if ( isset( $_POST['farmaceut_paketomat'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( farmaceut_blagajna_odabran_paketomat() && isset( $_POST['farmaceut_paketomat'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$paketomat = sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		if ( '' !== $paketomat ) {
 			$narudzba->update_meta_data( '_farmaceut_paketomat', $paketomat );
@@ -460,6 +460,137 @@ function farmaceut_ucitaj_blagajnu(): void {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_blagajnu', 30 );
+
+/**
+ * Sadržaj popupa detalja narudžbe.
+ *
+ * @return string
+ */
+function farmaceut_blagajna_detalji_html(): string {
+	$farmaceut_sazetak = farmaceut_blagajna_sazetak();
+	$farmaceut_broj    = (int) $farmaceut_sazetak['broj'];
+
+	ob_start();
+	?>
+	<div class="preklop__sadrzaj blagajna-popup" data-blagajna-detalji-sadrzaj>
+		<p class="blagajna-sazetak__red">
+			<span><?php echo esc_html( sprintf( 'Međuzbroj (%1$d %2$s)', $farmaceut_broj, farmaceut_kosarica_mnozina_proizvoda( $farmaceut_broj ) ) ); ?></span>
+			<strong><?php echo wp_kses_post( wc_price( (float) $farmaceut_sazetak['meduzbroj'] ) ); ?></strong>
+		</p>
+		<?php if ( (float) $farmaceut_sazetak['popust_proizvoda'] > 0 ) : ?>
+			<p class="blagajna-sazetak__red blagajna-sazetak__red--popust">
+				<span><?php esc_html_e( 'Popust na proizvode', 'farmaceut' ); ?></span>
+				<strong><?php echo wp_kses_post( wc_price( -1 * (float) $farmaceut_sazetak['popust_proizvoda'] ) ); ?></strong>
+			</p>
+		<?php endif; ?>
+		<?php foreach ( $farmaceut_sazetak['kuponi'] as $farmaceut_kupon ) : ?>
+			<p class="blagajna-sazetak__red blagajna-sazetak__red--popust">
+				<span>
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: coupon code */
+							__( 'Popust (kod %s)', 'farmaceut' ),
+							strtoupper( (string) $farmaceut_kupon['kod'] )
+						)
+					);
+					?>
+				</span>
+				<strong><?php echo wp_kses_post( wc_price( -1 * (float) $farmaceut_kupon['iznos'] ) ); ?></strong>
+			</p>
+		<?php endforeach; ?>
+		<p class="blagajna-sazetak__red">
+			<span><?php esc_html_e( 'Dostava', 'farmaceut' ); ?></span>
+			<strong>
+				<?php
+				if ( (float) $farmaceut_sazetak['dostava'] <= 0 ) {
+					esc_html_e( 'Besplatno', 'farmaceut' );
+				} else {
+					echo wp_kses_post( wc_price( (float) $farmaceut_sazetak['dostava'] ) );
+				}
+				?>
+			</strong>
+		</p>
+		<?php if ( (float) $farmaceut_sazetak['naknada'] > 0 ) : ?>
+			<p class="blagajna-sazetak__red">
+				<span><?php esc_html_e( 'Naknada za pouzeće', 'farmaceut' ); ?></span>
+				<strong><?php echo wp_kses_post( wc_price( (float) $farmaceut_sazetak['naknada'] ) ); ?></strong>
+			</p>
+		<?php endif; ?>
+		<p class="blagajna-sazetak__red">
+			<span><?php esc_html_e( 'PDV', 'farmaceut' ); ?></span>
+			<span><?php esc_html_e( 'uključen u cijenu', 'farmaceut' ); ?></span>
+		</p>
+		<p class="blagajna-sazetak__ukupno">
+			<span><?php esc_html_e( 'Ukupna cijena:', 'farmaceut' ); ?></span>
+			<strong data-blagajna-ukupno><?php echo wp_kses_post( wc_price( (float) $farmaceut_sazetak['ukupno'] ) ); ?></strong>
+		</p>
+		<button class="gumb" type="button" data-preklop-zatvori><?php esc_html_e( 'Nastavi s narudžbom', 'farmaceut' ); ?></button>
+	</div>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
+ * Sadržaj popupa proizvoda na blagajni.
+ *
+ * @return string
+ */
+function farmaceut_blagajna_proizvodi_html(): string {
+	$farmaceut_sazetak = farmaceut_blagajna_sazetak();
+
+	ob_start();
+	?>
+	<div class="preklop__sadrzaj blagajna-popup" data-blagajna-proizvodi-sadrzaj>
+		<?php
+		if ( WC()->cart ) {
+			foreach ( WC()->cart->get_cart() as $farmaceut_kljuc => $farmaceut_stavka ) {
+				$farmaceut_proizvod = isset( $farmaceut_stavka['data'] ) && $farmaceut_stavka['data'] instanceof WC_Product ? $farmaceut_stavka['data'] : null;
+				if ( ! $farmaceut_proizvod ) {
+					continue;
+				}
+				$farmaceut_kolicina = isset( $farmaceut_stavka['quantity'] ) ? (int) $farmaceut_stavka['quantity'] : 1;
+				$farmaceut_cijena   = farmaceut_kosarica_cijena( $farmaceut_proizvod, 'current' );
+				?>
+				<article class="blagajna-stavka" data-kljuc="<?php echo esc_attr( (string) $farmaceut_kljuc ); ?>">
+					<span class="blagajna-stavka__slika"><?php echo wp_kses_post( $farmaceut_proizvod->get_image( 'woocommerce_gallery_thumbnail' ) ); ?></span>
+					<div class="blagajna-stavka__podaci">
+						<p class="blagajna-stavka__naziv"><?php echo esc_html( $farmaceut_proizvod->get_name() ); ?></p>
+						<p class="blagajna-stavka__jedinicna"><?php echo esc_html( (string) $farmaceut_kolicina ); ?> × <?php echo wp_kses_post( wc_price( $farmaceut_cijena ) ); ?></p>
+						<p class="blagajna-stavka__cijena"><?php echo wp_kses_post( wc_price( $farmaceut_cijena * $farmaceut_kolicina ) ); ?></p>
+					</div>
+					<div class="blagajna-stavka__kolicina">
+						<button type="button" data-blagajna-manje aria-label="<?php esc_attr_e( 'Smanji količinu', 'farmaceut' ); ?>"><?php farmaceut_ikona( 'minus.svg', 18, 18 ); ?></button>
+						<span><?php echo esc_html( (string) $farmaceut_kolicina ); ?></span>
+						<button type="button" data-blagajna-vise aria-label="<?php esc_attr_e( 'Povećaj količinu', 'farmaceut' ); ?>"><?php farmaceut_ikona( 'plus.svg', 18, 18 ); ?></button>
+					</div>
+				</article>
+				<?php
+			}
+		}
+		?>
+		<p class="blagajna-sazetak__ukupno">
+			<span><?php esc_html_e( 'Ukupna cijena:', 'farmaceut' ); ?></span>
+			<strong data-blagajna-ukupno><?php echo wp_kses_post( wc_price( (float) $farmaceut_sazetak['ukupno'] ) ); ?></strong>
+		</p>
+		<button class="gumb" type="button" data-preklop-zatvori><?php esc_html_e( 'Nastavi s narudžbom', 'farmaceut' ); ?></button>
+	</div>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
+ * Nakon ažuriranja blagajne zamijeni sadržaj popupa svježim iznosima.
+ *
+ * @param array<string,string> $fragmenti Checkout fragments.
+ * @return array<string,string>
+ */
+function farmaceut_blagajna_fragmenti( array $fragmenti ): array {
+	$fragmenti['[data-blagajna-detalji-sadrzaj]']   = farmaceut_blagajna_detalji_html();
+	$fragmenti['[data-blagajna-proizvodi-sadrzaj]'] = farmaceut_blagajna_proizvodi_html();
+	return $fragmenti;
+}
+add_filter( 'woocommerce_update_order_review_fragments', 'farmaceut_blagajna_fragmenti' );
 
 /**
  * HTML stranice blagajne za testove.

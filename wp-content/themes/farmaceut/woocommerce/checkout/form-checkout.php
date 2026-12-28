@@ -312,7 +312,7 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 							}
 							?>
 							<label class="blagajna-opcija<?php echo $farmaceut_oznaceno ? ' blagajna-opcija--odabrana' : ''; ?>">
-								<input class="shipping_method" type="radio" name="shipping_method[<?php echo esc_attr( (string) $farmaceut_indeks ); ?>]" value="<?php echo esc_attr( $farmaceut_id ); ?>" <?php checked( $farmaceut_oznaceno ); ?> data-paketomat="<?php echo $farmaceut_je_paket ? '1' : '0'; ?>">
+								<input class="shipping_method" type="radio" name="shipping_method[<?php echo esc_attr( (string) $farmaceut_indeks ); ?>]" data-index="<?php echo esc_attr( (string) $farmaceut_indeks ); ?>" id="shipping_method_<?php echo esc_attr( (string) $farmaceut_indeks ); ?>_<?php echo esc_attr( sanitize_title( $farmaceut_id ) ); ?>" value="<?php echo esc_attr( $farmaceut_id ); ?>" <?php checked( $farmaceut_oznaceno ); ?> data-paketomat="<?php echo $farmaceut_je_paket ? '1' : '0'; ?>">
 								<span class="blagajna-opcija__tijelo">
 									<span class="blagajna-opcija__naziv"><?php echo esc_html( $farmaceut_naziv ); ?></span>
 									<span class="blagajna-opcija__rok"><?php echo esc_html( $farmaceut_je_paket ? __( '1 – 5 radnih dana', 'farmaceut' ) : __( '1 – 3 radna dana', 'farmaceut' ) ); ?></span>

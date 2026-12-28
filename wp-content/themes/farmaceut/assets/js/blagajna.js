@@ -37,10 +37,9 @@
 				cilj.innerHTML = izvor.innerHTML;
 			}
 		});
-		var detaljiUkupno = document.querySelector('#blagajna-detalji .blagajna-sazetak__ukupno strong');
-		if (detaljiUkupno) {
-			detaljiUkupno.innerHTML = izvor.innerHTML;
-		}
+		document.querySelectorAll('#blagajna-detalji .blagajna-sazetak__ukupno strong, #blagajna-proizvodi .blagajna-sazetak__ukupno strong').forEach(function (cilj) {
+			cilj.innerHTML = izvor.innerHTML;
+		});
 		var dostava = document.querySelector('[data-blagajna-dostava-iznos]');
 		var besplatno = forma.querySelector('[data-blagajna-besplatno]');
 		if (besplatno && dostava) {

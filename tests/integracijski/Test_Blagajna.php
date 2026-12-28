@@ -139,11 +139,60 @@ class Test_Blagajna extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Paketomat se sprema samo kad je odabrana dostava na paketomat.
+	 */
+	public function test_paketomat_se_ne_sprema_uz_dostavu_na_adresu() {
+		$narudzba = wc_create_order();
+		$this->assertInstanceOf( WC_Order::class, $narudzba );
+
+		$_POST['shipping_method']     = array( 'flat_rate:1' );
+		$_POST['farmaceut_paketomat'] = 'GLS Zagreb';
+		farmaceut_blagajna_spremi_dodatke( $narudzba->get_id() );
+
+		$spremljena = wc_get_order( $narudzba->get_id() );
+		$this->assertInstanceOf( WC_Order::class, $spremljena );
+		$this->assertSame( '', (string) $spremljena->get_meta( '_farmaceut_paketomat' ) );
+
+		$_POST['shipping_method'] = array( 'paketomat' );
+		farmaceut_blagajna_spremi_dodatke( $narudzba->get_id() );
+
+		$spremljena = wc_get_order( $narudzba->get_id() );
+		$this->assertInstanceOf( WC_Order::class, $spremljena );
+		$this->assertSame( 'GLS Zagreb', (string) $spremljena->get_meta( '_farmaceut_paketomat' ) );
+
+		unset( $_POST['shipping_method'], $_POST['farmaceut_paketomat'] );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Fragmenti popupa nose aktualni sažetak nakon promjene dostave.
+	 */
+	public function test_fragmenti_popupa_nose_sazetak() {
+		$proizvod = $this->proizvod( '12' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$fragmenti = farmaceut_blagajna_fragmenti( array() );
+		$sazetak   = farmaceut_blagajna_sazetak();
+
+		$this->assertArrayHasKey( '[data-blagajna-detalji-sadrzaj]', $fragmenti );
+		$this->assertArrayHasKey( '[data-blagajna-proizvodi-sadrzaj]', $fragmenti );
+		$this->assertStringContainsString( 'data-blagajna-detalji-sadrzaj', $fragmenti['[data-blagajna-detalji-sadrzaj]'] );
+		$this->assertStringContainsString( 'Dostava', $fragmenti['[data-blagajna-detalji-sadrzaj]'] );
+		$ukupno = html_entity_decode( wp_strip_all_tags( wc_price( (float) $sazetak['ukupno'] ) ), ENT_QUOTES, 'UTF-8' );
+		$this->assertStringContainsString( $ukupno, html_entity_decode( wp_strip_all_tags( $fragmenti['[data-blagajna-detalji-sadrzaj]'] ), ENT_QUOTES, 'UTF-8' ) );
+		$this->assertStringContainsString( 'data-blagajna-proizvodi-sadrzaj', $fragmenti['[data-blagajna-proizvodi-sadrzaj]'] );
+		$this->assertStringContainsString( 'Blagajna test', $fragmenti['[data-blagajna-proizvodi-sadrzaj]'] );
+		$this->assertStringContainsString( $ukupno, html_entity_decode( wp_strip_all_tags( $fragmenti['[data-blagajna-proizvodi-sadrzaj]'] ), ENT_QUOTES, 'UTF-8' ) );
+	}
+
+	/**
 	 * Klasični shortcode zamjenjuje blok blagajne.
 	 */
 	public function test_sadrzaj_koristi_klasicni_obrazac() {
 		$izvor = (string) file_get_contents( get_template_directory() . '/inc/blagajna.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- lokalni kod teme.
 		$this->assertStringContainsString( '[woocommerce_checkout]', $izvor );
+		$obrazac = (string) file_get_contents( get_template_directory() . '/woocommerce/checkout/form-checkout.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- lokalni kod teme.
+		$this->assertStringContainsString( 'data-index=', $obrazac );
 		$this->assertFileExists( get_template_directory() . '/woocommerce/checkout/form-checkout.php' );
 		$this->assertFileExists( get_template_directory() . '/woocommerce/checkout/payment.php' );
 		$this->assertFileExists( get_template_directory() . '/template-parts/popup-blagajna-izlaz.php' );
