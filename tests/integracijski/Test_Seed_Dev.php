@@ -120,6 +120,20 @@ class Test_Seed_Dev extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Lokalne postavke vraćaju testni IBAN za potvrdu narudžbe.
+	 */
+	public function test_lokalne_postavke_spremaju_bacs_racun() {
+		delete_option( 'woocommerce_bacs_accounts' );
+
+		farmaceut_dev_lokalne_postavke();
+
+		$racuni = get_option( 'woocommerce_bacs_accounts' );
+		$this->assertIsArray( $racuni );
+		$this->assertSame( 'HR1234567890123456789', $racuni[0]['iban'] );
+		$this->assertSame( 'Farmaceut d.o.o.', $racuni[0]['account_name'] );
+	}
+
+	/**
 	 * Staging dodaj ne uključuje načine plaćanja.
 	 */
 	public function test_staging_dodaj_ne_mijenja_placanje() {
@@ -136,13 +150,15 @@ class Test_Seed_Dev extends WP_UnitTestCase {
 			)
 		);
 
-		$prije_cod  = get_option( 'woocommerce_cod_settings' );
-		$prije_bacs = get_option( 'woocommerce_bacs_settings' );
+		$prije_cod    = get_option( 'woocommerce_cod_settings' );
+		$prije_bacs   = get_option( 'woocommerce_bacs_settings' );
+		$prije_racuni = get_option( 'woocommerce_bacs_accounts' );
 
 		farmaceut_dev_dodaj( false );
 
 		$this->assertSame( $prije_cod, get_option( 'woocommerce_cod_settings' ) );
 		$this->assertSame( $prije_bacs, get_option( 'woocommerce_bacs_settings' ) );
+		$this->assertSame( $prije_racuni, get_option( 'woocommerce_bacs_accounts' ) );
 		$this->assertGreaterThan( 0, wc_get_product_id_by_sku( 'FARM-DEV-VITC' ) );
 
 		farmaceut_dev_ukloni();

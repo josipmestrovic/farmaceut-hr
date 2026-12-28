@@ -15,10 +15,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: farmaceut-staging
-  cancel-in-progress: false
-
 jobs:
   samo-main:
     name: Provjeri da je grana main
@@ -34,6 +30,9 @@ jobs:
     name: Testni proizvodi na stagingu
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency:
+      group: farmaceut-staging
+      cancel-in-progress: false
 
     steps:
       - name: Preuzmi kod
