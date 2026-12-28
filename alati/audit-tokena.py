@@ -163,23 +163,30 @@ def css_datoteke() -> list[Path]:
 
 
 def bez_ugnijezdenih_blokova(tijelo: str) -> str:
-    """Makni ugniježđena pravila, a zadrži deklaracije roditelja i iste pomake."""
-    znakovi: list[str] = []
-    dubina = 0
-    for znak in tijelo:
-        if znak == "{":
-            dubina += 1
-            znakovi.append(" ")
+    """Makni ugniježđena pravila i njihove selektore, a zadrži deklaracije roditelja."""
+    znakovi = list(tijelo)
+    indeks = 0
+    while indeks < len(znakovi):
+        if znakovi[indeks] != "{":
+            indeks += 1
             continue
-        if znak == "}":
-            if dubina:
+        # Selektor ugniježđenog pravila nije deklaracija, iako sadrži dvotočku.
+        natrag = indeks - 1
+        while natrag >= 0 and znakovi[natrag] not in ";{}":
+            if znakovi[natrag] != "\n":
+                znakovi[natrag] = " "
+            natrag -= 1
+        dubina = 1
+        znakovi[indeks] = " "
+        indeks += 1
+        while indeks < len(znakovi) and dubina:
+            if znakovi[indeks] == "{":
+                dubina += 1
+            elif znakovi[indeks] == "}":
                 dubina -= 1
-            znakovi.append(" ")
-            continue
-        if dubina:
-            znakovi.append("\n" if znak == "\n" else " ")
-        else:
-            znakovi.append(znak)
+            if znakovi[indeks] != "\n":
+                znakovi[indeks] = " "
+            indeks += 1
     return "".join(znakovi)
 
 
