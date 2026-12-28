@@ -24,6 +24,9 @@ $farmaceut_recenzije    = (int) $farmaceut_proizvod->get_review_count();
 $farmaceut_moze         = $farmaceut_proizvod->is_purchasable() && $farmaceut_proizvod->is_in_stock();
 $farmaceut_varijacije   = farmaceut_kartica_varijacije( $farmaceut_proizvod );
 $farmaceut_klasa_cijene = $farmaceut_cijene['akcija'] ? ' kartica-proizvoda__cijena--akcija' : '';
+$farmaceut_razina       = isset( $args['naslov_razina'] ) ? (int) $args['naslov_razina'] : 2;
+$farmaceut_razina       = in_array( $farmaceut_razina, array( 2, 3 ), true ) ? $farmaceut_razina : 2;
+$farmaceut_naslov_tag   = 'h' . (string) $farmaceut_razina;
 ?>
 <article class="kartica-proizvoda">
 	<a class="kartica-proizvoda__medij" href="<?php echo esc_url( $farmaceut_url ); ?>">
@@ -58,9 +61,15 @@ $farmaceut_klasa_cijene = $farmaceut_cijene['akcija'] ? ' kartica-proizvoda__cij
 		<?php endif; ?>
 	</a>
 	<div class="kartica-proizvoda__sadrzaj">
-		<h2 class="kartica-proizvoda__naslov">
-			<a href="<?php echo esc_url( $farmaceut_url ); ?>"><?php echo esc_html( $farmaceut_proizvod->get_name() ); ?></a>
-		</h2>
+		<?php if ( 3 === $farmaceut_razina ) : ?>
+			<h3 class="kartica-proizvoda__naslov">
+				<a href="<?php echo esc_url( $farmaceut_url ); ?>"><?php echo esc_html( $farmaceut_proizvod->get_name() ); ?></a>
+			</h3>
+		<?php else : ?>
+			<h2 class="kartica-proizvoda__naslov">
+				<a href="<?php echo esc_url( $farmaceut_url ); ?>"><?php echo esc_html( $farmaceut_proizvod->get_name() ); ?></a>
+			</h2>
+		<?php endif; ?>
 		<div class="kartica-proizvoda__ocjena">
 			<?php if ( $farmaceut_recenzije > 0 ) : ?>
 				<span class="kartica-proizvoda__prosjek"><?php echo esc_html( number_format_i18n( $farmaceut_ocjena, 1 ) ); ?></span>
