@@ -1,7 +1,7 @@
 <?php
 /**
  * Template Name: Dizajn sustav
- * Pregled tokena, gumba, polja, modala i toasta.
+ * Pregled tokena, gumba i polja.
  *
  * @package Farmaceut
  */
@@ -39,14 +39,6 @@ get_header();
 		<div class="polje polje--onemoguceno">
 			<label class="polje__natpis" for="dizajn-polje-off"><?php esc_html_e( 'Title', 'farmaceut' ); ?></label>
 			<input class="polje__unos" id="dizajn-polje-off" type="text" placeholder="<?php esc_attr_e( 'Placeholder text', 'farmaceut' ); ?>" disabled>
-		</div>
-	</section>
-
-	<section>
-		<h2><?php esc_html_e( 'Modal i toast', 'farmaceut' ); ?></h2>
-		<div class="dizajn-sustav__red">
-			<button type="button" class="gumb" data-farmaceut-modal-otvori><?php esc_html_e( 'Otvori modal', 'farmaceut' ); ?></button>
-			<button type="button" class="gumb gumb--outline" data-farmaceut-toast="<?php esc_attr_e( 'Toast text', 'farmaceut' ); ?>"><?php esc_html_e( 'Prikaži toast', 'farmaceut' ); ?></button>
 		</div>
 	</section>
 </main>

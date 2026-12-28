@@ -133,7 +133,7 @@ Ciklus nakon pusha:
 - Čim je PR merge-ready (Bugbot i svi CI zeleni, bez Bugbot komentara, bez konflikata), farmabot ga odmah mergea običnim merge commitom.
 - Nakon mergea, bez pitanja Josipa, kreće sljedeći korak roadmapa. Roadmap je u `untracked-docs/road map/farmaceut`: koraci 01–15 za MVP, plus lista želja. Svaki korak je zaseban mali PR iz svježeg `main`.
 - Figma ima prednost pred roadmapom. Kad se ne slažu, vrijedi Figma.
-- Prvi sljedeći korak je PR 01, design system: tokeni 1:1 iz Figma varijabli, font Google Sans Flex self-hosted, gumbi, inputi, modal/toast shell. Ranija zabrana da se ne ide na korak 01 više ne vrijedi.
+- Prvi sljedeći korak je PR 01, design system: tokeni 1:1 iz Figma varijabli, font Google Sans Flex self-hosted, gumbi i inputi. Ljuska modala i toasta nije u PR 01. Ide kao zaseban mali PR odmah uz korak 10 (mini-cart / dodano u košaricu), gdje se prvi put stvarno koristi. Ranija zabrana da se ne ide na korak 01 više ne vrijedi.
 - Josip radi hands-free i ništa ne klika. Ne traži njegovo dopuštenje po PR-u.
 - Ostalo ostaje: Figma i Note anotacije su biblija, nema hardkodiranih stilova, Playwright na 360/768/1280, pad CI-ja ima prednost nad svime, agent ne mergea i ne deploya.
 

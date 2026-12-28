@@ -46,7 +46,7 @@ function farmaceut_verzija_datoteke( $relativna ) {
 }
 
 /**
- * Učitava tokene, osnovne stilove, komponente i ljusku sučelja.
+ * Učitava tokene, osnovne stilove i komponente.
  */
 function farmaceut_ucitaj_stilove() {
 	$uri = get_template_directory_uri();
@@ -68,13 +68,6 @@ function farmaceut_ucitaj_stilove() {
 		$uri . '/assets/css/komponente.css',
 		array( 'farmaceut-glavni' ),
 		farmaceut_verzija_datoteke( '/assets/css/komponente.css' )
-	);
-	wp_enqueue_script(
-		'farmaceut-ui-shell',
-		$uri . '/assets/js/ui-shell.js',
-		array(),
-		farmaceut_verzija_datoteke( '/assets/js/ui-shell.js' ),
-		true
 	);
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_stilove' );

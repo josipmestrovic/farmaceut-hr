@@ -274,7 +274,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Brand Information Block | `1648:42197` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42197) | Blok podataka o brendu. | nije još implementirano |
 | Expert Profile | `1648:42150` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42150) | Profil stručnjaka. | nije još implementirano |
 | Reward Credit Balance | `1682:64494` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1682-64494) | Stanje nagradnog kredita. | nije još implementirano |
-| Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | `.toast` i `assets/js/ui-shell.js` |
+| Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | nije još implementirano; ide uz korak 10 |
 | Footer / Mobile | `121:1363` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=121-1363) | Podnožje, mobilni. Nije dijete sekcije Sections. | nije još implementirano |
 | Footer / Desktop | `1441:19177` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1441-19177) | Podnožje, desktop. Nije dijete sekcije Sections. | nije još implementirano |
 | Blog Post Carousel / Mobile | `901:8970` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=901-8970) | Karusel blog objava, mobilni. | nije još implementirano |

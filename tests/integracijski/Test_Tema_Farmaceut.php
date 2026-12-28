@@ -77,10 +77,6 @@ class Test_Tema_Farmaceut extends WP_UnitTestCase {
 			wp_style_is( 'farmaceut-komponente', 'enqueued' ),
 			'Tema mora učitati stil farmaceut-komponente.'
 		);
-		$this->assertTrue(
-			wp_script_is( 'farmaceut-ui-shell', 'enqueued' ),
-			'Tema mora učitati skriptu farmaceut-ui-shell.'
-		);
 
 		$stilovi = wp_styles();
 		$this->assertSame( array( 'farmaceut-tokeni' ), $stilovi->registered['farmaceut-glavni']->deps );
