@@ -319,6 +319,22 @@
 	background: var(--pozadina-kosarica-rok);
 }
 
+.kosarica-obavijesti-wc {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	margin-bottom: var(--razmak-300);
+}
+
+.kosarica-poruka--greska {
+	background: var(--boja-red-150);
+	color: var(--boja-red-700);
+}
+
+.kosarica-poruka--obavijest {
+	background: var(--boja-gray-150);
+}
+
 .kosarica-poruka span {
 	display: flex;
 	flex-direction: column;

@@ -60,16 +60,12 @@ class Test_Kosarica extends WP_UnitTestCase {
 		$roditelj = new WC_Product_Variable();
 		$roditelj->set_name( 'Košarica varijacija' );
 		$roditelj->set_status( 'publish' );
-		$roditelj->set_attributes(
-			array(
-				'okus' => array(
-					'name'         => 'okus',
-					'value'        => 'tamna|mlijecna',
-					'is_visible'   => true,
-					'is_variation' => true,
-				),
-			)
-		);
+		$atribut = new WC_Product_Attribute();
+		$atribut->set_name( 'okus' );
+		$atribut->set_options( array( 'tamna', 'mlijecna' ) );
+		$atribut->set_visible( true );
+		$atribut->set_variation( true );
+		$roditelj->set_attributes( array( $atribut ) );
 		$roditelj->save();
 
 		$varijacija = new WC_Product_Variation();
@@ -228,6 +224,98 @@ class Test_Kosarica extends WP_UnitTestCase {
 		$this->assertTrue( farmaceut_kosarica_primijeni_kupon( 'zima20' ) );
 		$this->assertTrue( farmaceut_kosarica_primijeni_kupon( 'ljeto20' ) );
 		$this->assertSame( array( 'ljeto20' ), array_values( WC()->cart->get_applied_coupons() ) );
+	}
+
+	/**
+	 * Neispravan kod ne smije skinuti već primijenjeni popust.
+	 */
+	public function test_neuspjeli_kupon_zadrzava_postojeci() {
+		$proizvod = $this->proizvod( '20' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$kupon = new WC_Coupon();
+		$kupon->set_code( 'zima20' );
+		$kupon->set_discount_type( 'fixed_cart' );
+		$kupon->set_amount( 2 );
+		$kupon->save();
+
+		$this->assertTrue( farmaceut_kosarica_primijeni_kupon( 'zima20' ) );
+		$this->assertFalse( farmaceut_kosarica_primijeni_kupon( 'nepostojeci-kod' ) );
+		$this->assertSame( array( 'zima20' ), array_values( WC()->cart->get_applied_coupons() ) );
+		$this->assertSame( 'zima20', farmaceut_kosarica_primijenjeni_kupon() );
+	}
+
+	/**
+	 * Ukupna cijena prati retke sažetka i ne uključuje dostavu.
+	 */
+	public function test_ukupno_ne_ukljucuje_dostavu() {
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$zona     = WC_Shipping_Zones::get_zone( 0 );
+		$instanca = $zona->add_shipping_method( 'flat_rate' );
+		update_option(
+			'woocommerce_flat_rate_' . $instanca . '_settings',
+			array(
+				'title'      => 'Dostava',
+				'tax_status' => 'none',
+				'cost'       => '5',
+			)
+		);
+
+		if ( WC()->customer ) {
+			WC()->customer->set_billing_country( 'HR' );
+			WC()->customer->set_shipping_country( 'HR' );
+		}
+
+		WC()->cart->calculate_shipping();
+		WC()->cart->calculate_totals();
+
+		$sazetak = farmaceut_kosarica_sazetak();
+		$stavke  = (float) WC()->cart->get_cart_contents_total() + (float) WC()->cart->get_cart_contents_tax();
+
+		$this->assertGreaterThan( 0, (float) WC()->cart->get_shipping_total() );
+		$this->assertEqualsWithDelta( $stavke, (float) $sazetak['ukupno'], 0.001 );
+		$this->assertEqualsWithDelta( (float) WC()->cart->get_total( 'edit' ) - (float) WC()->cart->get_shipping_total() - (float) WC()->cart->get_shipping_tax(), (float) $sazetak['ukupno'], 0.001 );
+
+		$zona->delete_shipping_method( $instanca );
+	}
+
+	/**
+	 * WooCommerce obavijest ostaje vidljiva na stranici košarice.
+	 */
+	public function test_obavijest_kosarice_je_vidljiva() {
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+		wc_add_notice( 'Količina je smanjena zbog zalihe.', 'error' );
+
+		$html = $this->html_kosarice();
+
+		$this->assertStringContainsString( 'Količina je smanjena zbog zalihe.', $html );
+		$this->assertStringContainsString( 'data-kosarica-obavijesti-wc', $html );
+		wc_clear_notices();
+	}
+
+	/**
+	 * Gumb za izmjenu nosi trenutne atribute varijacije.
+	 */
+	public function test_promijeni_nosi_trenutne_atribute() {
+		list( $roditelj, $varijacija ) = $this->varijabilni();
+		WC()->cart->add_to_cart( $roditelj->get_id(), 2, $varijacija->get_id(), array( 'attribute_okus' => 'tamna' ) );
+
+		$html = $this->html_kosarice();
+
+		$this->assertMatchesRegularExpression( '/data-kosarica-atributi="[^"]*attribute_okus[^"]*tamna/', $html );
+	}
+
+	/**
+	 * Skriveni paneli i uski dijalog ne smiju izgubiti zadani prikaz.
+	 */
+	public function test_stilovi_skrivaju_panel_i_drze_uski_dijalog() {
+		$preklop = (string) file_get_contents( get_template_directory() . '/assets/css/preklop.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- lokalni CSS teme.
+
+		$this->assertMatchesRegularExpression( '/\.preklop \[hidden\][^{]*\{[^}]*display:\s*none/', $preklop );
+		$this->assertStringContainsString( '.preklop--dijalog.preklop--uski .preklop__okvir', $preklop );
 	}
 
 	/**

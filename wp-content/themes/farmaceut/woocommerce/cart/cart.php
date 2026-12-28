@@ -19,6 +19,7 @@ $farmaceut_dostava = farmaceut_stanje_dostave();
 do_action( 'woocommerce_before_cart' );
 ?>
 <div class="kosarica-stranica" data-kosarica>
+	<?php farmaceut_kosarica_ispisi_obavijesti(); ?>
 	<div class="kosarica-stranica__vrh">
 		<div class="kosarica-stranica__naslov-red">
 			<h1 class="kosarica-stranica__naslov"><?php esc_html_e( 'Košarica', 'farmaceut' ); ?></h1>

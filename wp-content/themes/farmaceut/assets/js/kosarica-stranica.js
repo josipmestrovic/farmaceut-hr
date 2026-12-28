@@ -4,10 +4,52 @@
 	var tekst = window.farmaceutKosaricaStranica || {};
 	var preklop = window.farmaceutPreklop || null;
 	var korijen = document.querySelector('[data-kosarica]');
-	var ceka = 0;
+	var cekanja = {};
+	var cekanjaKolicine = {};
 	var pickerKljuc = '';
+	var redni = 0;
+	var uToku = 0;
+	var krajZahtjeva = Promise.resolve();
+
+	function oznaciBlagajnu(zauzeto) {
+		document.querySelectorAll('[data-kosarica-blagajna]').forEach(function (veza) {
+			if (zauzeto) {
+				veza.setAttribute('aria-disabled', 'true');
+			} else {
+				veza.removeAttribute('aria-disabled');
+			}
+		});
+	}
+
+	function imaCekanje() {
+		return Object.keys(cekanja).length > 0;
+	}
+
+	function pokaziObavijesti(podaciOdgovora) {
+		if (!preklop || !podaciOdgovora) {
+			return;
+		}
+		var popis = podaciOdgovora.obavijesti || [];
+		popis.forEach(function (stavka) {
+			if (stavka && stavka.tekst && stavka.tekst !== podaciOdgovora.poruka) {
+				preklop.toast(stavka.tekst, stavka.tip === 'error');
+			}
+		});
+	}
+
+	function vratiKolicine() {
+		document.querySelectorAll('[data-kosarica-stavka]').forEach(function (stavka) {
+			var kolicina = stavka.getAttribute('data-kolicina') || '1';
+			stavka.removeAttribute('data-kolicina-ceka');
+			var vrijednost = stavka.querySelector('[data-kosarica-picker]');
+			if (vrijednost) {
+				vrijednost.textContent = kolicina;
+			}
+		});
+	}
 
 	function ajax(url, podaci) {
+		var id = ++redni;
 		var tijelo = new URLSearchParams();
 		tijelo.set('nonce', tekst.nonce || '');
 		Object.keys(podaci).forEach(function (kljuc) {
@@ -16,10 +58,9 @@
 		if (korijen) {
 			korijen.classList.add('kosarica-stranica--zauzeta');
 		}
-		document.querySelectorAll('[data-kosarica-blagajna]').forEach(function (veza) {
-			veza.setAttribute('aria-disabled', 'true');
-		});
-		return fetch(url, {
+		uToku += 1;
+		oznaciBlagajnu(true);
+		var posao = fetch(url, {
 			method: 'POST',
 			credentials: 'same-origin',
 			headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
@@ -29,29 +70,54 @@
 				return odgovor.json();
 			})
 			.then(function (podaciOdgovora) {
+				if (id !== redni) {
+					return podaciOdgovora;
+				}
 				if (!podaciOdgovora || !podaciOdgovora.uspjeh) {
+					vratiKolicine();
 					if (preklop) {
 						preklop.toast((podaciOdgovora && podaciOdgovora.poruka) || tekst.greska || '', true);
 					}
+					pokaziObavijesti(podaciOdgovora);
 					return podaciOdgovora;
 				}
 				primijeni(podaciOdgovora);
 				if (podaciOdgovora.poruka && preklop) {
 					preklop.toast(podaciOdgovora.poruka, false);
 				}
+				pokaziObavijesti(podaciOdgovora);
 				return podaciOdgovora;
 			})
 			.catch(function () {
-				if (preklop) {
-					preklop.toast(tekst.greska || '', true);
+				if (id === redni) {
+					vratiKolicine();
+					if (preklop) {
+						preklop.toast(tekst.greska || '', true);
+					}
 				}
+				return { uspjeh: false };
 			})
 			.finally(function () {
+				uToku -= 1;
+				if (uToku > 0) {
+					return;
+				}
+				uToku = 0;
 				var trenutni = document.querySelector('[data-kosarica]');
 				if (trenutni) {
 					trenutni.classList.remove('kosarica-stranica--zauzeta');
 				}
+				oznaciBlagajnu(false);
 			});
+		krajZahtjeva = krajZahtjeva.then(
+			function () {
+				return posao;
+			},
+			function () {
+				return posao;
+			}
+		);
+		return posao;
 	}
 
 	function primijeni(podaci) {
@@ -98,17 +164,52 @@
 		return cvor ? cvor.closest('[data-kosarica-stavka]') : null;
 	}
 
+	function trenutnaKolicina(stavka) {
+		return parseInt(stavka.getAttribute('data-kolicina-ceka') || stavka.getAttribute('data-kolicina') || '1', 10);
+	}
+
+	function posaljiKolicinu(kljuc, kolicina) {
+		return ajax(tekst.kolicina, {
+			kljuc: kljuc,
+			kolicina: String(kolicina),
+		});
+	}
+
 	function postaviKolicinu(stavka, kolicina) {
 		if (!stavka) {
 			return;
 		}
-		window.clearTimeout(ceka);
-		ceka = window.setTimeout(function () {
-			ajax(tekst.kolicina, {
-				kljuc: stavka.getAttribute('data-kljuc') || '',
-				kolicina: String(kolicina),
-			});
+		var kljuc = stavka.getAttribute('data-kljuc') || '';
+		var min = parseInt(stavka.getAttribute('data-min') || '1', 10);
+		var max = parseInt(stavka.getAttribute('data-max') || '10', 10);
+		var sljedeca = Math.max(min, Math.min(max, kolicina));
+		stavka.setAttribute('data-kolicina-ceka', String(sljedeca));
+		var vrijednost = stavka.querySelector('[data-kosarica-picker]');
+		if (vrijednost) {
+			vrijednost.textContent = String(sljedeca);
+		}
+		cekanjaKolicine[kljuc] = sljedeca;
+		window.clearTimeout(cekanja[kljuc]);
+		cekanja[kljuc] = window.setTimeout(function () {
+			delete cekanja[kljuc];
+			var kol = cekanjaKolicine[kljuc];
+			delete cekanjaKolicine[kljuc];
+			posaljiKolicinu(kljuc, kol);
 		}, 250);
+	}
+
+	function isprazniCekanja() {
+		var poslovi = [];
+		Object.keys(cekanja).forEach(function (kljuc) {
+			window.clearTimeout(cekanja[kljuc]);
+			delete cekanja[kljuc];
+			var kol = cekanjaKolicine[kljuc];
+			delete cekanjaKolicine[kljuc];
+			if (kol) {
+				poslovi.push(posaljiKolicinu(kljuc, kol));
+			}
+		});
+		return Promise.all(poslovi);
 	}
 
 	function otvoriPicker(stavka) {
@@ -120,7 +221,7 @@
 		pickerKljuc = stavka.getAttribute('data-kljuc') || '';
 		var min = parseInt(stavka.getAttribute('data-min') || '1', 10);
 		var max = parseInt(stavka.getAttribute('data-max') || '10', 10);
-		var trenutna = parseInt(stavka.getAttribute('data-kolicina') || '1', 10);
+		var trenutna = trenutnaKolicina(stavka);
 		popis.replaceChildren();
 		for (var i = min; i <= max; i += 1) {
 			var red = document.createElement('button');
@@ -138,6 +239,31 @@
 	document.addEventListener('click', function (dogadaj) {
 		var cilj = dogadaj.target;
 		if (!(cilj instanceof Element)) {
+			return;
+		}
+		var blagajna = cilj.closest('[data-kosarica-blagajna]');
+		if (blagajna && (imaCekanje() || uToku > 0 || blagajna.getAttribute('aria-disabled') === 'true')) {
+			dogadaj.preventDefault();
+			var odrediste = blagajna.href;
+			isprazniCekanja()
+				.then(function (ishodi) {
+					var neuspjeh = (ishodi || []).some(function (podaci) {
+						return !podaci || !podaci.uspjeh;
+					});
+					if (neuspjeh) {
+						return null;
+					}
+					return krajZahtjeva;
+				})
+				.then(function (zadnji) {
+					if (zadnji && zadnji.uspjeh === false) {
+						return;
+					}
+					if (imaCekanje() || uToku > 0) {
+						return;
+					}
+					window.location.href = odrediste;
+				});
 			return;
 		}
 		var stavka = stavkaIz(cilj);
@@ -186,11 +312,11 @@
 			return;
 		}
 		if (cilj.closest('[data-kosarica-manje]') && stavka) {
-			postaviKolicinu(stavka, parseInt(stavka.getAttribute('data-kolicina') || '1', 10) - 1);
+			postaviKolicinu(stavka, trenutnaKolicina(stavka) - 1);
 			return;
 		}
 		if (cilj.closest('[data-kosarica-vise]') && stavka) {
-			postaviKolicinu(stavka, parseInt(stavka.getAttribute('data-kolicina') || '1', 10) + 1);
+			postaviKolicinu(stavka, trenutnaKolicina(stavka) + 1);
 			return;
 		}
 		if (cilj.closest('[data-kosarica-picker]') && stavka) {
@@ -199,6 +325,11 @@
 		}
 		var opcija = cilj.closest('[data-kosarica-picker-opcija]');
 		if (opcija && pickerKljuc) {
+			if (cekanja[pickerKljuc]) {
+				window.clearTimeout(cekanja[pickerKljuc]);
+				delete cekanja[pickerKljuc];
+				delete cekanjaKolicine[pickerKljuc];
+			}
 			ajax(tekst.kolicina, {
 				kljuc: pickerKljuc,
 				kolicina: opcija.getAttribute('data-kosarica-picker-opcija') || '1',

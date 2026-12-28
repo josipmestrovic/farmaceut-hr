@@ -351,11 +351,27 @@
 			dogadaj.preventDefault();
 			otvoriOpcije(opcijeGumb);
 			if (opcijeGumb.hasAttribute('data-kosarica-promijeni')) {
+				var atributi = {};
+				try {
+					atributi = JSON.parse(opcijeGumb.getAttribute('data-kosarica-atributi') || '{}');
+				} catch (greskaAtributa) {
+					atributi = {};
+					void greskaAtributa;
+				}
 				opcije.setAttribute('data-kosarica-zamjena', opcijeGumb.getAttribute('data-kosarica-kljuc') || '');
+				opcijeStanje.odabir = atributi && typeof atributi === 'object' ? atributi : {};
 				opcijeStanje.kolicina = parseInt(opcijeGumb.getAttribute('data-kosarica-kolicina') || '1', 10);
+				var spremi = opcije.querySelector('[data-opcija-dodaj]');
+				if (spremi) {
+					spremi.textContent = 'Spremi izmjenu';
+				}
 				osvjeziOpcije();
 			} else if (opcije) {
 				opcije.removeAttribute('data-kosarica-zamjena');
+				var dodajNatpis = opcije.querySelector('[data-opcija-dodaj]');
+				if (dodajNatpis) {
+					dodajNatpis.textContent = 'Dodaj u košaricu';
+				}
 			}
 		}
 		var cip = dogadaj.target.closest('[data-opcija-cip]');

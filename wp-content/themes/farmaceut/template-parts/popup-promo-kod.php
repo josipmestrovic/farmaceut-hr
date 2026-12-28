@@ -11,8 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $farmaceut_kupon = '';
 if ( function_exists( 'WC' ) && WC()->cart ) {
-	$farmaceut_kodovi = WC()->cart->get_applied_coupons();
-	$farmaceut_kupon  = $farmaceut_kodovi ? (string) $farmaceut_kodovi[0] : '';
+	$farmaceut_kupon = farmaceut_kosarica_primijenjeni_kupon();
 }
 ?>
 <div class="preklop preklop--dijalog preklop--uski" id="promo-kod" data-preklop data-promo-kod hidden>

@@ -237,13 +237,86 @@ function farmaceut_kosarica_sazetak(): array {
 		}
 	}
 
+	$ukupno = (float) WC()->cart->get_cart_contents_total();
+	if ( WC()->cart->display_prices_including_tax() ) {
+		$ukupno += (float) WC()->cart->get_cart_contents_tax();
+	}
+
 	return array(
 		'broj'             => (int) WC()->cart->get_cart_contents_count(),
 		'meduzbroj'        => $meduzbroj,
 		'popust_proizvoda' => max( 0, $meduzbroj - $prodajni ),
 		'kuponi'           => $kuponi,
-		'ukupno'           => (float) WC()->cart->get_total( 'edit' ),
+		'ukupno'           => $ukupno,
 	);
+}
+
+/**
+ * Prvi primijenjeni kupon, neovisno o ključevima polja.
+ *
+ * @return string
+ */
+function farmaceut_kosarica_primijenjeni_kupon(): string {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return '';
+	}
+
+	$kodovi = array_values( WC()->cart->get_applied_coupons() );
+
+	return $kodovi ? (string) $kodovi[0] : '';
+}
+
+/**
+ * WooCommerce obavijesti koje stranica košarice mora pokazati.
+ *
+ * @return array<int, array{tip:string,tekst:string}>
+ */
+function farmaceut_kosarica_obavijesti_wc(): array {
+	if ( ! function_exists( 'wc_get_notices' ) ) {
+		return array();
+	}
+
+	$poruke = array();
+	foreach ( array( 'error', 'notice', 'success' ) as $tip ) {
+		foreach ( wc_get_notices( $tip ) as $obavijest ) {
+			$sirovo = is_array( $obavijest ) && isset( $obavijest['notice'] ) ? $obavijest['notice'] : $obavijest;
+			if ( ! is_string( $sirovo ) ) {
+				continue;
+			}
+			$tekst = html_entity_decode( wp_strip_all_tags( $sirovo ), ENT_QUOTES, 'UTF-8' );
+			if ( '' === $tekst ) {
+				continue;
+			}
+			$poruke[] = array(
+				'tip'   => $tip,
+				'tekst' => $tekst,
+			);
+		}
+	}
+
+	return $poruke;
+}
+
+/**
+ * Ispis WooCommerce obavijesti na košarici.
+ */
+function farmaceut_kosarica_ispisi_obavijesti() {
+	$poruke = farmaceut_kosarica_obavijesti_wc();
+	if ( ! $poruke ) {
+		return;
+	}
+	?>
+	<div class="kosarica-obavijesti-wc" data-kosarica-obavijesti-wc>
+		<?php foreach ( $poruke as $poruka ) : ?>
+			<p class="kosarica-poruka kosarica-poruka--<?php echo esc_attr( 'error' === $poruka['tip'] ? 'greska' : 'obavijest' ); ?>">
+				<?php echo esc_html( $poruka['tekst'] ); ?>
+			</p>
+		<?php endforeach; ?>
+	</div>
+	<?php
+	if ( ! defined( 'WC_DOING_AJAX' ) || ! WC_DOING_AJAX ) {
+		wc_clear_notices();
+	}
 }
 
 /**
@@ -281,14 +354,35 @@ function farmaceut_kosarica_primijeni_kupon( string $kod ): bool {
 		return false;
 	}
 
-	foreach ( WC()->cart->get_applied_coupons() as $postojeci ) {
+	$prethodni = WC()->cart->get_applied_coupons();
+	if ( in_array( $kod, $prethodni, true ) ) {
+		return true;
+	}
+
+	foreach ( $prethodni as $postojeci ) {
 		WC()->cart->remove_coupon( $postojeci );
 	}
 
 	$uspjeh = WC()->cart->apply_coupon( $kod );
+	if ( $uspjeh && in_array( $kod, WC()->cart->get_applied_coupons(), true ) ) {
+		WC()->cart->calculate_totals();
+		return true;
+	}
+
+	$greske = wc_get_notices( 'error' );
+	wc_clear_notices();
+	foreach ( $prethodni as $postojeci ) {
+		WC()->cart->apply_coupon( $postojeci );
+	}
+	wc_clear_notices();
+	foreach ( $greske as $greska ) {
+		if ( ! empty( $greska['notice'] ) ) {
+			wc_add_notice( (string) $greska['notice'], 'error' );
+		}
+	}
 	WC()->cart->calculate_totals();
 
-	return (bool) $uspjeh && in_array( $kod, WC()->cart->get_applied_coupons(), true );
+	return false;
 }
 
 /**
@@ -381,17 +475,22 @@ function farmaceut_kosarica_fragmenti(): array {
 function farmaceut_kosarica_odgovor( bool $uspjeh, string $poruka = '' ) {
 	if ( WC()->cart ) {
 		WC()->cart->calculate_totals();
+		WC()->cart->check_cart_items();
+		WC()->cart->check_cart_coupons();
 	}
 
-	$fragmenti = farmaceut_fragment_badgea( farmaceut_kosarica_fragmenti() );
+	$obavijesti = farmaceut_kosarica_obavijesti_wc();
+	$fragmenti  = farmaceut_fragment_badgea( farmaceut_kosarica_fragmenti() );
+	wc_clear_notices();
 
 	wp_send_json(
 		array(
-			'uspjeh'    => $uspjeh,
-			'poruka'    => $poruka,
-			'prazna'    => ! WC()->cart || WC()->cart->is_empty(),
-			'kupon'     => WC()->cart && WC()->cart->get_applied_coupons() ? WC()->cart->get_applied_coupons()[0] : '',
-			'fragments' => $fragmenti,
+			'uspjeh'     => $uspjeh,
+			'poruka'     => $poruka,
+			'obavijesti' => $obavijesti,
+			'prazna'     => ! WC()->cart || WC()->cart->is_empty(),
+			'kupon'      => farmaceut_kosarica_primijenjeni_kupon(),
+			'fragments'  => $fragmenti,
 		)
 	);
 }
@@ -453,10 +552,10 @@ function farmaceut_ajax_kosarica_kupon() {
 	$uspjeh = farmaceut_kosarica_primijeni_kupon( $kod );
 	$poruka = $uspjeh ? '' : __( 'Kod za popust nije prihvaćen.', 'farmaceut' );
 	if ( ! $uspjeh ) {
-		$obavijesti = wc_get_notices( 'error' );
+		$obavijesti = array_values( wc_get_notices( 'error' ) );
 		wc_clear_notices();
-		if ( ! empty( $obavijesti[0]['notice'] ) ) {
-			$poruka = wp_strip_all_tags( (string) $obavijesti[0]['notice'] );
+		if ( isset( $obavijesti[0]['notice'] ) && is_string( $obavijesti[0]['notice'] ) ) {
+			$poruka = html_entity_decode( wp_strip_all_tags( $obavijesti[0]['notice'] ), ENT_QUOTES, 'UTF-8' );
 		}
 	}
 	farmaceut_kosarica_odgovor( $uspjeh, $poruka );

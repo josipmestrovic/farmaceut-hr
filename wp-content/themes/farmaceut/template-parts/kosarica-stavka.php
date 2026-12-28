@@ -35,8 +35,12 @@ $farmaceut_promijeni = farmaceut_kosarica_moze_promijeniti( $farmaceut_proizvod 
 $farmaceut_max       = farmaceut_pdp_max_kolicina( $farmaceut_proizvod );
 $farmaceut_min       = farmaceut_pdp_min_kolicina( $farmaceut_proizvod );
 $farmaceut_opcije    = '';
+$farmaceut_atributi  = '';
 if ( $farmaceut_promijeni && $farmaceut_roditelj instanceof WC_Product_Variable ) {
 	$farmaceut_opcije = wp_json_encode( farmaceut_kartica_opcije_podaci( $farmaceut_roditelj ) );
+	if ( ! empty( $farmaceut_stavka['variation'] ) && is_array( $farmaceut_stavka['variation'] ) ) {
+		$farmaceut_atributi = wp_json_encode( $farmaceut_stavka['variation'] );
+	}
 }
 ?>
 <article class="kosarica-stavka" data-kosarica-stavka data-kljuc="<?php echo esc_attr( $farmaceut_kljuc ); ?>" data-kolicina="<?php echo esc_attr( (string) $farmaceut_kolicina ); ?>" data-min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" data-max="<?php echo esc_attr( (string) $farmaceut_max ); ?>">
@@ -77,7 +81,7 @@ if ( $farmaceut_promijeni && $farmaceut_roditelj instanceof WC_Product_Variable 
 	</a>
 	<div class="kosarica-stavka__kontrole">
 		<?php if ( $farmaceut_promijeni ) : ?>
-			<button class="kosarica-ikona" type="button" data-kosarica-promijeni data-kartica-opcije data-kartica-opcije-podaci="<?php echo esc_attr( (string) $farmaceut_opcije ); ?>" data-kosarica-kljuc="<?php echo esc_attr( $farmaceut_kljuc ); ?>" data-kosarica-kolicina="<?php echo esc_attr( (string) $farmaceut_kolicina ); ?>">
+			<button class="kosarica-ikona" type="button" data-kosarica-promijeni data-kartica-opcije data-kartica-opcije-podaci="<?php echo esc_attr( (string) $farmaceut_opcije ); ?>" data-kosarica-atributi="<?php echo esc_attr( (string) $farmaceut_atributi ); ?>" data-kosarica-kljuc="<?php echo esc_attr( $farmaceut_kljuc ); ?>" data-kosarica-kolicina="<?php echo esc_attr( (string) $farmaceut_kolicina ); ?>">
 				<span class="kosarica-ikona__krug kosarica-ikona__krug--cetvrt"><?php farmaceut_ikona( 'edit-05.svg', 18, 18 ); ?></span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Promijeni varijaciju', 'farmaceut' ); ?></span>
 			</button>
