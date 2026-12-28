@@ -207,6 +207,8 @@
   --ikona-33: 33px;
   --ikona-36: 36px;
   --izbornik-sirina: 320px;
+  --pretraga-padajuci-sirina: 638px;
+  --pretraga-red-visina: 47px;
   --bedz-velicina: 18px;
   --pozadina-traka: linear-gradient(to right, var(--boja-green-dark-700), var(--boja-green-dark-900));
   --pozadina-zaglavlje: linear-gradient(to right, var(--boja-gray-white), var(--boja-gray-125));

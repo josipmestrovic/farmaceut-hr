@@ -79,6 +79,7 @@ require_once get_template_directory() . '/inc/kartica-proizvoda.php';
 require_once get_template_directory() . '/inc/homepage-podaci.php';
 require_once get_template_directory() . '/inc/katalog.php';
 require_once get_template_directory() . '/inc/filteri.php';
+require_once get_template_directory() . '/inc/pretraga.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.

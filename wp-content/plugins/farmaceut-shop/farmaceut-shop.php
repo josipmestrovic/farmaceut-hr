@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Farmaceut Shop
- * Description: MVP filteri popisa proizvoda: zaliha, akcija, kategorija, brend i cijena.
+ * Description: MVP filteri popisa proizvoda i pretraga kataloga.
  * Version: 1.0.0
  * Author: Farmaceut.hr
  * Text Domain: farmaceut-shop
@@ -21,6 +21,7 @@ define( 'FARMACEUT_SHOP_DATOTEKA', __FILE__ );
 define( 'FARMACEUT_SHOP_PUTANJA', plugin_dir_path( __FILE__ ) );
 
 require_once FARMACEUT_SHOP_PUTANJA . 'includes/klasa-filter-upit.php';
+require_once FARMACEUT_SHOP_PUTANJA . 'includes/klasa-pretraga.php';
 
 /**
  * Pokreće filtere kad je WooCommerce dostupan.
@@ -31,5 +32,6 @@ function farmaceut_shop_pokreni(): void {
 	}
 
 	Farmaceut_Shop_Filter_Upit::pokreni();
+	Farmaceut_Shop_Pretraga::pokreni();
 }
 add_action( 'plugins_loaded', 'farmaceut_shop_pokreni' );

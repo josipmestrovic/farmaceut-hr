@@ -20,6 +20,13 @@ class Farmaceut_Shop_Filter_Upit {
 	const OPCIJA_VERZIJA = 'farmaceut_shop_facet_verzija';
 
 	/**
+	 * Pojam pretrage za facet brojeve na stranici rezultata.
+	 *
+	 * @var string
+	 */
+	private static $pojam_pretrage = '';
+
+	/**
 	 * Registrira kuke.
 	 */
 	public static function pokreni(): void {
@@ -136,7 +143,7 @@ class Farmaceut_Shop_Filter_Upit {
 		if ( ! empty( $filteri['cijena_raspon'] ) ) {
 			$args['cijena_raspon'] = array_values( $filteri['cijena_raspon'] );
 		}
-		if ( ! empty( $filteri['orderby'] ) && 'popularity' !== $filteri['orderby'] ) {
+		if ( ! empty( $filteri['orderby'] ) && ! in_array( $filteri['orderby'], array( 'popularity', 'relevance' ), true ) ) {
 			$args['orderby'] = $filteri['orderby'];
 		}
 
@@ -337,7 +344,7 @@ class Farmaceut_Shop_Filter_Upit {
 	 */
 	public static function faceti( array $filteri, string $kontekst = '' ): array {
 		$verzija = (string) get_option( self::OPCIJA_VERZIJA, '1' );
-		$kljuc   = 'farmaceut_shop_f_' . md5( $verzija . wp_json_encode( array( $filteri, $kontekst ) ) );
+		$kljuc   = 'farmaceut_shop_f_' . md5( $verzija . wp_json_encode( array( $filteri, $kontekst, self::pojam_pretrage() ) ) );
 		$kes     = get_transient( $kljuc );
 		if ( is_array( $kes ) ) {
 			return $kes;
@@ -459,8 +466,9 @@ class Farmaceut_Shop_Filter_Upit {
 	 * @return WP_REST_Response
 	 */
 	public static function rest_brojac( WP_REST_Request $zahtjev ) {
-		$filteri  = self::iz_zahtjeva( $zahtjev->get_params() );
-		$kontekst = self::sanitiziraj_kontekst( (string) $zahtjev->get_param( 'kontekst' ) );
+		$filteri              = self::iz_zahtjeva( $zahtjev->get_params() );
+		$kontekst             = self::sanitiziraj_kontekst( (string) $zahtjev->get_param( 'kontekst' ) );
+		self::$pojam_pretrage = sanitize_text_field( (string) $zahtjev->get_param( 's' ) );
 
 		return rest_ensure_response(
 			array(
@@ -504,6 +512,12 @@ class Farmaceut_Shop_Filter_Upit {
 			'update_post_meta_cache' => false,
 			'update_post_term_cache' => false,
 		);
+
+		$pojam_pretrage = self::pojam_pretrage();
+		if ( '' !== $pojam_pretrage && class_exists( 'Farmaceut_Shop_Pretraga' ) ) {
+			$ids_pretrage     = Farmaceut_Shop_Pretraga::ids_pojma( $pojam_pretrage );
+			$args['post__in'] = $ids_pretrage ? $ids_pretrage : array( 0 );
+		}
 
 		$args['tax_query'] = array(
 			self::klauzula_vidljivosti(),
@@ -686,12 +700,28 @@ class Farmaceut_Shop_Filter_Upit {
 	}
 
 	/**
-	 * Sakrij proizvode koji nisu u katalogu.
+	 * Pojam pretrage za trenutni zahtjev.
+	 */
+	private static function pojam_pretrage(): string {
+		if ( '' !== self::$pojam_pretrage ) {
+			return self::$pojam_pretrage;
+		}
+
+		if ( function_exists( 'is_search' ) && is_search() && class_exists( 'Farmaceut_Shop_Pretraga' ) ) {
+			return Farmaceut_Shop_Pretraga::trenutni_pojam();
+		}
+
+		return '';
+	}
+
+	/**
+	 * Sakrij proizvode koji nisu u katalogu, a na pretrazi one skrivene iz pretrage.
 	 *
 	 * @return array<string, mixed>
 	 */
 	private static function klauzula_vidljivosti(): array {
-		$pojam   = get_term_by( 'slug', 'exclude-from-catalog', 'product_visibility' );
+		$slug    = '' !== self::pojam_pretrage() ? 'exclude-from-search' : 'exclude-from-catalog';
+		$pojam   = get_term_by( 'slug', $slug, 'product_visibility' );
 		$skriven = $pojam && ! is_wp_error( $pojam ) ? (int) $pojam->term_id : 0;
 
 		return array(

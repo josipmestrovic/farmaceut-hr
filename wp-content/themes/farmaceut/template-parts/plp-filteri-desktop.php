@@ -17,7 +17,7 @@ $farmaceut_filteri = farmaceut_filteri_trenutni();
 $farmaceut_broj    = Farmaceut_Shop_Filter_Upit::broj_aktivnih( $farmaceut_filteri );
 $farmaceut_osnova  = farmaceut_katalog_osnovni_url();
 $farmaceut_ocisti  = farmaceut_katalog_osnovni_url();
-if ( 'popularity' !== farmaceut_katalog_trenutni_poredak() ) {
+if ( farmaceut_katalog_zadani_poredak() !== farmaceut_katalog_trenutni_poredak() ) {
 	$farmaceut_ocisti = add_query_arg( 'orderby', farmaceut_katalog_trenutni_poredak(), $farmaceut_ocisti );
 }
 ?>
@@ -45,7 +45,8 @@ if ( 'popularity' !== farmaceut_katalog_trenutni_poredak() ) {
 	</div>
 	<?php get_template_part( 'template-parts/plp-aktivni-filteri' ); ?>
 	<form class="filter-obrazac" method="get" action="<?php echo esc_url( $farmaceut_osnova ); ?>" data-filter-obrazac="desktop">
-		<?php if ( 'popularity' !== farmaceut_katalog_trenutni_poredak() ) : ?>
+		<?php get_template_part( 'template-parts/katalog-skrivena-polja' ); ?>
+		<?php if ( farmaceut_katalog_zadani_poredak() !== farmaceut_katalog_trenutni_poredak() ) : ?>
 			<input type="hidden" name="orderby" value="<?php echo esc_attr( farmaceut_katalog_trenutni_poredak() ); ?>">
 		<?php endif; ?>
 		<?php get_template_part( 'template-parts/plp-filteri-polja', null, array( 'prefiks' => 'desktop' ) ); ?>

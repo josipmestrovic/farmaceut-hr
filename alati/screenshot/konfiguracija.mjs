@@ -18,6 +18,7 @@ export const stranice = [
   { id: 'proizvod-akcija', putanja: '/product/magnezij-citrat/', cijena: true, omnibus: true, jedinicna: true },
   { id: 'proizvod-varijabilni', putanja: '/product/omega-3/', cijena: true },
   { id: 'kategorija', putanja: '/product-category/vitamini/', cijena: true, baznaNaKartici: true, omnibusNaKartici: true },
+  { id: 'pretraga', putanja: '/?s=magnezij&post_type=product', cijena: true, baznaNaKartici: true, omnibusNaKartici: true },
   { id: 'kosarica', putanja: '/cart/', kosarica: true, cijena: true },
   { id: 'naplata', putanja: '/checkout/', kosarica: true, cijena: true },
   { id: 'racun', putanja: '/my-account/', cijena: false },

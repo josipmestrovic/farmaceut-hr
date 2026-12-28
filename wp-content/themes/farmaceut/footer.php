@@ -141,6 +141,8 @@
 </dialog>
 <?php endif; ?>
 
+<?php get_template_part( 'template-parts/pretraga-overlay' ); ?>
+
 <?php wp_footer(); ?>
 </body>
 </html>

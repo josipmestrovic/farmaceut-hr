@@ -44,7 +44,8 @@ $farmaceut_osnova  = farmaceut_katalog_osnovni_url();
 			</button>
 		</div>
 		<form class="filter-obrazac filter-obrazac--mobilni" method="get" action="<?php echo esc_url( $farmaceut_osnova ); ?>" data-filter-obrazac="mobilni">
-			<?php if ( 'popularity' !== farmaceut_katalog_trenutni_poredak() ) : ?>
+			<?php get_template_part( 'template-parts/katalog-skrivena-polja' ); ?>
+			<?php if ( farmaceut_katalog_zadani_poredak() !== farmaceut_katalog_trenutni_poredak() ) : ?>
 				<input type="hidden" name="orderby" value="<?php echo esc_attr( farmaceut_katalog_trenutni_poredak() ); ?>">
 			<?php endif; ?>
 			<div class="filter-sloj__popis">
