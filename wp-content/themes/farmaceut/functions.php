@@ -74,6 +74,8 @@ add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_stilove' );
 
 require_once get_template_directory() . '/inc/ikone.php';
 require_once get_template_directory() . '/inc/zaglavlje.php';
+require_once get_template_directory() . '/inc/cijene-prikaz.php';
+require_once get_template_directory() . '/inc/kartica-proizvoda.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.
@@ -101,6 +103,41 @@ function farmaceut_ucitaj_zaglavlje() {
 	}
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_zaglavlje' );
+
+/**
+ * Učitava stil i skriptu kartice proizvoda.
+ */
+function farmaceut_ucitaj_karticu() {
+	if ( ! function_exists( 'WC' ) ) {
+		return;
+	}
+
+	$uri = get_template_directory_uri();
+
+	wp_enqueue_style(
+		'farmaceut-kartica',
+		$uri . '/assets/css/kartica.css',
+		array( 'farmaceut-header-footer' ),
+		farmaceut_verzija_datoteke( '/assets/css/kartica.css' )
+	);
+
+	wp_enqueue_script(
+		'farmaceut-kartica',
+		$uri . '/assets/js/kartica.js',
+		array( 'jquery' ),
+		farmaceut_verzija_datoteke( '/assets/js/kartica.js' ),
+		true
+	);
+
+	wp_localize_script(
+		'farmaceut-kartica',
+		'farmaceutKartica',
+		array(
+			'ajax' => home_url( '/?wc-ajax=add_to_cart' ),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_karticu' );
 
 $farmaceut_woocommerce = get_template_directory() . '/inc/woocommerce.php';
 if ( file_exists( $farmaceut_woocommerce ) ) {

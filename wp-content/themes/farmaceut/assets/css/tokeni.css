@@ -221,4 +221,21 @@
   --zaglavlje-pomak-admin: calc(var(--zaglavlje-pomak) + var(--admin-traka));
   --zaglavlje-pomak-admin-uska: calc(var(--zaglavlje-pomak) + var(--admin-traka-uska));
   --newsletter-gumb-sirina: 50px;
+  --tekst-kartica-cijena-family: "Google Sans Flex";
+  --tekst-kartica-cijena-weight: 500;
+  --tekst-kartica-cijena-size: 22px;
+  --tekst-kartica-cijena-line-height: 1.2;
+  --tekst-kartica-pomocna-size: 9px;
+  --kartica-naslov-visina: 66px;
+  --kartica-ocjena-visina: 20px;
+  --kartica-slika-vodoravno: 160px;
+  --kartica-oznaka-padding: 6px;
+  --kartica-oznaka-min: 32px;
+  --kartica-zvjezdica: 13.5px;
+  --kartica-gumb-pozadina: 32px;
+  --kartica-razdjelnik: 24px;
+  --kartica-sirina-uzorak: 196px;
+  --pozadina-novo: linear-gradient(to right, var(--boja-gray-100), var(--boja-blue-150));
+  --pozadina-zaliha: linear-gradient(to right, var(--boja-gray-100), var(--boja-yellow-150));
+  --preklop-tamni: #00000099;
 }

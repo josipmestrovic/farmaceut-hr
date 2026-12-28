@@ -118,6 +118,21 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if ((await bazna.count()) < 1) {
       zapis(`${stranica.id} @ ${sirina.naziv}: nema bazne cijene na kartici`);
     }
+    const kartice = page.locator('.kartica-proizvoda');
+    if ((await kartice.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema kartice proizvoda`);
+    }
+    const prekrizenaBazna = page.locator('.kartica-proizvoda__bazna del, .kartica-proizvoda__bazna s');
+    if ((await prekrizenaBazna.count()) > 0) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: bazna cijena na kartici je prekrižena`);
+    }
+  }
+
+  if (stranica.omnibusNaKartici) {
+    const omnibus = page.locator('[data-kartica-omnibus]');
+    if ((await omnibus.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema retka najniže cijene u 30 dana`);
+    }
   }
 
   if (stranica.omnibus) {

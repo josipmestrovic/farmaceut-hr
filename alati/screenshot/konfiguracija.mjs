@@ -13,11 +13,11 @@ export const snimkaFigma = { naziv: '1440', width: 1440, height: 900 };
 
 export const stranice = [
   { id: 'pocetna', putanja: '/', cijena: false },
-  { id: 'trgovina', putanja: '/shop/', cijena: true, baznaNaKartici: true },
+  { id: 'trgovina', putanja: '/shop/', cijena: true, baznaNaKartici: true, omnibusNaKartici: true },
   { id: 'proizvod-jednostavni', putanja: '/product/vitamin-c-1000-mg/', cijena: true, jedinicna: true },
   { id: 'proizvod-akcija', putanja: '/product/magnezij-citrat/', cijena: true, omnibus: true, jedinicna: true },
   { id: 'proizvod-varijabilni', putanja: '/product/omega-3/', cijena: true },
-  { id: 'kategorija', putanja: '/product-category/vitamini/', cijena: true, baznaNaKartici: true },
+  { id: 'kategorija', putanja: '/product-category/vitamini/', cijena: true, baznaNaKartici: true, omnibusNaKartici: true },
   { id: 'kosarica', putanja: '/cart/', kosarica: true, cijena: true },
   { id: 'naplata', putanja: '/checkout/', kosarica: true, cijena: true },
   { id: 'racun', putanja: '/my-account/', cijena: false },

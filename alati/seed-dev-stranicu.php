@@ -95,6 +95,7 @@ $c->set_manage_stock( true );
 $c->set_stock_quantity( 24 );
 $c->set_stock_status( 'instock' );
 $c->set_category_ids( array( $kat_vitamini, $kat_imunitet ) );
+$c->set_featured( true );
 $c->set_short_description( 'Jednostavan proizvod na zalihi.' );
 farmaceut_dev_podaci_cjene( $c, '12.90', '60', 'kom' );
 $c->save();
@@ -144,6 +145,7 @@ $c->set_category_ids( array( $kat_probava ) );
 $c->set_short_description( 'Niska zaliha, 3 komada.' );
 farmaceut_dev_podaci_cjene( $c, '21.00', '30', 'kom' );
 $c->save();
+wp_set_object_terms( $c->get_id(), 'novo', 'product_tag' );
 
 /**
  * Stvori varijabilni proizvod s dvije veličine.
