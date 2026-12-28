@@ -50,7 +50,7 @@ class Test_Katalog_Farmaceut extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Kategorija ima H1, podkategorije, sortiranje i kartice, bez filtera.
+	 * Kategorija ima H1, podkategorije, sortiranje, filtere i kartice.
 	 */
 	public function test_kategorija_ima_naslov_cipove_i_sort() {
 		$roditelj = self::factory()->term->create(
@@ -86,8 +86,9 @@ class Test_Katalog_Farmaceut extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Sortiraj po', $html );
 		$this->assertStringContainsString( 'kartica-proizvoda', $html );
 		$this->assertStringContainsString( '<h2 class="kartica-proizvoda__naslov">', $html );
-		$this->assertStringNotContainsString( 'Filteri', $html );
-		$this->assertStringNotContainsString( 'Izbriši sve filtere', $html );
+		$this->assertStringContainsString( 'Filteri', $html );
+		$this->assertStringContainsString( 'Samo na zalihi', $html );
+		$this->assertStringContainsString( 'Prikaži rezultate', $html );
 	}
 
 	/**

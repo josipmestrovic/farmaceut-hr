@@ -22,6 +22,34 @@ $farmaceut_opcije  = farmaceut_katalog_opcije_sorta();
 		<span><?php echo esc_html( farmaceut_katalog_mnozina( $farmaceut_ukupno, __( 'rezultat', 'farmaceut' ), __( 'rezultata', 'farmaceut' ), __( 'rezultata', 'farmaceut' ) ) ); ?></span>
 	</p>
 
+	<?php
+	$farmaceut_filter_broj = farmaceut_filteri_aktivni() ? Farmaceut_Shop_Filter_Upit::broj_aktivnih() : 0;
+	?>
+	<?php if ( farmaceut_filteri_aktivni() ) : ?>
+		<button
+			type="button"
+			class="filter-gumb"
+			data-filter-gumb
+			aria-expanded="false"
+			aria-controls="katalog-filteri"
+		>
+			<span>
+				<?php
+				echo esc_html(
+					$farmaceut_filter_broj
+						? sprintf(
+							/* translators: %d: active filter count. */
+							__( 'Filteri (%d)', 'farmaceut' ),
+							$farmaceut_filter_broj
+						)
+						: __( 'Filteri', 'farmaceut' )
+				);
+				?>
+			</span>
+			<?php farmaceut_ikona( 'sliders-04.svg', 18, 18 ); ?>
+		</button>
+	<?php endif; ?>
+
 	<div class="katalog-sort">
 		<button
 			type="button"

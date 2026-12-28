@@ -213,4 +213,39 @@ function farmaceut_dev_varijabilni( string $naziv, string $sku, array $kategorij
 farmaceut_dev_varijabilni( 'Omega-3', 'FARM-DEV-OMEGA', array( $kat_probava ), false );
 farmaceut_dev_varijabilni( 'Multivitamin', 'FARM-DEV-MULTI', array( $kat_vitamini ), true );
 
+/**
+ * Dodijeli brend ako taksonomija postoji.
+ *
+ * @param string $sku   Product SKU.
+ * @param string $naziv Brand name.
+ * @param string $slug  Brand slug.
+ */
+function farmaceut_dev_brend( string $sku, string $naziv, string $slug ): void {
+	if ( ! taxonomy_exists( 'product_brand' ) ) {
+		return;
+	}
+
+	$id = wc_get_product_id_by_sku( $sku );
+	if ( ! $id ) {
+		return;
+	}
+
+	$pojam = get_term_by( 'slug', $slug, 'product_brand' );
+	if ( ! $pojam ) {
+		$stvoren = wp_insert_term( $naziv, 'product_brand', array( 'slug' => $slug ) );
+		if ( is_wp_error( $stvoren ) ) {
+			return;
+		}
+	}
+
+	wp_set_object_terms( $id, $slug, 'product_brand' );
+}
+
+farmaceut_dev_brend( 'FARM-DEV-VITC', 'Solgar', 'solgar' );
+farmaceut_dev_brend( 'FARM-DEV-MAG', 'Dietpharm', 'dietpharm' );
+farmaceut_dev_brend( 'FARM-DEV-CINK', 'Solgar', 'solgar' );
+farmaceut_dev_brend( 'FARM-DEV-PROBIO', 'Dietpharm', 'dietpharm' );
+farmaceut_dev_brend( 'FARM-DEV-OMEGA', 'Solgar', 'solgar' );
+farmaceut_dev_brend( 'FARM-DEV-MULTI', 'Dietpharm', 'dietpharm' );
+
 echo "Seed je gotov: 4 kategorije, jednostavni i varijabilni proizvodi, akcija, bez zalihe i niska zaliha.\n";

@@ -25,4 +25,16 @@ if ( ! defined( 'FARMACEUT_CJENIK_URL' ) ) {
 	define( 'FARMACEUT_CJENIK_URL', '' );
 }
 
+$farmaceut_shop_korijen = dirname( __DIR__ ) . '/wp-content/plugins/farmaceut-shop/';
+
+if ( ! defined( 'FARMACEUT_SHOP_VERZIJA' ) ) {
+	define( 'FARMACEUT_SHOP_VERZIJA', '1.0.0' );
+}
+if ( ! defined( 'FARMACEUT_SHOP_DATOTEKA' ) ) {
+	define( 'FARMACEUT_SHOP_DATOTEKA', $farmaceut_shop_korijen . 'farmaceut-shop.php' );
+}
+if ( ! defined( 'FARMACEUT_SHOP_PUTANJA' ) ) {
+	define( 'FARMACEUT_SHOP_PUTANJA', $farmaceut_shop_korijen );
+}
+
 require_once __DIR__ . '/phpstan-action-scheduler-stubs.php';

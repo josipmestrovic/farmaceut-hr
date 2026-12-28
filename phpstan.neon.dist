@@ -6,8 +6,10 @@ parameters:
 	paths:
 		- wp-content/themes/farmaceut
 		- wp-content/plugins/farmaceut-cjenik
+		- wp-content/plugins/farmaceut-shop
 	excludePaths:
 		- wp-content/plugins/farmaceut-cjenik/tests/*
+		- wp-content/plugins/farmaceut-shop/tests/*
 	bootstrapFiles:
 		- alati/phpstan-bootstrap.php
 	scanFiles:

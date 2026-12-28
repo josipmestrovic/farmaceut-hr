@@ -294,4 +294,11 @@
   --katalog-zatvori: 32px;
   --pozadina-katalog-razdjelnik: linear-gradient(to right, var(--boja-gray-white), var(--boja-gray-125));
   --pozadina-katalog-napredak: linear-gradient(to right, var(--boja-green-light-150), var(--boja-green-dark-400), var(--boja-green-dark-800));
+  --filter-bocna-sirina: 375px;
+  --filter-prekidac-sirina: 45px;
+  --filter-prekidac-visina: 21px;
+  --filter-histogram-visina: 60px;
+  --filter-trag-visina: 6px;
+  --filter-rucica: 14px;
+  --pozadina-filter-histogram: linear-gradient(to top, var(--boja-green-dark-300), var(--boja-green-dark-700));
 }
