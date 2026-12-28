@@ -222,6 +222,7 @@
 	flex-direction: column;
 	width: 100%;
 	max-height: min(90%, calc(100% - var(--toast-zauzeto) - var(--razmak-250)));
+	min-height: calc(var(--dodir-44) + var(--razmak-200) + var(--razmak-200) + var(--rub-1));
 	overflow: hidden;
 	border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 	background: var(--boja-gray-white);
@@ -288,9 +289,10 @@
 	padding: 0;
 	border: 0;
 	background: transparent;
-	overflow: visible;
 	flex-direction: column;
 	gap: var(--razmak-150);
+	max-height: calc(100vh - var(--razmak-250) - var(--razmak-250));
+	overflow: auto;
 	pointer-events: none;
 }
 
@@ -400,4 +402,5 @@
 html.modal-otvoren .toast-spremnik {
 	top: var(--razmak-250);
 	bottom: auto;
+	max-height: calc(100vh - var(--dodir-44) - var(--razmak-200) - var(--razmak-200) - var(--rub-1) - var(--razmak-250) - var(--razmak-250));
 }
