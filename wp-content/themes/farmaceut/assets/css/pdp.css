@@ -479,6 +479,10 @@
 	background: var(--boja-gray-125);
 }
 
+.pdp-dostava[hidden] {
+	display: none;
+}
+
 .pdp-dostava__natpis,
 .pdp-pogodnosti__naslov {
 	display: block;
@@ -695,6 +699,7 @@
 	position: absolute;
 	top: 50%;
 	color: var(--boja-gray-white);
+	transform: translateY(-50%);
 }
 
 .pdp-lightbox__strelica--lijevo {

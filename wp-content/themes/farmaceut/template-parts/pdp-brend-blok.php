@@ -16,18 +16,22 @@ if ( ! $farmaceut_proizvod ) {
 	return;
 }
 
-$farmaceut_brend = farmaceut_pdp_brend( $farmaceut_proizvod );
-if ( ! $farmaceut_brend || '' === $farmaceut_brend['opis'] ) {
+$farmaceut_brend     = farmaceut_pdp_brend( $farmaceut_proizvod );
+$farmaceut_strucni   = farmaceut_pdp_meta( $farmaceut_proizvod, '_farmaceut_strucni_osvrt' );
+$farmaceut_ima_brend = $farmaceut_brend && '' !== $farmaceut_brend['opis'];
+if ( ! $farmaceut_ima_brend && '' === $farmaceut_strucni ) {
 	return;
 }
-
-$farmaceut_strucni = farmaceut_pdp_meta( $farmaceut_proizvod, '_farmaceut_strucni_osvrt' );
 ?>
 <?php if ( '' !== $farmaceut_strucni ) : ?>
 	<section class="pdp-strucni" aria-labelledby="pdp-strucni-naslov">
 		<h2 class="pdp-strucni__naslov" id="pdp-strucni-naslov"><?php esc_html_e( 'Osvrt stručne osobe', 'farmaceut' ); ?></h2>
 		<div class="pdp-strucni__tekst"><?php echo wp_kses_post( wpautop( $farmaceut_strucni ) ); ?></div>
 	</section>
+<?php endif; ?>
+
+<?php if ( ! $farmaceut_ima_brend ) : ?>
+	<?php return; ?>
 <?php endif; ?>
 
 <section class="pdp-brend" aria-labelledby="pdp-brend-naslov">

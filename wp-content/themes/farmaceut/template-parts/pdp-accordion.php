@@ -76,4 +76,4 @@ $farmaceut_sekcije = array(
 		</section>
 	<?php endforeach; ?>
 </div>
-<div id="recenzije" class="pdp-recenzije-sidro" hidden></div>
+<div id="recenzije" class="pdp-recenzije-sidro"></div>

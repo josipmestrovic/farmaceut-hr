@@ -21,15 +21,38 @@
 	if (podijeli) {
 		podijeli.addEventListener('click', function () {
 			var url = window.location.href;
+			function uspjeh() {
+				pokaziToast(tekst.kopirano || '');
+			}
+			function neuspjeh() {
+				pokaziToast(tekst.kopiranjeNe || '');
+			}
+			function rezervno() {
+				var polje = document.createElement('textarea');
+				polje.value = url;
+				polje.setAttribute('readonly', '');
+				polje.style.position = 'fixed';
+				polje.style.left = '-9999px';
+				document.body.appendChild(polje);
+				polje.select();
+				var uspjelo = false;
+				try {
+					uspjelo = document.execCommand('copy');
+				} catch (greska) {
+					uspjelo = false;
+				}
+				document.body.removeChild(polje);
+				if (uspjelo) {
+					uspjeh();
+				} else {
+					neuspjeh();
+				}
+			}
 			if (navigator.clipboard && navigator.clipboard.writeText) {
-				navigator.clipboard.writeText(url).then(function () {
-					pokaziToast(tekst.kopirano || '');
-				}).catch(function () {
-					pokaziToast(tekst.kopirano || '');
-				});
+				navigator.clipboard.writeText(url).then(uspjeh).catch(rezervno);
 				return;
 			}
-			pokaziToast(tekst.kopirano || '');
+			rezervno();
 		});
 	}
 
@@ -138,4 +161,121 @@
 	});
 	uskladiSekcije();
 	window.addEventListener('resize', uskladiSekcije);
+
+	function postaviZalihu(zaliha) {
+		if (!zaliha || !zaliha.stanje) {
+			return;
+		}
+		document.querySelectorAll('.pdp-zaliha').forEach(function (blok) {
+			blok.classList.remove('pdp-zaliha--dostupno', 'pdp-zaliha--niska', 'pdp-zaliha--rasprodano');
+			blok.classList.add('pdp-zaliha--' + zaliha.stanje);
+			var tekstZalihe = blok.querySelector('.pdp-zaliha__tekst');
+			if (tekstZalihe) {
+				tekstZalihe.textContent = zaliha.tekst || '';
+			}
+		});
+	}
+
+	function postaviDostavu(raspon) {
+		var blok = document.querySelector('[data-pdp-dostava]');
+		var cilj = document.querySelector('[data-pdp-dostava-raspon]');
+		if (!blok || !cilj) {
+			return;
+		}
+		cilj.textContent = raspon || '';
+		blok.hidden = !raspon;
+	}
+
+	function postaviCijenu(variation) {
+		var korijen = document.querySelector('[data-farmaceut-cjenik-root]');
+		if (korijen && variation && variation.farmaceut_pdp_cjenik) {
+			var omot = document.createElement('div');
+			omot.innerHTML = variation.farmaceut_pdp_cjenik;
+			var novi = omot.querySelector('[data-farmaceut-cjenik-root]');
+			if (novi) {
+				korijen.replaceWith(novi);
+			}
+		}
+		var iznos = document.querySelector('.pdp-ukupno__iznos');
+		if (iznos && variation && variation.farmaceut_pdp_cijena) {
+			iznos.innerHTML = variation.farmaceut_pdp_cijena;
+			iznos.classList.toggle('pdp-ukupno__iznos--akcija', !!variation.farmaceut_pdp_akcija);
+		}
+		var dan = document.querySelector('.pdp-ukupno__dan');
+		var razdjelnik = document.querySelector('.pdp-ukupno__razdjelnik');
+		if (variation && variation.farmaceut_pdp_dan) {
+			if (!dan) {
+				var red = document.querySelector('.pdp-ukupno__red');
+				if (red) {
+					razdjelnik = document.createElement('span');
+					razdjelnik.className = 'pdp-ukupno__razdjelnik';
+					razdjelnik.setAttribute('aria-hidden', 'true');
+					dan = document.createElement('span');
+					dan.className = 'pdp-ukupno__dan';
+					red.appendChild(razdjelnik);
+					red.appendChild(dan);
+				}
+			}
+			if (dan) {
+				dan.innerHTML = variation.farmaceut_pdp_dan;
+			}
+			if (razdjelnik) {
+				razdjelnik.hidden = false;
+			}
+		} else if (dan) {
+			dan.innerHTML = '';
+			if (razdjelnik) {
+				razdjelnik.hidden = true;
+			}
+		}
+	}
+
+	var pocetniCjenik = document.querySelector('[data-farmaceut-cjenik-root]');
+	var pocetniCjenikHtml = pocetniCjenik ? pocetniCjenik.outerHTML : '';
+	var pocetnaCijena = document.querySelector('.pdp-ukupno__iznos');
+	var pocetnaCijenaHtml = pocetnaCijena ? pocetnaCijena.innerHTML : '';
+	var pocetnaAkcija = pocetnaCijena ? pocetnaCijena.classList.contains('pdp-ukupno__iznos--akcija') : false;
+	var pocetniDan = document.querySelector('.pdp-ukupno__dan');
+	var pocetniDanHtml = pocetniDan ? pocetniDan.innerHTML : '';
+	var pocetnaZaliha = document.querySelector('.pdp-zaliha');
+	var pocetnaZalihaStanje = '';
+	var pocetnaZalihaTekst = '';
+	if (pocetnaZaliha) {
+		['dostupno', 'niska', 'rasprodano'].forEach(function (stanje) {
+			if (pocetnaZaliha.classList.contains('pdp-zaliha--' + stanje)) {
+				pocetnaZalihaStanje = stanje;
+			}
+		});
+		var pocetniTekst = pocetnaZaliha.querySelector('.pdp-zaliha__tekst');
+		pocetnaZalihaTekst = pocetniTekst ? pocetniTekst.textContent : '';
+	}
+	var pocetnaDostava = document.querySelector('[data-pdp-dostava-raspon]');
+	var pocetnaDostavaTekst = pocetnaDostava ? pocetnaDostava.textContent : '';
+
+	if (window.jQuery) {
+		window.jQuery(document.body).on('found_variation', 'form.variations_form', function (dogadaj, variation) {
+			postaviCijenu(variation);
+			if (variation && variation.farmaceut_pdp_zaliha) {
+				postaviZalihu(variation.farmaceut_pdp_zaliha);
+			}
+			postaviDostavu(variation && variation.farmaceut_pdp_dostava ? variation.farmaceut_pdp_dostava : '');
+		});
+		window.jQuery(document.body).on('reset_data', 'form.variations_form', function () {
+			var korijen = document.querySelector('[data-farmaceut-cjenik-root]');
+			if (korijen && pocetniCjenikHtml) {
+				korijen.outerHTML = pocetniCjenikHtml;
+			}
+			var iznos = document.querySelector('.pdp-ukupno__iznos');
+			if (iznos) {
+				iznos.innerHTML = pocetnaCijenaHtml;
+				iznos.classList.toggle('pdp-ukupno__iznos--akcija', pocetnaAkcija);
+			}
+			var dan = document.querySelector('.pdp-ukupno__dan');
+			if (dan) {
+				dan.innerHTML = pocetniDanHtml;
+			}
+			postaviZalihu({ stanje: pocetnaZalihaStanje, tekst: pocetnaZalihaTekst });
+			postaviDostavu(pocetnaDostavaTekst);
+		});
+	}
 })();

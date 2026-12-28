@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Prag niske zalihe na stranici proizvoda.
- * Kartica ostaje na 5 dok dizajner ne potvrdi je li PDP namjerno 10.
+ * Josip je 28. 12. 2026. odlučio prag 5 dok dizajner ne potvrdi drukčije. Issue #8.
  */
 function farmaceut_pdp_prag_zalihe(): int {
-	return 10;
+	return 5;
 }
 
 /**
@@ -34,7 +34,7 @@ function farmaceut_pdp_mnozina_komada( int $broj ): string {
 }
 
 /**
- * Tekst niske zalihe. Prazan string kad količina nije u rasponu 1–9.
+ * Tekst niske zalihe. Prazan string kad količina nije u rasponu 1–4.
  *
  * @param int $kolicina Stock quantity.
  * @return string
@@ -106,11 +106,16 @@ function farmaceut_pdp_mrvice( WC_Product $proizvod ): array {
 
 	$pojmovi = get_the_terms( $proizvod->get_id(), 'product_cat' );
 	if ( is_array( $pojmovi ) && $pojmovi ) {
-		$pojam = $pojmovi[0];
+		$pojam  = null;
+		$dubina = -1;
 		foreach ( $pojmovi as $kandidat ) {
-			if ( $kandidat instanceof WP_Term && 0 === (int) $kandidat->parent ) {
-				$pojam = $kandidat;
-				break;
+			if ( ! $kandidat instanceof WP_Term ) {
+				continue;
+			}
+			$kandidat_dubina = count( get_ancestors( $kandidat->term_id, 'product_cat' ) );
+			if ( $kandidat_dubina > $dubina ) {
+				$dubina = $kandidat_dubina;
+				$pojam  = $kandidat;
 			}
 		}
 		if ( $pojam instanceof WP_Term ) {
@@ -353,9 +358,28 @@ function farmaceut_pdp_neradni( DateTimeImmutable $dan ): bool {
 	$m           = intdiv( $a + 11 * $h + 22 * $l, 451 );
 	$mjesec      = intdiv( $h + $l - 7 * $m + 114, 31 );
 	$dan_uskrs   = ( ( $h + $l - 7 * $m + 114 ) % 31 ) + 1;
-	$ponedjeljak = ( new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $godina, $mjesec, $dan_uskrs ), $dan->getTimezone() ) )->modify( '+1 day' );
+	$uskrs       = new DateTimeImmutable( sprintf( '%04d-%02d-%02d', $godina, $mjesec, $dan_uskrs ), $dan->getTimezone() );
+	$ponedjeljak = $uskrs->modify( '+1 day' );
+	$tijelovo    = $uskrs->modify( '+60 days' );
+	$datum       = $dan->format( 'Y-m-d' );
 
-	return $dan->format( 'Y-m-d' ) === $ponedjeljak->format( 'Y-m-d' );
+	return $datum === $ponedjeljak->format( 'Y-m-d' ) || $datum === $tijelovo->format( 'Y-m-d' );
+}
+
+/**
+ * Hrvatska množina za recenziju.
+ *
+ * @param int $broj Review count.
+ * @return string
+ */
+function farmaceut_pdp_mnozina_recenzija( int $broj ): string {
+	$zadnja  = $broj % 10;
+	$zadnje2 = $broj % 100;
+	if ( $zadnja >= 2 && $zadnja <= 4 && ( $zadnje2 < 12 || $zadnje2 > 14 ) ) {
+		return 'recenzije';
+	}
+
+	return 'recenzija';
 }
 
 /**
@@ -532,6 +556,12 @@ function farmaceut_pdp_cjenik_html( WC_Product $proizvod ): string {
  */
 function farmaceut_pdp_cijena_dana( WC_Product $proizvod ): string {
 	$trajanje = farmaceut_pdp_meta( $proizvod, '_farmaceut_trajanje_dana' );
+	if ( '' === $trajanje && $proizvod->get_parent_id() ) {
+		$roditelj = wc_get_product( $proizvod->get_parent_id() );
+		if ( $roditelj instanceof WC_Product ) {
+			$trajanje = farmaceut_pdp_meta( $roditelj, '_farmaceut_trajanje_dana' );
+		}
+	}
 	if ( '' === $trajanje || ! preg_match( '/(\d+)/', $trajanje, $pogodak ) ) {
 		return '';
 	}
@@ -585,10 +615,15 @@ function farmaceut_ucitaj_pdp() {
 		true
 	);
 
+	$ovisnosti = array( 'farmaceut-pdp-galerija', 'jquery' );
+	if ( wp_script_is( 'farmaceut-cjenik-varijacije', 'registered' ) || wp_script_is( 'farmaceut-cjenik-varijacije', 'enqueued' ) ) {
+		$ovisnosti[] = 'farmaceut-cjenik-varijacije';
+	}
+
 	wp_enqueue_script(
 		'farmaceut-pdp',
 		$uri . '/assets/js/pdp.js',
-		array( 'farmaceut-pdp-galerija' ),
+		$ovisnosti,
 		farmaceut_verzija_datoteke( '/assets/js/pdp.js' ),
 		true
 	);
@@ -597,10 +632,37 @@ function farmaceut_ucitaj_pdp() {
 		'farmaceut-pdp',
 		'farmaceutPdp',
 		array(
-			'kopirano'   => __( 'Poveznica uspješno kopirana', 'farmaceut' ),
-			'zeljaDodaj' => __( 'Dodano na listu želja', 'farmaceut' ),
-			'zeljaMakni' => __( 'Uklonjeno s liste želja', 'farmaceut' ),
+			'kopirano'    => __( 'Poveznica uspješno kopirana', 'farmaceut' ),
+			'kopiranjeNe' => __( 'Poveznica nije kopirana', 'farmaceut' ),
+			'zeljaDodaj'  => __( 'Dodano na listu želja', 'farmaceut' ),
+			'zeljaMakni'  => __( 'Uklonjeno s liste želja', 'farmaceut' ),
 		)
 	);
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_pdp' );
+
+/**
+ * U variation JSON dodaje PDP cijene, zalihu i dostavu.
+ *
+ * @param array                $podaci     Variation data.
+ * @param WC_Product           $proizvod   Parent product.
+ * @param WC_Product_Variation $varijacija Variation.
+ * @return array
+ */
+function farmaceut_pdp_podaci_varijacije( $podaci, $proizvod, $varijacija ) {
+	unset( $proizvod );
+	if ( ! $varijacija instanceof WC_Product ) {
+		return $podaci;
+	}
+
+	$zaliha                          = farmaceut_pdp_zaliha( $varijacija );
+	$podaci['farmaceut_pdp_cjenik']  = farmaceut_pdp_cjenik_html( $varijacija );
+	$podaci['farmaceut_pdp_cijena']  = wc_price( (float) $varijacija->get_price() );
+	$podaci['farmaceut_pdp_akcija']  = $varijacija->is_on_sale();
+	$podaci['farmaceut_pdp_dan']     = farmaceut_pdp_cijena_dana( $varijacija );
+	$podaci['farmaceut_pdp_zaliha']  = $zaliha;
+	$podaci['farmaceut_pdp_dostava'] = farmaceut_pdp_dostava( $varijacija );
+
+	return $podaci;
+}
+add_filter( 'woocommerce_available_variation', 'farmaceut_pdp_podaci_varijacije', 20, 3 );

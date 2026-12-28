@@ -61,9 +61,10 @@ $farmaceut_prodano   = farmaceut_pdp_prodano( $farmaceut_proizvod );
 						<?php
 						echo esc_html(
 							sprintf(
-								/* translators: %s: review count */
-								_n( '%s recenzija', '%s recenzija', $farmaceut_recenzije, 'farmaceut' ),
-								number_format_i18n( $farmaceut_recenzije )
+								/* translators: 1: review count 2: recenzija or recenzije */
+								__( '%1$s %2$s', 'farmaceut' ),
+								number_format_i18n( $farmaceut_recenzije ),
+								farmaceut_pdp_mnozina_recenzija( $farmaceut_recenzije )
 							)
 						);
 						?>

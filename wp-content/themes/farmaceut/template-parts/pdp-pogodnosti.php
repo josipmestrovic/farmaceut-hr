@@ -37,15 +37,13 @@ $farmaceut_dostava = farmaceut_pdp_dostava( $farmaceut_proizvod );
 		</ul>
 	</div>
 
-	<?php if ( '' !== $farmaceut_dostava ) : ?>
-		<p class="pdp-dostava">
-			<?php farmaceut_ikona( 'truck-01.svg', 24, 24 ); ?>
-			<span>
-				<span class="pdp-dostava__natpis"><?php esc_html_e( 'Očekivana dostava:', 'farmaceut' ); ?></span>
-				<span class="pdp-dostava__raspon"><?php echo esc_html( $farmaceut_dostava ); ?></span>
-			</span>
-		</p>
-	<?php endif; ?>
+	<p class="pdp-dostava" data-pdp-dostava <?php echo '' === $farmaceut_dostava ? 'hidden' : ''; ?>>
+		<?php farmaceut_ikona( 'truck-01.svg', 24, 24 ); ?>
+		<span>
+			<span class="pdp-dostava__natpis"><?php esc_html_e( 'Očekivana dostava:', 'farmaceut' ); ?></span>
+			<span class="pdp-dostava__raspon" data-pdp-dostava-raspon><?php echo esc_html( $farmaceut_dostava ); ?></span>
+		</span>
+	</p>
 
 	<ul class="pdp-pogodnosti__popis">
 		<li>

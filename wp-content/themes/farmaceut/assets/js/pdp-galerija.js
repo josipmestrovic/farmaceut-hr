@@ -159,6 +159,7 @@
 			}
 			pocetakX = dogadaj.changedTouches[0].clientX;
 			vuce = true;
+			pomaknut = false;
 		}, { passive: true });
 		pozornicaGlavna.addEventListener('touchend', function (dogadaj) {
 			if (!vuce || !dogadaj.changedTouches.length) {
@@ -171,6 +172,9 @@
 			}
 			pomaknut = true;
 			postavi(pomak < 0 ? indeks + 1 : indeks - 1);
+			window.setTimeout(function () {
+				pomaknut = false;
+			}, 400);
 		});
 	}
 })();
