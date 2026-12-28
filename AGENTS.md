@@ -93,7 +93,7 @@ Figma datoteka je napravljena dobro: ima varijable (tokene), tekstualne stilove 
 ## Testovi i provjere
 
 - Prije PR-a moraju proći: `bash alati/pokreni-provjere.sh` (`php -l`, `composer lint`, `composer analyse`, `composer lint-css`, `composer lint-js`, `node alati/audit-tokena.mjs`, `composer test-instalacija` i `composer test`) i Playwright pregled `bash alati/pokreni-pregled-stranica.sh` ili `composer test-pregled` (vidi `docs/razvojno-okruzenje.md`).
-- Audit tokena uspoređuje `tokeni.css` s `alati/figma-varijable.json` i pada na hardkodiranu boju, razmak ili radijus koji nije token. Dok `tokeni.css` ne postoji, postojeći CSS je privremeno izuzet, isto kao u Stylelintu.
+- Audit tokena uspoređuje `tokeni.css` s `alati/figma-varijable.json` i pada na hardkodiranu boju, razmak ili radijus koji nije token. `tokeni.css` postoji i privremena iznimka za stari CSS više ne vrijedi.
 - Vizualna usporedba `bash alati/pokreni-vizualnu-usporedbu.sh` zasad ne blokira. Kako se uključi piše u `docs/vizualna-usporedba.md`.
 - Playwright provjerava svaku važnu stranicu na širinama **360** (najmanja podržana), **768** i **1280** px (na 1440 px samo snimka za usporedbu s Figmom): stranica se otvara, nema PHP/JS grešaka, nema vodoravnog scrolla, cijene i Omnibus su ispravni.
 - Svaki novi ekran ili komponentu dodaj u popis stranica u `alati/screenshot/konfiguracija.mjs`.
@@ -133,7 +133,7 @@ Ciklus nakon pusha:
 - Čim je PR merge-ready (Bugbot i svi CI zeleni, bez Bugbot komentara, bez konflikata), farmabot ga odmah mergea običnim merge commitom.
 - Nakon mergea, bez pitanja Josipa, kreće sljedeći korak roadmapa. Roadmap je u `untracked-docs/road map/farmaceut`: koraci 01–15 za MVP, plus lista želja. Svaki korak je zaseban mali PR iz svježeg `main`.
 - Figma ima prednost pred roadmapom. Kad se ne slažu, vrijedi Figma.
-- Prvi sljedeći korak je PR 01, design system: tokeni 1:1 iz Figma varijabli, font Google Sans Flex self-hosted, gumbi, inputi, modal/toast shell. Ranija zabrana da se ne ide na korak 01 više ne vrijedi.
+- Prvi sljedeći korak je PR 01, design system: tokeni 1:1 iz Figma varijabli, font Google Sans Flex self-hosted, gumbi i inputi. Ljuska modala i toasta nije u PR 01. Ide kao zaseban mali PR odmah uz korak 10 (mini-cart / dodano u košaricu), gdje se prvi put stvarno koristi. Ranija zabrana da se ne ide na korak 01 više ne vrijedi.
 - Josip radi hands-free i ništa ne klika. Ne traži njegovo dopuštenje po PR-u.
 - Ostalo ostaje: Figma i Note anotacije su biblija, nema hardkodiranih stilova, Playwright na 360/768/1280, pad CI-ja ima prednost nad svime, agent ne mergea i ne deploya.
 

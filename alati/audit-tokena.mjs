@@ -15,11 +15,7 @@ const korijen = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const figmaJson = path.join(korijen, 'alati', 'figma-varijable.json');
 const tokeniPut = path.join(korijen, 'wp-content', 'themes', 'farmaceut', 'assets', 'css', 'tokeni.css');
 
-const privremeneIznimke = new Set([
-  path.join(korijen, 'wp-content', 'themes', 'farmaceut', 'assets', 'css', 'glavni.css'),
-  path.join(korijen, 'wp-content', 'themes', 'farmaceut', 'style.css'),
-  path.join(korijen, 'wp-content', 'plugins', 'farmaceut-cjenik', 'assets', 'css', 'cjenik-frontend.css'),
-]);
+const privremeneIznimke = new Set();
 
 const cssMape = [
   path.join(korijen, 'wp-content', 'themes', 'farmaceut'),

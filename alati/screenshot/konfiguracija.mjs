@@ -22,4 +22,5 @@ export const stranice = [
   { id: 'naplata', putanja: '/checkout/', kosarica: true, cijena: true },
   { id: 'racun', putanja: '/my-account/', cijena: false },
   { id: 'cjenici', putanja: '/cjenici/', cijena: false },
+  { id: 'dizajn-sustav', putanja: '/dizajn-sustav/', cijena: false },
 ];

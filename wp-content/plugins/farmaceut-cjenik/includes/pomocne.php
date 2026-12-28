@@ -27,7 +27,7 @@ function farmaceut_cjenik_ucitaj_frontend_imovina() {
 		wp_enqueue_style(
 			'farmaceut-cjenik-frontend',
 			FARMACEUT_CJENIK_URL . 'assets/css/cjenik-frontend.css',
-			array(),
+			array( 'farmaceut-tokeni' ),
 			(string) filemtime( $css )
 		);
 	}

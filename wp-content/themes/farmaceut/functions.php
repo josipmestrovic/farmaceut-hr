@@ -40,15 +40,34 @@ add_action( 'after_setup_theme', 'farmaceut_postavi_temu' );
 /**
  * Učitava CSS teme.
  */
+function farmaceut_verzija_datoteke( $relativna ) {
+	$putanja = get_template_directory() . $relativna;
+	return file_exists( $putanja ) ? (string) filemtime( $putanja ) : '1.0.0';
+}
+
+/**
+ * Učitava tokene, osnovne stilove i komponente.
+ */
 function farmaceut_ucitaj_stilove() {
-	$putanja = get_template_directory() . '/assets/css/glavni.css';
-	$verzija = file_exists( $putanja ) ? (string) filemtime( $putanja ) : '1.0.0';
+	$uri = get_template_directory_uri();
 
 	wp_enqueue_style(
-		'farmaceut-glavni',
-		get_template_directory_uri() . '/assets/css/glavni.css',
+		'farmaceut-tokeni',
+		$uri . '/assets/css/tokeni.css',
 		array(),
-		$verzija
+		farmaceut_verzija_datoteke( '/assets/css/tokeni.css' )
+	);
+	wp_enqueue_style(
+		'farmaceut-glavni',
+		$uri . '/assets/css/glavni.css',
+		array( 'farmaceut-tokeni' ),
+		farmaceut_verzija_datoteke( '/assets/css/glavni.css' )
+	);
+	wp_enqueue_style(
+		'farmaceut-komponente',
+		$uri . '/assets/css/komponente.css',
+		array( 'farmaceut-glavni' ),
+		farmaceut_verzija_datoteke( '/assets/css/komponente.css' )
 	);
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_stilove' );

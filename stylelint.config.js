@@ -45,6 +45,7 @@ export default {
           'currentColor',
           'transparent',
           'none',
+          'solid',
           '/^var\\(/',
           '/^-?\\d+(\\.\\d+)?%$/',
         ],
@@ -58,21 +59,7 @@ export default {
       rules: {
         'color-no-hex': null,
         'color-named': null,
-        'function-disallowed-list': null,
-        'scale-unlimited/declaration-strict-value': null,
-      },
-    },
-    {
-      // Privremeno, dok korak tokena ne prebaci postojeći CSS na tokene.
-      // Ukloniti u koraku dizajn tokena.
-      files: [
-        'wp-content/themes/farmaceut/assets/css/glavni.css',
-        'wp-content/themes/farmaceut/style.css',
-        'wp-content/plugins/farmaceut-cjenik/assets/css/cjenik-frontend.css',
-      ],
-      rules: {
-        'color-no-hex': null,
-        'color-named': null,
+        'color-hex-length': null,
         'function-disallowed-list': null,
         'scale-unlimited/declaration-strict-value': null,
       },

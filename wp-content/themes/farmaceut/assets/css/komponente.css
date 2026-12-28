@@ -1,0 +1,206 @@
+/**
+ * Gumbi i polja prema Figmi.
+ * Varijante gumba: Primary, Accent, Outline, Link. Stanja: Default, Hover, Disabled.
+ */
+
+.gumb {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--razmak-100);
+	min-width: var(--dodir-44);
+	min-height: var(--dodir-44);
+	padding: 0 var(--razmak-300);
+	border: 0;
+	border-radius: var(--radius-full);
+	background: var(--boja-green-dark-800);
+	color: var(--boja-gray-white);
+	font-family: var(--tekst-mobile-p-medium-family);
+	font-size: var(--tekst-mobile-p-medium-size);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+	line-height: var(--tekst-mobile-p-medium-line-height);
+	letter-spacing: var(--tekst-mobile-p-medium-letter-spacing);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.gumb:hover {
+	background: var(--boja-green-dark-700);
+}
+
+.gumb--accent {
+	background: var(--boja-red-700);
+}
+
+.gumb--accent:hover {
+	background: var(--boja-red-800);
+}
+
+.gumb--outline {
+	border: var(--rub-1) solid var(--boja-gray-200);
+	background: var(--boja-gray-white);
+	color: var(--boja-tekst);
+}
+
+.gumb--outline:hover {
+	background: var(--boja-gray-white);
+	color: var(--boja-tekst);
+}
+
+.gumb--link {
+	padding-right: 0;
+	padding-left: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--boja-blue-600);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	font-weight: var(--tekst-mobile-p-regular-weight);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	letter-spacing: var(--tekst-mobile-p-regular-letter-spacing);
+}
+
+.gumb--link:hover {
+	background: transparent;
+	color: var(--boja-tekst);
+	text-decoration: underline;
+}
+
+.gumb:disabled,
+.gumb[aria-disabled="true"],
+.gumb--accent:disabled,
+.gumb--outline:disabled {
+	background: var(--boja-gray-200);
+	color: var(--boja-gray-400);
+	cursor: not-allowed;
+}
+
+.gumb--outline:disabled {
+	border-color: var(--boja-gray-200);
+}
+
+.gumb--link:disabled,
+.gumb--link[aria-disabled="true"] {
+	background: transparent;
+	color: var(--boja-gray-400);
+	text-decoration: none;
+}
+
+.gumb__ikona {
+	width: var(--ikona-18);
+	height: var(--ikona-18);
+}
+
+.polje {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	width: 100%;
+}
+
+.polje__natpis {
+	margin: 0;
+	font-family: var(--tekst-mobile-p-medium-family);
+	font-size: var(--tekst-mobile-p-medium-size);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+	line-height: var(--tekst-mobile-p-medium-line-height);
+	color: var(--boja-tekst);
+}
+
+.polje__okvir {
+	position: relative;
+}
+
+.polje__okvir img {
+	position: absolute;
+	top: 50%;
+	right: var(--razmak-200);
+	width: var(--ikona-18);
+	height: var(--ikona-18);
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.polje__unos,
+.polje select,
+.polje textarea {
+	width: 100%;
+	min-height: var(--dodir-44);
+	padding: 0 var(--razmak-250);
+	border: var(--rub-1) solid var(--boja-gray-300);
+	border-radius: var(--radius-md);
+	background: var(--boja-gray-white);
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	font-weight: var(--tekst-mobile-p-regular-weight);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+}
+
+.polje textarea {
+	padding-top: var(--razmak-200);
+	padding-bottom: var(--razmak-200);
+}
+
+.polje__okvir .polje__unos,
+.polje__okvir select,
+.polje__okvir textarea {
+	padding-right: var(--dodir-44);
+}
+
+.polje__unos::placeholder,
+.polje textarea::placeholder {
+	color: var(--boja-placeholder);
+}
+
+.polje--greska .polje__unos,
+.polje--greska select,
+.polje--greska textarea {
+	border-color: var(--boja-red-600);
+}
+
+.polje__okvir:has(img) select {
+	appearance: none;
+}
+
+.polje__unos:focus,
+.polje select:focus,
+.polje textarea:focus {
+	border-color: var(--boja-green-dark-600);
+}
+
+.polje__greska {
+	margin: 0;
+	color: var(--boja-red-600);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	font-weight: var(--tekst-mobile-ps-regular-weight);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+}
+
+.polje__unos:disabled,
+.polje select:disabled,
+.polje textarea:disabled {
+	border-color: var(--boja-gray-300);
+	background: var(--boja-gray-150);
+	color: var(--boja-tekst-muted);
+}
+
+.polje--onemoguceno .polje__natpis {
+	color: var(--boja-podrska);
+}
+
+.dizajn-sustav {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-350);
+	padding-top: var(--razmak-300);
+	padding-bottom: var(--razmak-400);
+}
+
+.dizajn-sustav__red {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--razmak-200);
+	align-items: center;
+}

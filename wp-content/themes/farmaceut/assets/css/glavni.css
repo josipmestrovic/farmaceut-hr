@@ -1,6 +1,6 @@
 /**
  * Osnovni stilovi teme Farmaceut.
- * Vizualni dizajn dolazi kasnije iz Figme.
+ * Sirove vrijednosti žive samo u tokeni.css.
  */
 
 *,
@@ -11,9 +11,13 @@
 
 body {
 	margin: 0;
-	line-height: 1.6;
-	color: #222;
-	background: #fff;
+	font-family: var(--font-sans);
+	font-size: var(--tekst-mobile-p-regular-size);
+	font-weight: var(--tekst-mobile-p-regular-weight);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	letter-spacing: var(--tekst-mobile-p-regular-letter-spacing);
+	color: var(--boja-tekst);
+	background: var(--boja-gray-white);
 }
 
 img,
@@ -29,40 +33,43 @@ summary:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-	outline: 2px solid #000;
-	outline-offset: 2px;
+	outline: var(--razmak-50) solid var(--boja-green-dark-600);
+	outline-offset: var(--razmak-50);
 }
 
 .preskoci-navigaciju {
 	position: absolute;
-	left: -9999px;
+	left: var(--pomak-skriven);
 	top: auto;
-	width: 1px;
-	height: 1px;
+	width: var(--rub-1);
+	height: var(--rub-1);
 	overflow: hidden;
-	z-index: 1000;
+	z-index: var(--sloj-toast);
 }
 
 .preskoci-navigaciju:focus {
-	left: 1rem;
-	top: 1rem;
+	left: var(--razmak-250);
+	top: var(--razmak-250);
 	width: auto;
 	height: auto;
-	padding: 0.5rem 0.75rem;
+	padding: var(--razmak-150) var(--razmak-200);
 	overflow: visible;
-	background: #fff;
-	color: #000;
+	background: var(--boja-gray-white);
+	color: var(--boja-gray-black);
 	text-decoration: none;
-	border: 2px solid #000;
+	border: var(--razmak-50) solid var(--boja-gray-black);
 }
 
 .zaglavlje,
 .podnozje,
-#main {
-	max-width: 70rem;
+#main,
+.spremnik {
+	width: 100%;
+	max-width: var(--okvir-desktop);
 	margin-left: auto;
 	margin-right: auto;
-	padding: 1rem;
+	padding-left: var(--razmak-250);
+	padding-right: var(--razmak-250);
 }
 
 .zaglavlje {
@@ -70,12 +77,19 @@ textarea:focus-visible {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 1rem;
+	gap: var(--razmak-250);
+	padding-top: var(--razmak-250);
+	padding-bottom: var(--razmak-250);
 }
 
 .zaglavlje__naziv {
 	margin: 0;
-	font-size: 1.5rem;
+	font-family: var(--tekst-mobile-h3-family);
+	font-size: var(--tekst-mobile-h3-size);
+	font-weight: var(--tekst-mobile-h3-weight);
+	line-height: var(--tekst-mobile-h3-line-height);
+	letter-spacing: var(--tekst-mobile-h3-letter-spacing);
+	color: var(--boja-naslov);
 }
 
 .zaglavlje__naziv a {
@@ -86,33 +100,151 @@ textarea:focus-visible {
 .glavna-navigacija__lista {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.75rem 1.25rem;
+	gap: var(--razmak-200) var(--razmak-300);
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-.unos__zaglavlje {
-	margin-bottom: 0.75rem;
+.glavna-navigacija__lista a,
+.podnozje a {
+	color: var(--boja-tekst);
+	text-decoration: none;
 }
 
-.unos__naslov {
-	margin: 0 0 0.5rem;
+.glavna-navigacija__lista a:hover,
+.podnozje a:hover {
+	color: var(--boja-green-dark-700);
+	text-decoration: underline;
+}
+
+.unos__zaglavlje {
+	margin-bottom: var(--razmak-200);
+}
+
+.unos__naslov,
+h1,
+h2,
+h3,
+h4,
+h5 {
+	margin: 0 0 var(--razmak-150);
+	font-family: var(--tekst-mobile-h1-family);
+	font-weight: var(--tekst-mobile-h1-weight);
+	line-height: var(--tekst-mobile-h1-line-height);
+	letter-spacing: var(--tekst-mobile-h1-letter-spacing);
+	color: var(--boja-naslov);
+}
+
+h1 {
+	font-size: var(--tekst-mobile-h1-size);
+}
+
+h2 {
+	font-family: var(--tekst-mobile-h2-family);
+	font-size: var(--tekst-mobile-h2-size);
+	font-weight: var(--tekst-mobile-h2-weight);
+	line-height: var(--tekst-mobile-h2-line-height);
+	letter-spacing: var(--tekst-mobile-h2-letter-spacing);
+}
+
+h3 {
+	font-family: var(--tekst-mobile-h3-family);
+	font-size: var(--tekst-mobile-h3-size);
+	font-weight: var(--tekst-mobile-h3-weight);
+	line-height: var(--tekst-mobile-h3-line-height);
+	letter-spacing: var(--tekst-mobile-h3-letter-spacing);
+}
+
+h4 {
+	font-family: var(--tekst-mobile-h4-family);
+	font-size: var(--tekst-mobile-h4-size);
+	font-weight: var(--tekst-mobile-h4-weight);
+	line-height: var(--tekst-mobile-h4-line-height);
+	letter-spacing: var(--tekst-mobile-h4-letter-spacing);
+}
+
+h5 {
+	font-family: var(--tekst-mobile-h5-family);
+	font-size: var(--tekst-mobile-h5-size);
+	font-weight: var(--tekst-mobile-h5-weight);
+	line-height: var(--tekst-mobile-h5-line-height);
+	letter-spacing: var(--tekst-mobile-h5-letter-spacing);
 }
 
 .unos__sadrzaj {
-	margin-bottom: 2rem;
+	margin-bottom: var(--razmak-350);
 }
 
 .nema-sadrzaja {
-	padding: 2rem 0;
+	padding: var(--razmak-350) 0;
 }
 
 .podnozje {
-	border-top: 1px solid #ddd;
-	margin-top: 2rem;
+	border-top: var(--rub-1) solid var(--boja-gray-200);
+	margin-top: var(--razmak-350);
+	padding-top: var(--razmak-250);
+	padding-bottom: var(--razmak-250);
 }
 
 .podnozje__tekst {
 	margin: 0;
+}
+
+@media (width >= 1024px) {
+	.zaglavlje,
+	.podnozje,
+	#main,
+	.spremnik {
+		padding-left: var(--razmak-de-margin);
+		padding-right: var(--razmak-de-margin);
+	}
+
+	h1 {
+		font-family: var(--tekst-desktop-h1-family);
+		font-size: var(--tekst-desktop-h1-size);
+		font-weight: var(--tekst-desktop-h1-weight);
+		line-height: var(--tekst-desktop-h1-line-height);
+		letter-spacing: var(--tekst-desktop-h1-letter-spacing);
+	}
+
+	h2 {
+		font-family: var(--tekst-desktop-h2-family);
+		font-size: var(--tekst-desktop-h2-size);
+		font-weight: var(--tekst-desktop-h2-weight);
+		line-height: var(--tekst-desktop-h2-line-height);
+		letter-spacing: var(--tekst-desktop-h2-letter-spacing);
+	}
+
+	h3 {
+		font-family: var(--tekst-desktop-h3-family);
+		font-size: var(--tekst-desktop-h3-size);
+		font-weight: var(--tekst-desktop-h3-weight);
+		line-height: var(--tekst-desktop-h3-line-height);
+		letter-spacing: var(--tekst-desktop-h3-letter-spacing);
+	}
+
+	h4 {
+		font-family: var(--tekst-desktop-h4-family);
+		font-size: var(--tekst-desktop-h4-size);
+		font-weight: var(--tekst-desktop-h4-weight);
+		line-height: var(--tekst-desktop-h4-line-height);
+		letter-spacing: var(--tekst-desktop-h4-letter-spacing);
+	}
+
+	h5 {
+		font-family: var(--tekst-desktop-h5-family);
+		font-size: var(--tekst-desktop-h5-size);
+		font-weight: var(--tekst-desktop-h5-weight);
+		line-height: var(--tekst-desktop-h5-line-height);
+		letter-spacing: var(--tekst-desktop-h5-letter-spacing);
+	}
+
+	.zaglavlje__naziv {
+		font-family: var(--tekst-desktop-h3-family);
+		font-size: var(--tekst-desktop-h3-size);
+		font-weight: var(--tekst-desktop-h3-weight);
+		line-height: var(--tekst-desktop-h3-line-height);
+		letter-spacing: var(--tekst-desktop-h3-letter-spacing);
+	}
 }

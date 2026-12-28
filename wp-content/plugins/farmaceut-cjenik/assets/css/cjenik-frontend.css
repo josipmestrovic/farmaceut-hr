@@ -3,26 +3,29 @@
  */
 
 .farmaceut-cjenik {
-	margin-top: 0.35rem;
-	font-size: 0.875rem;
-	line-height: 1.4;
-	color: #333;
+	margin-top: var(--razmak-100);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	font-weight: var(--tekst-mobile-ps-regular-weight);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+	letter-spacing: var(--tekst-mobile-ps-regular-letter-spacing);
+	color: var(--boja-tekst);
 }
 
 .farmaceut-cjenik__bazna,
 .farmaceut-cjenik__jedinicna {
 	display: block;
-	margin-top: 0.15rem;
+	margin-top: var(--razmak-50);
 }
 
 .farmaceut-cjenik__bazna-label,
 .farmaceut-cjenik__jedinicna-label {
-	font-weight: 500;
+	font-weight: var(--tekst-mobile-p-medium-weight);
 }
 
 .farmaceut-cjenik__bazna-iznos,
 .farmaceut-cjenik__jedinicna-iznos {
-	font-weight: 400;
+	font-weight: var(--tekst-mobile-ps-regular-weight);
 }
 
 /* Bazna se nikad ne precrtava. */
