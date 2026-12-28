@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $farmaceut_nacini    = WC()->payment_gateways() ? WC()->payment_gateways()->get_available_payment_gateways() : array();
-$farmaceut_paketomat = farmaceut_blagajna_je_paketomat( farmaceut_blagajna_odabrana_dostava() );
+$farmaceut_paketomat = farmaceut_blagajna_odabran_paketomat();
 $farmaceut_kartica   = '';
 foreach ( $farmaceut_nacini as $farmaceut_id => $farmaceut_nacin ) {
 	if ( farmaceut_blagajna_je_kartica( (string) $farmaceut_id, (string) $farmaceut_nacin->get_title() ) ) {
@@ -86,8 +86,8 @@ if ( '' === $farmaceut_odabrano && '' !== $farmaceut_kartica ) {
 			<div class="blagajna-novcanik">
 				<p class="blagajna-novcanik__naslov"><?php esc_html_e( 'Ili plati digitalnim novčanikom', 'farmaceut' ); ?></p>
 				<?php foreach ( $farmaceut_novcanici as $farmaceut_vrsta => $farmaceut_nacin ) : ?>
-					<label class="blagajna-opcija" <?php echo 'apple' === $farmaceut_vrsta ? 'data-blagajna-apple hidden' : ''; ?>>
-						<input id="payment_method_<?php echo esc_attr( $farmaceut_nacin->id ); ?>" class="input-radio" type="radio" name="payment_method" value="<?php echo esc_attr( $farmaceut_nacin->id ); ?>">
+					<label class="blagajna-opcija<?php echo $farmaceut_odabrano === (string) $farmaceut_nacin->id ? ' blagajna-opcija--odabrana' : ''; ?>" <?php echo 'apple' === $farmaceut_vrsta ? 'data-blagajna-apple hidden' : ''; ?>>
+						<input id="payment_method_<?php echo esc_attr( $farmaceut_nacin->id ); ?>" class="input-radio" type="radio" name="payment_method" value="<?php echo esc_attr( $farmaceut_nacin->id ); ?>" <?php checked( $farmaceut_odabrano, (string) $farmaceut_nacin->id ); ?>>
 						<span class="blagajna-opcija__naziv"><?php echo esc_html( $farmaceut_nacin->get_title() ); ?></span>
 					</label>
 				<?php endforeach; ?>

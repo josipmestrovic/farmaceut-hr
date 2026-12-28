@@ -67,6 +67,9 @@ function farmaceut_blagajna_novcanik( string $id ): string {
  * @return string
  */
 function farmaceut_blagajna_odabrana_dostava(): string {
+	if ( isset( $_POST['shipping_method'][0] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return sanitize_text_field( wp_unslash( $_POST['shipping_method'][0] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	}
 	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 		return '';
 	}
@@ -75,6 +78,50 @@ function farmaceut_blagajna_odabrana_dostava(): string {
 		return (string) $odabrano[0];
 	}
 	return '';
+}
+
+/**
+ * Naziv odabrane metode dostave.
+ *
+ * @return string
+ */
+function farmaceut_blagajna_naziv_odabrane_dostave(): string {
+	$id = farmaceut_blagajna_odabrana_dostava();
+	if ( '' === $id || ! function_exists( 'WC' ) || ! WC()->shipping() ) {
+		return '';
+	}
+	if ( WC()->cart ) {
+		WC()->cart->calculate_shipping();
+	}
+	foreach ( WC()->shipping()->get_packages() as $paket ) {
+		if ( isset( $paket['rates'][ $id ] ) && $paket['rates'][ $id ] instanceof WC_Shipping_Rate ) {
+			return (string) $paket['rates'][ $id ]->get_label();
+		}
+	}
+	return '';
+}
+
+/**
+ * Je li odabrana dostava paketomat.
+ *
+ * @return bool
+ */
+function farmaceut_blagajna_odabran_paketomat(): bool {
+	$id = farmaceut_blagajna_odabrana_dostava();
+	return '' !== $id && farmaceut_blagajna_je_paketomat( $id, farmaceut_blagajna_naziv_odabrane_dostave() );
+}
+
+/**
+ * Spremljeni paketomat iz sesije.
+ *
+ * @return string
+ */
+function farmaceut_blagajna_paketomat(): string {
+	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+		return '';
+	}
+	$vrijednost = WC()->session->get( 'farmaceut_paketomat' );
+	return is_string( $vrijednost ) ? $vrijednost : '';
 }
 
 /**
@@ -209,8 +256,8 @@ function farmaceut_blagajna_zupanije(): array {
  * @return array<string,mixed>
  */
 function farmaceut_blagajna_ista_adresa( array $podaci ): array {
-	$ista = isset( $_POST['farmaceut_ista_naplata'] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	if ( ! $ista ) {
+	$ista = isset( $_POST['farmaceut_ista_naplata'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_ista_naplata'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( '1' !== $ista ) {
 		return $podaci;
 	}
 
@@ -265,8 +312,10 @@ add_action( 'woocommerce_checkout_update_order_meta', 'farmaceut_blagajna_spremi
  * Paketomat mora biti odabran, a pouzeće uz njega nije dopušteno.
  */
 function farmaceut_blagajna_provjeri_paketomat(): void {
-	$odabrano = farmaceut_blagajna_odabrana_dostava();
-	if ( '' === $odabrano || ! farmaceut_blagajna_je_paketomat( $odabrano ) ) {
+	if ( isset( $_POST['farmaceut_paketomat'] ) && WC()->session ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		WC()->session->set( 'farmaceut_paketomat', sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	}
+	if ( ! farmaceut_blagajna_odabran_paketomat() ) {
 		return;
 	}
 
@@ -358,6 +407,20 @@ add_action( 'wc_ajax_farmaceut_blagajna_prijava', 'farmaceut_ajax_blagajna_prija
 add_action( 'wc_ajax_nopriv_farmaceut_blagajna_prijava', 'farmaceut_ajax_blagajna_prijava' );
 
 /**
+ * AJAX: spremi odabrani paketomat u sesiju.
+ */
+function farmaceut_ajax_blagajna_paketomat(): void {
+	check_ajax_referer( 'farmaceut-blagajna', 'nonce' );
+	$paketomat = isset( $_POST['paketomat'] ) ? sanitize_text_field( wp_unslash( $_POST['paketomat'] ) ) : '';
+	if ( WC()->session ) {
+		WC()->session->set( 'farmaceut_paketomat', $paketomat );
+	}
+	wp_send_json_success( array( 'paketomat' => $paketomat ) );
+}
+add_action( 'wc_ajax_farmaceut_blagajna_paketomat', 'farmaceut_ajax_blagajna_paketomat' );
+add_action( 'wc_ajax_nopriv_farmaceut_blagajna_paketomat', 'farmaceut_ajax_blagajna_paketomat' );
+
+/**
  * Učitava stil i skriptu blagajne.
  */
 function farmaceut_ucitaj_blagajnu(): void {
@@ -386,6 +449,7 @@ function farmaceut_ucitaj_blagajnu(): void {
 		array(
 			'nonce'         => wp_create_nonce( 'farmaceut-blagajna' ),
 			'prijava'       => home_url( '/?wc-ajax=farmaceut_blagajna_prijava' ),
+			'paketomat'     => home_url( '/?wc-ajax=farmaceut_blagajna_paketomat' ),
 			'kupon'         => home_url( '/?wc-ajax=farmaceut_kosarica_kupon' ),
 			'bezKupona'     => home_url( '/?wc-ajax=farmaceut_kosarica_ukloni_kupon' ),
 			'kolicina'      => home_url( '/?wc-ajax=farmaceut_kosarica_kolicina' ),

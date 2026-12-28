@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 			<p class="kosarica-dijalog__tekst"><?php esc_html_e( 'Upiši naziv ili adresu GLS paketomata. Živi birač paketomata još nije povezan.', 'farmaceut' ); ?></p>
 			<label class="polje">
 				<span class="polje__natpis"><?php esc_html_e( 'Paketomat', 'farmaceut' ); ?></span>
-				<input class="polje__unos" type="text" data-blagajna-paketomat-unos>
+				<input class="polje__unos" type="text" data-blagajna-paketomat-unos value="<?php echo esc_attr( farmaceut_blagajna_paketomat() ); ?>">
 			</label>
 			<button class="gumb" type="button" data-blagajna-paketomat-spremi><?php esc_html_e( 'Spremi paketomat', 'farmaceut' ); ?></button>
 		</div>

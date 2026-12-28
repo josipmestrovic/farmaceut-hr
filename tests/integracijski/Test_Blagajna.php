@@ -123,6 +123,22 @@ class Test_Blagajna extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Prazna oznaka iste adrese ne prepisuje izmijenjenu naplatu.
+	 */
+	public function test_izmijenjena_naplata_se_ne_prepisuje() {
+		$_POST['farmaceut_ista_naplata'] = '';
+		$podaci                          = farmaceut_blagajna_ista_adresa(
+			array(
+				'shipping_city' => 'Zagreb',
+				'billing_city'  => 'Split',
+			)
+		);
+
+		$this->assertSame( 'Split', $podaci['billing_city'] );
+		unset( $_POST['farmaceut_ista_naplata'] );
+	}
+
+	/**
 	 * Klasični shortcode zamjenjuje blok blagajne.
 	 */
 	public function test_sadrzaj_koristi_klasicni_obrazac() {

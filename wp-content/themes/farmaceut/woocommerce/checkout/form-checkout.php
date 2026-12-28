@@ -27,11 +27,12 @@ $farmaceut_rok     = farmaceut_kosarica_rok_dostave();
 if ( WC()->cart ) {
 	WC()->cart->calculate_shipping();
 }
-$farmaceut_paketi    = WC()->shipping() ? WC()->shipping()->get_packages() : array();
-$farmaceut_odabrano  = farmaceut_blagajna_odabrana_dostava();
-$farmaceut_paketomat = '' !== $farmaceut_odabrano && farmaceut_blagajna_je_paketomat( $farmaceut_odabrano );
-$farmaceut_zupanije  = farmaceut_blagajna_zupanije();
-$farmaceut_slike     = array();
+$farmaceut_paketi          = WC()->shipping() ? WC()->shipping()->get_packages() : array();
+$farmaceut_odabrano        = farmaceut_blagajna_odabrana_dostava();
+$farmaceut_paketomat       = farmaceut_blagajna_odabran_paketomat();
+$farmaceut_paketomat_naziv = farmaceut_blagajna_paketomat();
+$farmaceut_zupanije        = farmaceut_blagajna_zupanije();
+$farmaceut_slike           = array();
 foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 	$farmaceut_proizvod = isset( $farmaceut_stavka['data'] ) && $farmaceut_stavka['data'] instanceof WC_Product ? $farmaceut_stavka['data'] : null;
 	if ( $farmaceut_proizvod ) {
@@ -71,7 +72,7 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 				</div>
 			</section>
 
-			<section class="blagajna-sekcija" aria-labelledby="blagajna-kontakt">
+			<section class="blagajna-sekcija blagajna-sekcija--kontakt" aria-labelledby="blagajna-kontakt">
 				<div class="blagajna-sekcija__zaglavlje">
 					<h2 class="blagajna-sekcija__naslov" id="blagajna-kontakt"><?php esc_html_e( 'Kontakt informacije', 'farmaceut' ); ?></h2>
 					<?php if ( $farmaceut_gost ) : ?>
@@ -337,7 +338,7 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 					}
 					?>
 				</div>
-				<input type="hidden" name="farmaceut_paketomat" value="" data-blagajna-paketomat-vrijednost>
+				<input type="hidden" name="farmaceut_paketomat" value="<?php echo esc_attr( $farmaceut_paketomat_naziv ); ?>" data-blagajna-paketomat-vrijednost>
 
 				<div class="blagajna-info">
 					<p class="blagajna-info__naslov"><?php esc_html_e( 'Informacije o dostavi', 'farmaceut' ); ?></p>
@@ -348,8 +349,8 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 							<strong><?php echo esc_html( $farmaceut_raspon ); ?></strong>
 						</p>
 					<?php endif; ?>
-					<?php if ( (float) $farmaceut_sazetak['dostava'] <= 0 && $farmaceut_ima_metodu ) : ?>
-						<p class="blagajna-info__blok blagajna-info__blok--zeleno" data-blagajna-besplatno><strong><?php esc_html_e( 'Besplatna dostava', 'farmaceut' ); ?></strong> <?php esc_html_e( 'ostvarena', 'farmaceut' ); ?></p>
+					<?php if ( $farmaceut_ima_metodu ) : ?>
+						<p class="blagajna-info__blok blagajna-info__blok--zeleno" data-blagajna-besplatno <?php echo (float) $farmaceut_sazetak['dostava'] <= 0 ? '' : 'hidden'; ?>><strong><?php esc_html_e( 'Besplatna dostava', 'farmaceut' ); ?></strong> <?php esc_html_e( 'ostvarena', 'farmaceut' ); ?></p>
 					<?php endif; ?>
 					<?php if ( is_array( $farmaceut_rok ) ) : ?>
 						<p class="blagajna-info__blok blagajna-info__blok--rok">

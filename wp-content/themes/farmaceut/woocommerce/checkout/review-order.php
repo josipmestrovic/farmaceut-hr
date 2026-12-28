@@ -80,7 +80,7 @@ if ( WC()->cart ) {
 				<?php esc_html_e( 'Dostava', 'farmaceut' ); ?>
 				<?php farmaceut_ikona( 'info-circle.svg', 18, 18 ); ?>
 			</span>
-			<strong>
+			<strong data-blagajna-dostava-iznos data-iznos="<?php echo esc_attr( (string) (float) $farmaceut_sazetak['dostava'] ); ?>">
 				<?php
 				if ( (float) $farmaceut_sazetak['dostava'] <= 0 ) {
 					esc_html_e( 'Besplatno', 'farmaceut' );
