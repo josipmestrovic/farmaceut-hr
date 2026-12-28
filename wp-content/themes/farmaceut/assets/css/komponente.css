@@ -215,7 +215,7 @@
 	left: 0;
 	display: flex;
 	flex-direction: column;
-	max-height: 90%;
+	max-height: min(90%, calc(100% - var(--toast-zauzeto) - var(--razmak-250)));
 	overflow: hidden;
 	border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 	background: var(--boja-gray-white);
@@ -359,6 +359,10 @@ body.modal-otvoren {
 		width: min(var(--modal-sirina), calc(100% - (var(--razmak-250) * 2)));
 		border-radius: var(--radius-xl);
 		transform: translate(-50%, -50%);
+	}
+
+	body.modal-otvoren .modal__dijalog {
+		top: calc(var(--toast-zauzeto) + ((100% - var(--toast-zauzeto)) / 2));
 	}
 
 	.toast-spremnik {
