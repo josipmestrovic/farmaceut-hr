@@ -27,6 +27,8 @@ bash alati/cloud-start.sh
 
 `cloud-start.sh` pokreće MySQL i razvojnu stranicu na [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
 
+Playwright pregled diže PHP poslužitelj s više radnika. Ako master padne, radnici mogu ostati na portu. Skripta `alati/osiguraj-dev-posluzitelj.sh` tada ugasi te procese, ponovno digne poslužitelj i pričeka da početna odgovori. Log poslužitelja u CI-ju završi u artefaktu pregleda kao `php-posluzitelj.log`.
+
 ## Testovi
 
 Iste provjere kao workflow „Provjera koda”:

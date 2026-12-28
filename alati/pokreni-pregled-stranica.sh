@@ -13,7 +13,7 @@ if [ ! -d "$REPO_ROOT/node_modules/playwright" ] || [ ! -d "$REPO_ROOT/node_modu
 	exit 1
 fi
 
-if ! curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
+if ! osiguraj_dev_posluzitelj; then
 	echo "Razvojna stranica ne odgovara na ${FARMACEUT_DEV_URL}/" >&2
 	exit 1
 fi

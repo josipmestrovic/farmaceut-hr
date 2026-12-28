@@ -19,4 +19,4 @@ fi
 
 cd "$FARMACEUT_DEV_DIR"
 export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
-exec php -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" "$ALATI_DIR/router-dev.php"
+exec php -d memory_limit=512M -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" "$ALATI_DIR/router-dev.php"
