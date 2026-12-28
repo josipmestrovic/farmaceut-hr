@@ -13,7 +13,8 @@ if ( ! $product instanceof WC_Product ) {
 	return;
 }
 
-$farmaceut_zaliha = farmaceut_pdp_zaliha( $product );
+$farmaceut_zaliha      = farmaceut_pdp_zaliha( $product );
+$farmaceut_varijabilni = $product->is_type( 'variable' );
 ?>
 <main id="main" class="pdp">
 	<?php get_template_part( 'template-parts/pdp-mrvice', null, array( 'proizvod' => $product ) ); ?>
@@ -25,11 +26,17 @@ $farmaceut_zaliha = farmaceut_pdp_zaliha( $product );
 					<?php get_template_part( 'template-parts/pdp-pregled', null, array( 'proizvod' => $product ) ); ?>
 				</div>
 
+				<?php if ( $farmaceut_varijabilni ) : ?>
+					<?php get_template_part( 'template-parts/pdp-opcije', null, array( 'proizvod' => $product ) ); ?>
+				<?php endif; ?>
+
 				<div class="summary pdp-sazetak">
-					<div class="pdp-zaliha pdp-zaliha--sazetak pdp-zaliha--<?php echo esc_attr( $farmaceut_zaliha['stanje'] ); ?>">
-						<span class="pdp-zaliha__tocka" aria-hidden="true"></span>
-						<p class="pdp-zaliha__tekst"><?php echo esc_html( $farmaceut_zaliha['tekst'] ); ?></p>
-					</div>
+					<?php if ( ! $farmaceut_varijabilni ) : ?>
+						<div class="pdp-zaliha pdp-zaliha--sazetak pdp-zaliha--<?php echo esc_attr( $farmaceut_zaliha['stanje'] ); ?>">
+							<span class="pdp-zaliha__tocka" aria-hidden="true"></span>
+							<p class="pdp-zaliha__tekst"><?php echo esc_html( $farmaceut_zaliha['tekst'] ); ?></p>
+						</div>
+					<?php endif; ?>
 
 					<?php get_template_part( 'template-parts/pdp-koristi', null, array( 'proizvod' => $product ) ); ?>
 				</div>
@@ -41,10 +48,12 @@ $farmaceut_zaliha = farmaceut_pdp_zaliha( $product );
 
 			<aside class="pdp-ponuda">
 				<?php get_template_part( 'template-parts/pdp-cijene', null, array( 'proizvod' => $product ) ); ?>
-				<div class="pdp-zaliha pdp-zaliha--ponuda pdp-zaliha--<?php echo esc_attr( $farmaceut_zaliha['stanje'] ); ?>">
-					<span class="pdp-zaliha__tocka" aria-hidden="true"></span>
-					<p class="pdp-zaliha__tekst"><?php echo esc_html( $farmaceut_zaliha['tekst'] ); ?></p>
-				</div>
+				<?php if ( ! $farmaceut_varijabilni ) : ?>
+					<div class="pdp-zaliha pdp-zaliha--ponuda pdp-zaliha--<?php echo esc_attr( $farmaceut_zaliha['stanje'] ); ?>">
+						<span class="pdp-zaliha__tocka" aria-hidden="true"></span>
+						<p class="pdp-zaliha__tekst"><?php echo esc_html( $farmaceut_zaliha['tekst'] ); ?></p>
+					</div>
+				<?php endif; ?>
 				<div class="pdp-kosarica">
 					<?php woocommerce_template_single_add_to_cart(); ?>
 				</div>
@@ -57,4 +66,9 @@ $farmaceut_zaliha = farmaceut_pdp_zaliha( $product );
 		<?php get_template_part( 'template-parts/pdp-brend-blok', null, array( 'proizvod' => $product ) ); ?>
 	</div>
 </main>
+<?php get_template_part( 'template-parts/pdp-sticky', null, array( 'proizvod' => $product ) ); ?>
+<?php get_template_part( 'template-parts/pdp-picker-kolicine', null, array( 'proizvod' => $product ) ); ?>
+<?php if ( $farmaceut_varijabilni ) : ?>
+	<?php get_template_part( 'template-parts/pdp-popup-opcije', null, array( 'proizvod' => $product ) ); ?>
+<?php endif; ?>
 <div class="pdp-toast" data-pdp-toast hidden role="status"></div>

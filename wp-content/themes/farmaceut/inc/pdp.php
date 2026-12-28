@@ -619,12 +619,23 @@ function farmaceut_ucitaj_pdp() {
 	if ( wp_script_is( 'farmaceut-cjenik-varijacije', 'registered' ) || wp_script_is( 'farmaceut-cjenik-varijacije', 'enqueued' ) ) {
 		$ovisnosti[] = 'farmaceut-cjenik-varijacije';
 	}
+	if ( wp_script_is( 'wc-add-to-cart-variation', 'registered' ) ) {
+		$ovisnosti[] = 'wc-add-to-cart-variation';
+	}
 
 	wp_enqueue_script(
 		'farmaceut-pdp',
 		$uri . '/assets/js/pdp.js',
 		$ovisnosti,
 		farmaceut_verzija_datoteke( '/assets/js/pdp.js' ),
+		true
+	);
+
+	wp_enqueue_script(
+		'farmaceut-pdp-varijacije',
+		$uri . '/assets/js/pdp-varijacije.js',
+		array( 'farmaceut-pdp', 'jquery' ),
+		farmaceut_verzija_datoteke( '/assets/js/pdp-varijacije.js' ),
 		true
 	);
 
@@ -636,6 +647,9 @@ function farmaceut_ucitaj_pdp() {
 			'kopiranjeNe' => __( 'Poveznica nije kopirana', 'farmaceut' ),
 			'zeljaDodaj'  => __( 'Dodano na listu želja', 'farmaceut' ),
 			'zeljaMakni'  => __( 'Uklonjeno s liste želja', 'farmaceut' ),
+			'nedostupno'  => __( 'Trenutno nedostupno', 'farmaceut' ),
+			'dodaj'       => __( 'Dodaj u košaricu', 'farmaceut' ),
+			'odaberi'     => __( 'Odaberi opcije', 'farmaceut' ),
 		)
 	);
 }
@@ -655,14 +669,154 @@ function farmaceut_pdp_podaci_varijacije( $podaci, $proizvod, $varijacija ) {
 		return $podaci;
 	}
 
-	$zaliha                          = farmaceut_pdp_zaliha( $varijacija );
-	$podaci['farmaceut_pdp_cjenik']  = farmaceut_pdp_cjenik_html( $varijacija );
-	$podaci['farmaceut_pdp_cijena']  = wc_price( (float) $varijacija->get_price() );
-	$podaci['farmaceut_pdp_akcija']  = $varijacija->is_on_sale();
-	$podaci['farmaceut_pdp_dan']     = farmaceut_pdp_cijena_dana( $varijacija );
-	$podaci['farmaceut_pdp_zaliha']  = $zaliha;
-	$podaci['farmaceut_pdp_dostava'] = farmaceut_pdp_dostava( $varijacija );
+	$zaliha                                  = farmaceut_pdp_zaliha( $varijacija );
+	$podaci['farmaceut_pdp_cjenik']          = farmaceut_pdp_cjenik_html( $varijacija );
+	$podaci['farmaceut_pdp_cijena']          = wc_price( (float) $varijacija->get_price() );
+	$podaci['farmaceut_pdp_akcija']          = $varijacija->is_on_sale();
+	$podaci['farmaceut_pdp_dan']             = farmaceut_pdp_cijena_dana( $varijacija );
+	$podaci['farmaceut_pdp_zaliha']          = $zaliha;
+	$podaci['farmaceut_pdp_dostava']         = farmaceut_pdp_dostava( $varijacija );
+	$podaci['farmaceut_pdp_jedinicna']       = farmaceut_pdp_jedinicna_tekst( $varijacija );
+	$podaci['farmaceut_pdp_max']             = farmaceut_pdp_max_kolicina( $varijacija );
+	$podaci['farmaceut_pdp_zaliha_kolicina'] = $varijacija->managing_stock() ? (int) $varijacija->get_stock_quantity() : 0;
 
 	return $podaci;
 }
 add_filter( 'woocommerce_available_variation', 'farmaceut_pdp_podaci_varijacije', 20, 3 );
+
+/**
+ * Najveća količina za picker. Kad zaliha nije ograničena, gornja granica je 10.
+ *
+ * @param WC_Product $proizvod Product.
+ * @return int
+ */
+function farmaceut_pdp_max_kolicina( WC_Product $proizvod ): int {
+	$max = (int) $proizvod->get_max_purchase_quantity();
+	if ( $max < 1 ) {
+		return 10;
+	}
+
+	return $max;
+}
+
+/**
+ * Najmanja količina za kupnju.
+ *
+ * @param WC_Product $proizvod Product.
+ * @return int
+ */
+function farmaceut_pdp_min_kolicina( WC_Product $proizvod ): int {
+	$min = (int) $proizvod->get_min_purchase_quantity();
+	return max( 1, $min );
+}
+
+/**
+ * Kratki tekst jedinične cijene, npr. 0,27 € / kom.
+ *
+ * @param WC_Product $proizvod Product.
+ * @return string
+ */
+function farmaceut_pdp_jedinicna_tekst( WC_Product $proizvod ): string {
+	if ( ! class_exists( 'Farmaceut_Cjenik_Jedinicna_Cijena' ) ) {
+		return '';
+	}
+
+	$neto = Farmaceut_Cjenik_Jedinicna_Cijena::dohvati( $proizvod );
+	if ( ! $neto || Farmaceut_Cjenik_Jedinicna_Cijena::je_izuzeto( (float) $neto['kolicina'], $neto['jedinica'] ) ) {
+		return '';
+	}
+
+	$izracun = Farmaceut_Cjenik_Jedinicna_Cijena::izracunaj( (float) $proizvod->get_price(), (float) $neto['kolicina'], $neto['jedinica'] );
+	if ( ! $izracun ) {
+		return '';
+	}
+
+	$iznos = html_entity_decode( wp_strip_all_tags( wc_price( $izracun['iznos'] ) ), ENT_QUOTES, 'UTF-8' );
+
+	return $iznos . ' / ' . $izracun['oznaka'];
+}
+
+/**
+ * Je li atribut okus, pa chip dobiva sliku.
+ *
+ * @param string $naziv Attribute name or label.
+ * @return bool
+ */
+function farmaceut_pdp_je_okus( string $naziv ): bool {
+	$kljuc = strtolower( remove_accents( $naziv ) );
+	return str_contains( $kljuc, 'okus' ) || str_contains( $kljuc, 'flavor' ) || str_contains( $kljuc, 'flavour' );
+}
+
+/**
+ * Opcije varijacija za chipove.
+ *
+ * @param WC_Product_Variable $proizvod Variable product.
+ * @return array<int, array{naziv:string,oznaka:string,okus:bool,opcije:array<int, array<string, string>>}>
+ */
+function farmaceut_pdp_opcije_varijacija( WC_Product_Variable $proizvod ): array {
+	$grupe      = array();
+	$varijacije = $proizvod->get_available_variations();
+
+	foreach ( $proizvod->get_variation_attributes() as $naziv => $vrijednosti ) {
+		$oznaka = wc_attribute_label( $naziv, $proizvod );
+		$okus   = farmaceut_pdp_je_okus( $naziv ) || farmaceut_pdp_je_okus( $oznaka );
+		$opcije = array();
+
+		foreach ( $vrijednosti as $vrijednost ) {
+			$vrijednost   = (string) $vrijednost;
+			$naziv_opcije = $vrijednost;
+			if ( taxonomy_exists( $naziv ) ) {
+				$pojam = get_term_by( 'slug', $vrijednost, $naziv );
+				if ( $pojam && ! is_wp_error( $pojam ) ) {
+					$naziv_opcije = $pojam->name;
+				}
+			}
+
+			$cijena     = '';
+			$jedinicna  = '';
+			$slika      = '';
+			$ima_zalihu = false;
+			$kljuc      = 'attribute_' . sanitize_title( $naziv );
+
+			foreach ( $varijacije as $varijacija ) {
+				$atributi = isset( $varijacija['attributes'] ) && is_array( $varijacija['attributes'] ) ? $varijacija['attributes'] : array();
+				$odabrano = isset( $atributi[ $kljuc ] ) ? (string) $atributi[ $kljuc ] : '';
+				if ( '' !== $odabrano && $odabrano !== $vrijednost ) {
+					continue;
+				}
+				if ( ! empty( $varijacija['is_in_stock'] ) ) {
+					$ima_zalihu = true;
+				}
+				if ( '' === $cijena && ! empty( $varijacija['display_price'] ) ) {
+					$cijena = wc_price( (float) $varijacija['display_price'] );
+				}
+				if ( '' === $jedinicna && ! empty( $varijacija['farmaceut_pdp_jedinicna'] ) ) {
+					$jedinicna = (string) $varijacija['farmaceut_pdp_jedinicna'];
+				}
+				if ( '' === $slika && ! empty( $varijacija['image']['thumb_src'] ) ) {
+					$slika = (string) $varijacija['image']['thumb_src'];
+				} elseif ( '' === $slika && ! empty( $varijacija['image']['src'] ) ) {
+					$slika = (string) $varijacija['image']['src'];
+				}
+			}
+
+			$opcije[] = array(
+				'vrijednost' => $vrijednost,
+				'naziv'      => $naziv_opcije,
+				'cijena'     => $cijena,
+				'jedinicna'  => $jedinicna,
+				'slika'      => $slika,
+				'nedostupno' => $ima_zalihu ? '' : '1',
+			);
+		}
+
+		$grupe[] = array(
+			'naziv'  => $naziv,
+			'oznaka' => $oznaka,
+			'okus'   => $okus,
+			'opcije' => $opcije,
+		);
+	}
+
+	return $grupe;
+}
