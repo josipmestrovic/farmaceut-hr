@@ -72,6 +72,36 @@ function farmaceut_ucitaj_stilove() {
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_stilove' );
 
+require_once get_template_directory() . '/inc/ikone.php';
+require_once get_template_directory() . '/inc/zaglavlje.php';
+
+/**
+ * Učitava stil i skriptu zaglavlja i podnožja.
+ */
+function farmaceut_ucitaj_zaglavlje() {
+	$uri = get_template_directory_uri();
+
+	wp_enqueue_style(
+		'farmaceut-header-footer',
+		$uri . '/assets/css/header-footer.css',
+		array( 'farmaceut-komponente' ),
+		farmaceut_verzija_datoteke( '/assets/css/header-footer.css' )
+	);
+
+	wp_enqueue_script(
+		'farmaceut-header',
+		$uri . '/assets/js/header.js',
+		array(),
+		farmaceut_verzija_datoteke( '/assets/js/header.js' ),
+		true
+	);
+
+	if ( function_exists( 'WC' ) ) {
+		wp_enqueue_script( 'wc-cart-fragments' );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_zaglavlje' );
+
 $farmaceut_woocommerce = get_template_directory() . '/inc/woocommerce.php';
 if ( file_exists( $farmaceut_woocommerce ) ) {
 	require_once $farmaceut_woocommerce;

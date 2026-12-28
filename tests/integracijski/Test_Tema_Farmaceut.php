@@ -77,9 +77,14 @@ class Test_Tema_Farmaceut extends WP_UnitTestCase {
 			wp_style_is( 'farmaceut-komponente', 'enqueued' ),
 			'Tema mora učitati stil farmaceut-komponente.'
 		);
+		$this->assertTrue(
+			wp_style_is( 'farmaceut-header-footer', 'enqueued' ),
+			'Tema mora učitati stil farmaceut-header-footer.'
+		);
 
 		$stilovi = wp_styles();
 		$this->assertSame( array( 'farmaceut-tokeni' ), $stilovi->registered['farmaceut-glavni']->deps );
 		$this->assertSame( array( 'farmaceut-glavni' ), $stilovi->registered['farmaceut-komponente']->deps );
+		$this->assertSame( array( 'farmaceut-komponente' ), $stilovi->registered['farmaceut-header-footer']->deps );
 	}
 }

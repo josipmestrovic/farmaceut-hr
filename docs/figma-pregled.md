@@ -231,8 +231,8 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Billing Adress Checkbox | `1881:76090` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1881-76090) | Potvrdni okvir za adresu računa. U nazivu je tipfeler Adress. | nije još implementirano |
 | Newsletter Block | `2207:38360` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2207-38360) | Blok newslettera. | nije još implementirano |
 | Footer Newsletter Block | `2244:44552` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2244-44552) | Blok newslettera u podnožju. | nije još implementirano |
-| Header / Mobile | `146:10354` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=146-10354) | Zaglavlje, mobilni. | nije još implementirano |
-| Header / Desktop | `1505:21833` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1505-21833) | Zaglavlje, desktop. | nije još implementirano |
+| Header / Mobile | `146:10354` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=146-10354) | Zaglavlje, mobilni. | `header.php`, mobilni izbornik |
+| Header / Desktop | `1505:21833` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1505-21833) | Zaglavlje, desktop. | `header.php`, padajući račun i podrška |
 | Section Header | `1218:12972` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1218-12972) | Zaglavlje sekcije. | nije još implementirano |
 | Frame 4612 | `2502:45728` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2502-45728) | Frame bez sređenog naziva u sekciji Patterns. Nije komponenta za kopiranje. | nije još implementirano |
 
@@ -275,8 +275,8 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Expert Profile | `1648:42150` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42150) | Profil stručnjaka. | nije još implementirano |
 | Reward Credit Balance | `1682:64494` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1682-64494) | Stanje nagradnog kredita. | nije još implementirano |
 | Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | nije još implementirano; ide uz korak 10 |
-| Footer / Mobile | `121:1363` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=121-1363) | Podnožje, mobilni. Nije dijete sekcije Sections. | nije još implementirano |
-| Footer / Desktop | `1441:19177` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1441-19177) | Podnožje, desktop. Nije dijete sekcije Sections. | nije još implementirano |
+| Footer / Mobile | `121:1363` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=121-1363) | Podnožje, mobilni. Nije dijete sekcije Sections. | `footer.php` |
+| Footer / Desktop | `1441:19177` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1441-19177) | Podnožje, desktop. Nije dijete sekcije Sections. | `footer.php` |
 | Blog Post Carousel / Mobile | `901:8970` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=901-8970) | Karusel blog objava, mobilni. | nije još implementirano |
 | Forum Post Carousel | `901:9112` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=901-9112) | Karusel forumskih objava, mobilni. | nije još implementirano |
 | Product Carousel / Mobile | `901:7597` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=901-7597) | Karusel proizvoda, mobilni. | nije još implementirano |
