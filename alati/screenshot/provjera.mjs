@@ -138,10 +138,24 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
   }
 
   if (stranica.omnibus) {
+    const pdpOmnibus = page.locator('[data-farmaceut-cjenik-omnibus]');
     const prekrizena = page.locator('p.price del .woocommerce-Price-amount, .price del .woocommerce-Price-amount');
     const akcija = page.locator('p.price ins .woocommerce-Price-amount, .price ins .woocommerce-Price-amount');
-    if ((await prekrizena.count()) < 1 || (await akcija.count()) < 1) {
-      zapis(`${stranica.id} @ ${sirina.naziv}: nema Omnibus prikaza akcijske i prekrižene cijene`);
+    const imaPdp = (await pdpOmnibus.count()) > 0;
+    const imaKosaricu = (await prekrizena.count()) > 0 && (await akcija.count()) > 0;
+    if (!imaPdp && !imaKosaricu) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema Omnibus prikaza najniže cijene`);
+    }
+  }
+
+  if (stranica.id && stranica.id.startsWith('proizvod-')) {
+    const galerija = page.locator('[data-pdp-galerija]');
+    if ((await galerija.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema galerije proizvoda`);
+    }
+    const naslov = page.locator('h1.pdp-pregled__naslov');
+    if ((await naslov.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema h1 naslova proizvoda`);
     }
   }
 

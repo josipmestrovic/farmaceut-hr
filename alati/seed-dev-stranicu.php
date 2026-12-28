@@ -79,10 +79,10 @@ foreach ( $stari as $proizvod ) {
 	}
 }
 
-$kat_vitamini  = farmaceut_dev_kategorija( 'Vitamini', 'vitamini' );
-$kat_minerali  = farmaceut_dev_kategorija( 'Minerali', 'minerali' );
-$kat_imunitet  = farmaceut_dev_kategorija( 'Imunitet', 'imunitet' );
-$kat_probava   = farmaceut_dev_kategorija( 'Probava', 'probava' );
+$kat_vitamini = farmaceut_dev_kategorija( 'Vitamini', 'vitamini' );
+$kat_minerali = farmaceut_dev_kategorija( 'Minerali', 'minerali' );
+$kat_imunitet = farmaceut_dev_kategorija( 'Imunitet', 'imunitet' );
+$kat_probava  = farmaceut_dev_kategorija( 'Probava', 'probava' );
 
 // Jednostavan proizvod na zalihi.
 $c = new WC_Product_Simple();
@@ -174,20 +174,20 @@ function farmaceut_dev_varijabilni( string $naziv, string $sku, array $kategorij
 
 	$varijante = array(
 		array(
-			'sku'     => $sku . '-60',
-			'opc'     => '60 kapsula',
-			'cijena'  => '16.00',
-			'akcija'  => '13.50',
-			'zaliha'  => 10,
-			'kolicina'=> '60',
+			'sku'      => $sku . '-60',
+			'opc'      => '60 kapsula',
+			'cijena'   => '16.00',
+			'akcija'   => '13.50',
+			'zaliha'   => 10,
+			'kolicina' => '60',
 		),
 		array(
-			'sku'     => $sku . '-120',
-			'opc'     => '120 kapsula',
-			'cijena'  => '28.00',
-			'akcija'  => '23.90',
-			'zaliha'  => 6,
-			'kolicina'=> '120',
+			'sku'      => $sku . '-120',
+			'opc'      => '120 kapsula',
+			'cijena'   => '28.00',
+			'akcija'   => '23.90',
+			'zaliha'   => 6,
+			'kolicina' => '120',
 		),
 	);
 
@@ -247,5 +247,99 @@ farmaceut_dev_brend( 'FARM-DEV-CINK', 'Solgar', 'solgar' );
 farmaceut_dev_brend( 'FARM-DEV-PROBIO', 'Dietpharm', 'dietpharm' );
 farmaceut_dev_brend( 'FARM-DEV-OMEGA', 'Solgar', 'solgar' );
 farmaceut_dev_brend( 'FARM-DEV-MULTI', 'Dietpharm', 'dietpharm' );
+
+/**
+ * Spremi sliku iz teme kao privitak i vrati ID.
+ *
+ * @param string $datoteka File name under theme assets/slike.
+ * @param string $naslov   Attachment title.
+ * @return int
+ */
+function farmaceut_dev_slika( string $datoteka, string $naslov ): int {
+	$izvor = get_template_directory() . '/assets/slike/' . $datoteka;
+	if ( ! file_exists( $izvor ) ) {
+		return 0;
+	}
+
+	$postoji = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'posts_per_page' => 1,
+			'meta_key'       => '_farmaceut_dev_slika',
+			'meta_value'     => $datoteka,
+			'fields'         => 'ids',
+		)
+	);
+	if ( $postoji ) {
+		return (int) $postoji[0];
+	}
+
+	$upload = wp_upload_bits( $datoteka, null, (string) file_get_contents( $izvor ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( ! empty( $upload['error'] ) ) {
+		return 0;
+	}
+
+	$id = wp_insert_attachment(
+		array(
+			'post_title'     => $naslov,
+			'post_mime_type' => wp_check_filetype( $datoteka )['type'] ?? 'image/webp',
+			'post_status'    => 'inherit',
+		),
+		$upload['file']
+	);
+	if ( ! $id || is_wp_error( $id ) ) {
+		return 0;
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
+	update_post_meta( $id, '_farmaceut_dev_slika', $datoteka );
+
+	return (int) $id;
+}
+
+$farmaceut_dev_glavna = farmaceut_dev_slika( 'hero-solgar.webp', 'Dev slika proizvoda' );
+$farmaceut_dev_druga  = farmaceut_dev_slika( 'brend-now-foods.webp', 'Dev slika galerije' );
+
+foreach ( array( 'FARM-DEV-VITC', 'FARM-DEV-MAG', 'FARM-DEV-CINK', 'FARM-DEV-PROBIO', 'FARM-DEV-OMEGA', 'FARM-DEV-MULTI' ) as $farmaceut_dev_sku ) {
+	$farmaceut_dev_id = wc_get_product_id_by_sku( $farmaceut_dev_sku );
+	$farmaceut_dev_p  = $farmaceut_dev_id ? wc_get_product( $farmaceut_dev_id ) : null;
+	if ( ! $farmaceut_dev_p ) {
+		continue;
+	}
+	if ( $farmaceut_dev_glavna ) {
+		$farmaceut_dev_p->set_image_id( $farmaceut_dev_glavna );
+	}
+	if ( $farmaceut_dev_druga ) {
+		$farmaceut_dev_p->set_gallery_image_ids( array( $farmaceut_dev_druga ) );
+	}
+	$farmaceut_dev_p->set_description( 'Opis proizvoda za razvojnu stranicu.' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_kolicina_pakiranja', '60 kom' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_rok_trajanja', '02.2027' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_velicina_doze', '1 kapsula' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_ponavljanja_dnevno', '1 puta' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_trajanje_dana', '60 dana' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_upute', 'Uzimati jednu kapsulu dnevno.' );
+	$farmaceut_dev_p->update_meta_data( '_farmaceut_certifikati', 'Bez glutena, Bez sintetičkih boja' );
+	$farmaceut_dev_p->save();
+}
+
+foreach ( array(
+	'solgar'    => 'Solgar proizvodi dodatke prehrani.',
+	'dietpharm' => 'Dietpharm proizvodi dodatke prehrani.',
+) as $farmaceut_dev_slug => $farmaceut_dev_opis ) {
+	$farmaceut_dev_pojam = get_term_by( 'slug', $farmaceut_dev_slug, 'product_brand' );
+	if ( $farmaceut_dev_pojam && ! is_wp_error( $farmaceut_dev_pojam ) ) {
+		wp_update_term(
+			$farmaceut_dev_pojam->term_id,
+			'product_brand',
+			array(
+				'description' => $farmaceut_dev_opis,
+			)
+		);
+		update_term_meta( $farmaceut_dev_pojam->term_id, 'farmaceut_brend_web', 'https://www.farmaceut.hr/' );
+	}
+}
 
 echo "Seed je gotov: 4 kategorije, jednostavni i varijabilni proizvodi, akcija, bez zalihe i niska zaliha.\n";
