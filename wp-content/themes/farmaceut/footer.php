@@ -5,6 +5,7 @@
  * @package Farmaceut
  */
 ?>
+<?php if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_order_received_page() ) : ?>
 <footer class="podnozje" role="contentinfo">
 	<div class="podnozje__sadrzaj">
 		<div class="podnozje__vrh">
@@ -124,6 +125,7 @@
 		</div>
 	</div>
 </footer>
+<?php endif; ?>
 
 <?php if ( function_exists( 'WC' ) ) : ?>
 	<?php get_template_part( 'template-parts/popup-dodano' ); ?>
@@ -133,6 +135,14 @@
 		<?php get_template_part( 'template-parts/popup-kosarica-detalji' ); ?>
 		<?php get_template_part( 'template-parts/popup-promo-kod' ); ?>
 		<?php get_template_part( 'template-parts/kosarica-picker' ); ?>
+	<?php endif; ?>
+	<?php if ( function_exists( 'is_checkout' ) && is_checkout() && ! is_order_received_page() ) : ?>
+		<?php get_template_part( 'template-parts/popup-blagajna-proizvodi' ); ?>
+		<?php get_template_part( 'template-parts/popup-blagajna-detalji' ); ?>
+		<?php get_template_part( 'template-parts/popup-blagajna-prijava' ); ?>
+		<?php get_template_part( 'template-parts/popup-blagajna-pouzece' ); ?>
+		<?php get_template_part( 'template-parts/popup-blagajna-izlaz' ); ?>
+		<?php get_template_part( 'template-parts/popup-blagajna-paketomat' ); ?>
 	<?php endif; ?>
 <?php endif; ?>
 

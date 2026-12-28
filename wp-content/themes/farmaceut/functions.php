@@ -84,6 +84,7 @@ require_once get_template_directory() . '/inc/pdp.php';
 require_once get_template_directory() . '/inc/preklop.php';
 require_once get_template_directory() . '/inc/kosarica.php';
 require_once get_template_directory() . '/inc/kosarica-stranica.php';
+require_once get_template_directory() . '/inc/blagajna.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.

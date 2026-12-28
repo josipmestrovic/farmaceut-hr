@@ -324,4 +324,10 @@
   --kosarica-tocka: 8px;
   --pozadina-kosarica-rok: linear-gradient(to right, var(--boja-gray-0), var(--boja-yellow-150));
   --pozadina-kosarica-popust: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-light-200));
+  --blagajna-sirina: 900px;
+  --blagajna-stupac: 418px;
+  --blagajna-slika: 40px;
+  --pozadina-blagajna-opcija: linear-gradient(to right, var(--boja-gray-0), var(--boja-gray-125));
+  --pozadina-blagajna-obavijest: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-light-200));
+  --pozadina-blagajna-rok: linear-gradient(to right, var(--boja-gray-0), var(--boja-yellow-150));
 }

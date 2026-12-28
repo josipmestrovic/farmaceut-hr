@@ -34,7 +34,7 @@ $farmaceut_pocetna   = home_url( '/' );
 
 	<?php if ( 'naplata' === $farmaceut_varijanta || 'prijava' === $farmaceut_varijanta ) : ?>
 		<div class="zaglavlje-jednostavno">
-			<a class="zaglavlje-natrag" href="<?php echo esc_url( 'naplata' === $farmaceut_varijanta ? farmaceut_url_kosarice() : $farmaceut_pocetna ); ?>" aria-label="<?php echo esc_attr( 'naplata' === $farmaceut_varijanta ? __( 'Nazad na košaricu', 'farmaceut' ) : __( 'Idi nazad', 'farmaceut' ) ); ?>">
+			<a class="zaglavlje-natrag" href="<?php echo esc_url( 'naplata' === $farmaceut_varijanta ? farmaceut_url_kosarice() : $farmaceut_pocetna ); ?>" aria-label="<?php echo esc_attr( 'naplata' === $farmaceut_varijanta ? __( 'Nazad na košaricu', 'farmaceut' ) : __( 'Idi nazad', 'farmaceut' ) ); ?>" <?php echo 'naplata' === $farmaceut_varijanta ? 'data-blagajna-izlaz' : ''; ?>>
 				<span class="zaglavlje-ikona-gumb" aria-hidden="true">
 					<?php farmaceut_ikona( 'chevron-left.svg', 18, 18 ); ?>
 				</span>
