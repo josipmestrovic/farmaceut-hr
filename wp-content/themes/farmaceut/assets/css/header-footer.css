@@ -503,9 +503,15 @@
 	cursor: pointer;
 }
 
-.podnozje img {
+.podnozje img,
+.podnozje svg {
 	max-width: none;
 	height: auto;
+}
+
+.ikona,
+.podnozje svg {
+	display: block;
 }
 
 .podnozje__kartica,
