@@ -155,11 +155,11 @@
 		});
 	}
 
-	function zatvori() {
+	function zatvori(vratiFokus) {
 		sinkronizirajPolja(overlayPolje.value);
 		sloj.hidden = true;
 		document.body.classList.remove('pretraga-otvorena');
-		if (zadnjiOkidac) {
+		if (false !== vratiFokus && zadnjiOkidac) {
 			zanemariFokus = true;
 			zadnjiOkidac.focus();
 			window.setTimeout(function () {
@@ -345,7 +345,7 @@
 		if (sloj.contains(cilj) || cilj.closest('.zaglavlje-pretraga')) {
 			return;
 		}
-		zatvori();
+		zatvori(false);
 	});
 
 	window.addEventListener('resize', function () {
