@@ -15,6 +15,31 @@ const izlaz = process.env.FARMACEUT_PREGLED_DIR || '/opt/cursor/artifacts/pregle
 const osigurajSkripta = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'osiguraj-dev-posluzitelj.sh');
 const phpGreska = /(Fatal error|Parse error|Warning:|Notice:|Deprecated:)/;
 const cijenaHr = /\d+,\d{2}\s*€/;
+const potvrde = {};
+
+function pripremiPotvrde() {
+  if (potvrde.uspjeh) {
+    return;
+  }
+  const korijen = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+  const wpPut = process.env.FARMACEUT_DEV_DIR || `${process.env.HOME}/farmaceut-dev`;
+  const rezultat = spawnSync('wp', ['--path=' + wpPut, 'eval-file', path.join(korijen, 'alati/pripremi-potvrde.php')], {
+    encoding: 'utf8',
+    env: process.env,
+  });
+  if (rezultat.status !== 0) {
+    throw new Error(`Potvrde narudžbe nisu pripremljene: ${rezultat.stderr || rezultat.stdout}`);
+  }
+  Object.assign(potvrde, JSON.parse(rezultat.stdout));
+}
+
+function urlStranice(stranica) {
+  if (stranica.potvrda) {
+    pripremiPotvrde();
+    return potvrde[stranica.potvrda];
+  }
+  return `${baza}${stranica.putanja}`;
+}
 
 const greske = [];
 const izvjestaj = {
@@ -81,7 +106,7 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     await dodajUKosaricu(page);
   }
 
-  const odgovor = await otvori(page, `${baza}${stranica.putanja}`);
+  const odgovor = await otvori(page, urlStranice(stranica));
   if (stranica.kosarica) {
     await page.waitForFunction(
       () => /\d+,\d{2}/.test(document.body.innerText.replace(/\u00a0/g, ' ')),
@@ -275,7 +300,7 @@ try {
       if (stranica.kosarica) {
         await dodajUKosaricu(page);
       }
-      await otvori(page, `${baza}${stranica.putanja}`);
+      await otvori(page, urlStranice(stranica));
       const mapa = path.join(izlaz, stranica.id);
       await mkdir(mapa, { recursive: true });
       await page.screenshot({ path: path.join(mapa, `${snimkaFigma.naziv}.png`), fullPage: true });

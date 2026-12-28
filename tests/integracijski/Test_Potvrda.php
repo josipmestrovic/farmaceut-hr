@@ -1,0 +1,160 @@
+<?php
+/**
+ * Integracijski testovi potvrde narudžbe.
+ *
+ * @package Farmaceut
+ */
+
+/**
+ * Provjerava uspjeh, uplatu, neuspjeh i HUB-3 zapis.
+ */
+class Test_Potvrda extends WP_UnitTestCase {
+
+	/**
+	 * Učitaj WooCommerce kad je dostupan.
+	 */
+	public function set_up() {
+		parent::set_up();
+		if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Install' ) ) {
+			$this->markTestSkipped( 'WooCommerce nije učitan.' );
+		}
+		if ( ! get_option( 'woocommerce_version' ) ) {
+			WC_Install::install();
+		}
+		if ( null === WC()->cart ) {
+			wc_load_cart();
+		}
+		WC()->cart->empty_cart();
+		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * Stvori narudžbu s jednim proizvodom.
+	 *
+	 * @param string $placanje Gateway id.
+	 * @param string $status   Order status.
+	 * @return WC_Order
+	 */
+	private function narudzba( $placanje, $status = 'processing' ) {
+		$proizvod = new WC_Product_Simple();
+		$proizvod->set_name( 'Potvrda test' );
+		$proizvod->set_regular_price( '12.90' );
+		$proizvod->set_status( 'publish' );
+		$proizvod->save();
+
+		$narudzba = wc_create_order();
+		$narudzba->add_product( $proizvod, 1 );
+		$narudzba->set_payment_method( $placanje );
+		$narudzba->set_payment_method_title( $placanje );
+		$narudzba->set_billing_first_name( 'Ana' );
+		$narudzba->set_billing_last_name( 'Anić' );
+		$narudzba->set_billing_address_1( 'Ilica 1' );
+		$narudzba->set_billing_city( 'Zagreb' );
+		$narudzba->set_billing_postcode( '10000' );
+		$narudzba->set_billing_email( 'ana@example.com' );
+		$narudzba->set_billing_country( 'HR' );
+		$narudzba->calculate_totals();
+		$narudzba->set_status( $status );
+		$narudzba->save();
+
+		return $narudzba;
+	}
+
+	/**
+	 * HUB-3 zapis ima 14 polja i iznos u centima.
+	 */
+	public function test_hub3_zapis_ima_iznos_i_poziv() {
+		$zapis = farmaceut_potvrda_hub3(
+			array(
+				'iznos'     => 33.00,
+				'platitelj' => 'Ana Anić',
+				'adresa'    => 'Ilica 1',
+				'mjesto'    => '10000 Zagreb',
+				'primatelj' => 'Farmaceut d.o.o.',
+				'iban'      => 'HR1234567890123456789',
+				'model'     => 'HR00',
+				'poziv'     => '78',
+				'opis'      => 'Narudžba #78',
+			)
+		);
+		$polja = explode( "\n", $zapis );
+
+		$this->assertCount( 14, $polja );
+		$this->assertSame( 'HRVHUB30', $polja[0] );
+		$this->assertSame( 'EUR', $polja[1] );
+		$this->assertSame( '000000000003300', $polja[2] );
+		$this->assertSame( 'HR1234567890123456789', $polja[9] );
+		$this->assertSame( 'HR00', $polja[10] );
+		$this->assertSame( '78', $polja[11] );
+	}
+
+	/**
+	 * Uspješna pouzećem narudžba kaže da se plaća pri preuzimanju.
+	 */
+	public function test_uspjeh_pouzecem_ima_poruku_dostave() {
+		$narudzba = $this->narudzba( 'cod' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Narudžba je uspješna.', $html );
+		$this->assertStringContainsString( 'Narudžbu plaćaš dostavnoj službi kod predaje paketa.', $html );
+		$this->assertStringContainsString( 'Broj narudžbe:', $html );
+		$this->assertStringContainsString( '<h1', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Bankovna uplata prikazuje podatke za uplatu i HUB zapis.
+	 */
+	public function test_uplata_prikazuje_podatke_i_barkod() {
+		update_option(
+			'woocommerce_bacs_accounts',
+			array(
+				array(
+					'account_name'   => 'Farmaceut d.o.o.',
+					'account_number' => '',
+					'bank_name'      => '',
+					'sort_code'      => '',
+					'iban'           => 'HR1234567890123456789',
+					'bic'            => '',
+				),
+			)
+		);
+		$narudzba = $this->narudzba( 'bacs', 'on-hold' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Narudžba je zaprimljena', $html );
+		$this->assertStringContainsString( 'čeka se uplata', $html );
+		$this->assertStringContainsString( 'Podaci za uplatu', $html );
+		$this->assertStringContainsString( 'HR1234567890123456789', $html );
+		$this->assertStringContainsString( 'HRVHUB30', $html );
+		$this->assertStringContainsString( 'data-potvrda-barkod', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Neuspjela narudžba nudi povratak na blagajnu.
+	 */
+	public function test_neuspjeh_nudi_ponovni_pokusaj() {
+		$narudzba = $this->narudzba( 'cod', 'failed' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Narudžba nije uspješna.', $html );
+		$this->assertStringContainsString( 'Pokušaj ponovo', $html );
+		$this->assertStringContainsString( 'Razlog neuspjele narudžbe', $html );
+		$this->assertStringNotContainsString( 'Podaci za uplatu', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Newsletter se skriva kad je kupac već označio prijavu na blagajni.
+	 */
+	public function test_newsletter_se_skriva_nakon_prijave() {
+		$narudzba = $this->narudzba( 'cod' );
+		$narudzba->update_meta_data( '_farmaceut_newsletter', '1' );
+		$narudzba->save();
+		$html = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringNotContainsString( 'Želiš znati za iduće popuste?', $html );
+		$narudzba->delete( true );
+	}
+}
