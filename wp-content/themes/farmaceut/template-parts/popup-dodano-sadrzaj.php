@@ -86,5 +86,5 @@ $farmaceut_naziv   = isset( $farmaceut_stavka['naziv'] ) ? (string) $farmaceut_s
 		<span><?php esc_html_e( 'Pregledaj košaricu', 'farmaceut' ); ?></span>
 		<?php farmaceut_ikona( 'shopping-cart-01.svg', 18, 18 ); ?>
 	</a>
-	<button class="dodano__nastavi" type="button" data-dodano-zatvori><?php esc_html_e( 'Nastavi kupnju', 'farmaceut' ); ?></button>
+	<button class="dodano__nastavi" type="button" data-preklop-zatvori data-dodano-zatvori><?php esc_html_e( 'Nastavi kupnju', 'farmaceut' ); ?></button>
 </div>

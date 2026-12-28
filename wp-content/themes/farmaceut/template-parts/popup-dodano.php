@@ -9,37 +9,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 ?>
-<div class="dodano" data-dodano hidden>
-	<div class="dodano__sloj" data-dodano-zatvori></div>
-	<div class="dodano__okvir" role="dialog" aria-modal="true" aria-labelledby="dodano-naslov" tabindex="-1">
-		<div class="dodano__zaglavlje">
-			<p class="dodano__naslov" id="dodano-naslov">
+<div class="preklop preklop--sheet dodano" data-preklop data-dodano hidden>
+	<div class="preklop__sloj" data-preklop-zatvori data-dodano-zatvori></div>
+	<div class="preklop__okvir dodano__okvir" role="dialog" aria-modal="true" aria-labelledby="dodano-naslov" tabindex="-1">
+		<div class="preklop__zaglavlje dodano__zaglavlje">
+			<p class="preklop__naslov dodano__naslov" id="dodano-naslov">
 				<?php farmaceut_ikona( 'check-circle.svg', 24, 24 ); ?>
 				<span><?php esc_html_e( 'Dodano u košaricu', 'farmaceut' ); ?></span>
 			</p>
-			<button class="dodano__zatvori" type="button" data-dodano-zatvori>
-				<span class="dodano__zatvori-krug"><?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?></span>
+			<button class="preklop__zatvori dodano__zatvori" type="button" data-preklop-zatvori data-dodano-zatvori>
+				<span class="preklop__zatvori-krug dodano__zatvori-krug"><?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?></span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Zatvori', 'farmaceut' ); ?></span>
 			</button>
 		</div>
 		<div class="dodano__sadrzaj" data-dodano-sadrzaj></div>
 	</div>
 </div>
-<div class="kosarica-toast" data-kosarica-toast hidden role="status">
-	<span class="kosarica-toast__ikona"><?php farmaceut_ikona( 'check-circle-broken.svg', 18, 18 ); ?></span>
-	<p class="kosarica-toast__tekst" data-kosarica-toast-tekst></p>
-	<button class="kosarica-toast__zatvori" type="button" data-kosarica-toast-zatvori>
-		<span class="dodano__zatvori-krug"><?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?></span>
-		<span class="screen-reader-text"><?php esc_html_e( 'Zatvori', 'farmaceut' ); ?></span>
-	</button>
-</div>
-<div class="opcije-kartice" data-opcije-kartice hidden>
-	<div class="opcije-kartice__sloj" data-opcije-kartice-zatvori></div>
-	<div class="opcije-kartice__okvir" role="dialog" aria-modal="true" aria-labelledby="opcije-kartice-naslov" tabindex="-1">
-		<div class="dodano__zaglavlje">
-			<p class="dodano__naslov" id="opcije-kartice-naslov"><?php esc_html_e( 'Izaberi varijantu', 'farmaceut' ); ?></p>
-			<button class="dodano__zatvori" type="button" data-opcije-kartice-zatvori>
-				<span class="dodano__zatvori-krug"><?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?></span>
+<div class="preklop preklop--sheet opcije-kartice" data-preklop data-opcije-kartice hidden>
+	<div class="preklop__sloj" data-preklop-zatvori data-opcije-kartice-zatvori></div>
+	<div class="preklop__okvir opcije-kartice__okvir" role="dialog" aria-modal="true" aria-labelledby="opcije-kartice-naslov" tabindex="-1">
+		<div class="preklop__zaglavlje dodano__zaglavlje">
+			<p class="preklop__naslov dodano__naslov" id="opcije-kartice-naslov"><?php esc_html_e( 'Izaberi varijantu', 'farmaceut' ); ?></p>
+			<button class="preklop__zatvori dodano__zatvori" type="button" data-preklop-zatvori data-opcije-kartice-zatvori>
+				<span class="preklop__zatvori-krug dodano__zatvori-krug"><?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?></span>
 				<span class="screen-reader-text"><?php esc_html_e( 'Zatvori', 'farmaceut' ); ?></span>
 			</button>
 		</div>

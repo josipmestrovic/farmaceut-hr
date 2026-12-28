@@ -59,7 +59,7 @@ $farmaceut_pocetna   = home_url( '/' );
 			</p>
 			<div class="zaglavlje-jednostavno__desno">
 				<?php if ( 'prijava' === $farmaceut_varijanta ) : ?>
-					<button class="zaglavlje-zasto" type="button" data-zasto-racun>
+					<button class="zaglavlje-zasto" type="button" data-zasto-racun aria-haspopup="dialog" aria-controls="zasto-racun" aria-expanded="false">
 						<span><?php esc_html_e( 'Zašto račun?', 'farmaceut' ); ?></span>
 						<span class="zaglavlje-ikona-gumb" aria-hidden="true">
 							<?php farmaceut_ikona( 'info-circle.svg', 18, 18 ); ?>
@@ -76,7 +76,7 @@ $farmaceut_pocetna   = home_url( '/' );
 			<nav class="zaglavlje-racun-kartice" aria-label="<?php esc_attr_e( 'Prijava i registracija', 'farmaceut' ); ?>">
 				<a class="zaglavlje-racun-kartice__stavka zaglavlje-racun-kartice__stavka--aktivna" href="<?php echo esc_url( farmaceut_url_racuna() ); ?>"><?php esc_html_e( 'Prijava', 'farmaceut' ); ?></a>
 				<a class="zaglavlje-racun-kartice__stavka" href="<?php echo esc_url( farmaceut_url_registracije() ); ?>"><?php esc_html_e( 'Registracija', 'farmaceut' ); ?></a>
-				<button class="zaglavlje-racun-kartice__stavka" type="button" data-zasto-racun><?php esc_html_e( 'Zašto račun?', 'farmaceut' ); ?></button>
+				<button class="zaglavlje-racun-kartice__stavka" type="button" data-zasto-racun aria-haspopup="dialog" aria-controls="zasto-racun" aria-expanded="false"><?php esc_html_e( 'Zašto račun?', 'farmaceut' ); ?></button>
 			</nav>
 		<?php endif; ?>
 	<?php else : ?>
