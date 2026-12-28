@@ -19,10 +19,13 @@
 			return;
 		}
 		var hub = okvir.getAttribute('data-hub') || '';
-		okvir.innerHTML = window.PDF417Barcode.toSVG(hub, {
+		var bajtovi = Array.from(new TextEncoder().encode(hub));
+		okvir.innerHTML = window.PDF417Barcode.toSVG(bajtovi, {
 			columns: 9,
 			errorLevel: 4,
 			mode: 'byte',
+			moduleWidth: 2,
+			quietZone: 8,
 		});
 	}
 
@@ -52,16 +55,17 @@
 		var slika = new Image();
 		var xml = new XMLSerializer().serializeToString(svg);
 		slika.onload = function () {
+			var rub = 16;
 			var platno = document.createElement('canvas');
-			platno.width = slika.width || 640;
-			platno.height = slika.height || 240;
+			platno.width = (slika.width || 640) + rub * 2;
+			platno.height = (slika.height || 240) + rub * 2;
 			var ctx = platno.getContext('2d');
 			if (!ctx) {
 				return;
 			}
 			ctx.fillStyle = '#ffffff';
 			ctx.fillRect(0, 0, platno.width, platno.height);
-			ctx.drawImage(slika, 0, 0);
+			ctx.drawImage(slika, rub, rub);
 			var veza = document.createElement('a');
 			veza.href = platno.toDataURL('image/png');
 			veza.download = preuzmi.getAttribute('data-naziv') || 'uplata-narudzba.png';

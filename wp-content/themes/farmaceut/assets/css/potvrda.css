@@ -205,8 +205,15 @@
 	flex: 1;
 }
 
-.potvrda__greska {
+.potvrda__newsletter .potvrda__greska {
 	color: var(--boja-red-700);
+}
+
+.potvrda__newsletter .potvrda__sitno {
+	color: var(--boja-tekst-supporting);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
 }
 
 .potvrda__pomoc .gumb--link {
@@ -230,7 +237,7 @@
 	.potvrda__mreza,
 	.potvrda__pomoc,
 	.potvrda__dno {
-		flex-direction: row;
+		flex-flow: row wrap;
 		justify-content: center;
 		align-items: flex-start;
 	}

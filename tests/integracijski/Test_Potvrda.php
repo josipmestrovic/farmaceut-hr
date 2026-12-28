@@ -157,4 +157,57 @@ class Test_Potvrda extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Želiš znati za iduće popuste?', $html );
 		$narudzba->delete( true );
 	}
+
+	/**
+	 * Plaćena bankovna uplata više ne čeka uplatu.
+	 */
+	public function test_placena_uplata_nije_na_cekanju() {
+		$narudzba = $this->narudzba( 'bacs', 'processing' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Narudžba je uspješna.', $html );
+		$this->assertStringNotContainsString( 'čeka se uplata', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Otkazana narudžba ne prikazuje uspjeh.
+	 */
+	public function test_otkazana_narudzba_nije_uspjeh() {
+		$narudzba = $this->narudzba( 'cod', 'cancelled' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Narudžba nije uspješna.', $html );
+		$this->assertStringNotContainsString( 'Narudžba je uspješna.', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Ponovni pokušaj vraća kupon, županiju i napomenu.
+	 */
+	public function test_ponovi_vraca_kupon_i_podatke() {
+		$kupon = new WC_Coupon();
+		$kupon->set_code( 'potvrda10' );
+		$kupon->set_discount_type( 'percent' );
+		$kupon->set_amount( 10 );
+		$kupon->save();
+
+		$narudzba = $this->narudzba( 'cod', 'failed' );
+		$narudzba->set_billing_state( 'HR-01' );
+		$narudzba->set_shipping_state( 'HR-01' );
+		$narudzba->set_shipping_address_1( 'Ilica 1' );
+		$narudzba->set_shipping_city( 'Zagreb' );
+		$narudzba->set_shipping_postcode( '10000' );
+		$narudzba->set_customer_note( 'Pozvoni dvaput' );
+		$narudzba->apply_coupon( 'potvrda10' );
+		$narudzba->save();
+
+		$this->assertTrue( farmaceut_potvrda_vrati_kosaricu( $narudzba ) );
+		$this->assertContains( 'potvrda10', WC()->cart->get_applied_coupons() );
+		$this->assertSame( 'HR-01', WC()->customer->get_billing_state() );
+		$this->assertSame( 'Pozvoni dvaput', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+
+		$narudzba->delete( true );
+		$kupon->delete( true );
+	}
 }

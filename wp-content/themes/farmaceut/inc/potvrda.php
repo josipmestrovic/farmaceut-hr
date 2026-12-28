@@ -115,8 +115,8 @@ function farmaceut_potvrda_podaci( WC_Order $narudzba ): array {
 	$racun      = farmaceut_potvrda_bacs_racun();
 	$dostava    = $narudzba->get_shipping_method();
 	$placanje   = $narudzba->get_payment_method();
-	$neuspjeh   = $narudzba->has_status( 'failed' );
-	$uplata     = ! $neuspjeh && 'bacs' === $placanje;
+	$neuspjeh   = $narudzba->has_status( array( 'failed', 'cancelled', 'refunded' ) ) || ( $narudzba->has_status( 'pending' ) && 'bacs' !== $placanje );
+	$uplata     = ! $neuspjeh && 'bacs' === $placanje && $narudzba->has_status( array( 'pending', 'on-hold' ) );
 	$pouzece    = 'cod' === $placanje;
 	$newsletter = '1' === (string) $narudzba->get_meta( '_farmaceut_newsletter' );
 	$platitelj  = trim( $narudzba->get_billing_first_name() . ' ' . $narudzba->get_billing_last_name() );
@@ -186,32 +186,122 @@ function farmaceut_potvrda_ponovi(): void {
 		return;
 	}
 
+	$vraceno = farmaceut_potvrda_vrati_kosaricu( $narudzba );
+	if ( ! $vraceno ) {
+		wc_add_notice( __( 'Neke stavke iz narudžbe više nisu dostupne. Provjeri košaricu prije ponovne narudžbe.', 'farmaceut' ), 'error' );
+		wp_safe_redirect( wc_get_cart_url() );
+		exit;
+	}
+
+	wp_safe_redirect( wc_get_checkout_url() );
+	exit;
+}
+
+/**
+ * Vrati košaricu, kupon i podatke iz narudžbe.
+ *
+ * @param WC_Order $narudzba Order.
+ * @return bool
+ */
+function farmaceut_potvrda_vrati_kosaricu( WC_Order $narudzba ): bool {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return false;
+	}
+
 	WC()->cart->empty_cart();
+	$potpuno = true;
 	foreach ( $narudzba->get_items() as $stavka ) {
 		if ( ! $stavka instanceof WC_Order_Item_Product ) {
 			continue;
 		}
-		WC()->cart->add_to_cart( $stavka->get_product_id(), $stavka->get_quantity(), $stavka->get_variation_id() );
+		$proizvod = $stavka->get_product();
+		$atributi = $proizvod instanceof WC_Product_Variation ? $proizvod->get_variation_attributes() : array();
+		$dodano   = WC()->cart->add_to_cart( $stavka->get_product_id(), $stavka->get_quantity(), $stavka->get_variation_id(), $atributi );
+		if ( ! $dodano ) {
+			$potpuno = false;
+		}
+	}
+
+	foreach ( $narudzba->get_coupon_codes() as $kupon ) {
+		WC()->cart->apply_coupon( $kupon );
 	}
 
 	if ( WC()->customer ) {
 		WC()->customer->set_billing_first_name( $narudzba->get_billing_first_name() );
 		WC()->customer->set_billing_last_name( $narudzba->get_billing_last_name() );
+		WC()->customer->set_billing_company( $narudzba->get_billing_company() );
 		WC()->customer->set_billing_email( $narudzba->get_billing_email() );
 		WC()->customer->set_billing_phone( $narudzba->get_billing_phone() );
 		WC()->customer->set_billing_address_1( $narudzba->get_billing_address_1() );
+		WC()->customer->set_billing_address_2( $narudzba->get_billing_address_2() );
 		WC()->customer->set_billing_city( $narudzba->get_billing_city() );
 		WC()->customer->set_billing_postcode( $narudzba->get_billing_postcode() );
+		WC()->customer->set_billing_state( $narudzba->get_billing_state() );
+		WC()->customer->set_billing_country( $narudzba->get_billing_country() ? $narudzba->get_billing_country() : 'HR' );
 		WC()->customer->set_shipping_first_name( $narudzba->get_shipping_first_name() );
 		WC()->customer->set_shipping_last_name( $narudzba->get_shipping_last_name() );
+		WC()->customer->set_shipping_company( $narudzba->get_shipping_company() );
 		WC()->customer->set_shipping_address_1( $narudzba->get_shipping_address_1() );
+		WC()->customer->set_shipping_address_2( $narudzba->get_shipping_address_2() );
 		WC()->customer->set_shipping_city( $narudzba->get_shipping_city() );
 		WC()->customer->set_shipping_postcode( $narudzba->get_shipping_postcode() );
+		WC()->customer->set_shipping_state( $narudzba->get_shipping_state() );
+		WC()->customer->set_shipping_country( $narudzba->get_shipping_country() ? $narudzba->get_shipping_country() : 'HR' );
 		WC()->customer->save();
 	}
 
-	wp_safe_redirect( wc_get_checkout_url() );
-	exit;
+	if ( WC()->session ) {
+		$metode = array();
+		foreach ( $narudzba->get_shipping_methods() as $dostava ) {
+			$metode[] = $dostava->get_method_id() . ':' . $dostava->get_instance_id();
+		}
+		if ( $metode ) {
+			WC()->session->set( 'chosen_shipping_methods', $metode );
+		}
+		WC()->session->set( 'farmaceut_paketomat', (string) $narudzba->get_meta( '_farmaceut_paketomat' ) );
+		WC()->session->set( 'farmaceut_napomena', $narudzba->get_customer_note() );
+		WC()->session->set( 'chosen_payment_method', $narudzba->get_payment_method() );
+	}
+
+	return $potpuno && ! WC()->cart->is_empty();
+}
+
+/**
+ * Vrati napomenu narudžbe na blagajnu.
+ *
+ * @param mixed  $vrijednost Current value.
+ * @param string $kljuc      Field key.
+ * @return mixed
+ */
+function farmaceut_potvrda_napomena( $vrijednost, string $kljuc ) {
+	if ( 'order_comments' !== $kljuc || ! function_exists( 'WC' ) || ! WC()->session ) {
+		return $vrijednost;
+	}
+	$napomena = WC()->session->get( 'farmaceut_napomena' );
+	return is_string( $napomena ) && '' !== $napomena ? $napomena : $vrijednost;
+}
+add_filter( 'woocommerce_checkout_get_value', 'farmaceut_potvrda_napomena', 10, 2 );
+
+/**
+ * Jesu li adresa dostave i naplate različite.
+ *
+ * @return bool
+ */
+function farmaceut_potvrda_druga_naplata(): bool {
+	if ( ! function_exists( 'WC' ) || ! WC()->customer ) {
+		return false;
+	}
+	$kupac  = WC()->customer;
+	$parovi = array(
+		$kupac->get_billing_first_name() !== $kupac->get_shipping_first_name(),
+		$kupac->get_billing_last_name() !== $kupac->get_shipping_last_name(),
+		$kupac->get_billing_address_1() !== $kupac->get_shipping_address_1(),
+		$kupac->get_billing_address_2() !== $kupac->get_shipping_address_2(),
+		$kupac->get_billing_city() !== $kupac->get_shipping_city(),
+		$kupac->get_billing_postcode() !== $kupac->get_shipping_postcode(),
+		$kupac->get_billing_state() !== $kupac->get_shipping_state(),
+	);
+	return in_array( true, $parovi, true ) && '' !== $kupac->get_billing_address_1();
 }
 add_action( 'template_redirect', 'farmaceut_potvrda_ponovi' );
 
