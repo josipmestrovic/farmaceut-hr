@@ -105,6 +105,18 @@ function farmaceut_testovi_popis_pluginova(): array {
  */
 function farmaceut_testovi_ucitaj_projekt(): void {
 	$pluginovi = farmaceut_testovi_popis_pluginova();
+	$jezgre    = array();
+	$core      = getenv( 'WP_CORE_DIR' );
+	if ( is_string( $core ) && '' !== $core ) {
+		$jezgre[] = rtrim( $core, '/\\' );
+	}
+	$jezgre[] = '/tmp/wordpress';
+	foreach ( $jezgre as $korijen ) {
+		if ( file_exists( $korijen . '/wp-content/plugins/woocommerce/woocommerce.php' ) ) {
+			array_unshift( $pluginovi, 'woocommerce/woocommerce.php' );
+			break;
+		}
+	}
 
 	tests_add_filter(
 		'setup_theme',
@@ -138,5 +150,17 @@ function farmaceut_testovi_ucitaj_projekt(): void {
 }
 
 tests_add_filter( 'muplugins_loaded', 'farmaceut_testovi_ucitaj_projekt' );
+
+tests_add_filter(
+	'after_setup_theme',
+	static function () {
+		if ( class_exists( 'WC_Install' ) && ! get_option( 'woocommerce_version' ) ) {
+			ob_start();
+			WC_Install::install();
+			ob_end_clean();
+		}
+	},
+	1
+);
 
 require $_tests_dir . '/includes/bootstrap.php';

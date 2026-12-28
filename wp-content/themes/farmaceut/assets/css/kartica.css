@@ -1,0 +1,341 @@
+/**
+ * Kartica proizvoda i petlja trgovine.
+ * Sirove vrijednosti žive samo u tokeni.css.
+ */
+
+.woocommerce ul.products {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.woocommerce ul.products::before,
+.woocommerce ul.products::after {
+	display: none;
+}
+
+.kartica-stavka,
+.woocommerce ul.products li.product,
+.woocommerce-page ul.products li.product,
+.woocommerce ul.products[class*="columns-"] li.product,
+.woocommerce-page ul.products[class*="columns-"] li.product {
+	float: none;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+}
+
+.kartica-proizvoda {
+	display: flex;
+	gap: var(--razmak-250);
+	align-items: flex-start;
+	padding: var(--razmak-150) 0;
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.kartica-proizvoda__medij {
+	position: relative;
+	flex: 0 0 var(--kartica-slika-vodoravno);
+	width: var(--kartica-slika-vodoravno);
+	height: var(--kartica-slika-vodoravno);
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--boja-gray-125);
+}
+
+.kartica-proizvoda__slika,
+.kartica-proizvoda__slika img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.kartica-proizvoda__oznake {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--razmak-100);
+	max-width: 100%;
+}
+
+.kartica-proizvoda__oznaka,
+.kartica-proizvoda__zaliha {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--kartica-oznaka-min);
+	padding: var(--kartica-oznaka-padding);
+	border-radius: var(--radius-xl) 0 var(--radius-lg) 0;
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-h5-line-height);
+	text-align: center;
+}
+
+.kartica-proizvoda__oznaka--akcija {
+	background: var(--pozadina-akcija);
+	color: var(--boja-gray-white);
+	font-weight: var(--tekst-mobile-h5-weight);
+}
+
+.kartica-proizvoda__oznaka--najprodavanije {
+	background: var(--pozadina-najprodavanije);
+	color: var(--boja-gray-white);
+	font-weight: var(--tekst-mobile-h5-weight);
+}
+
+.kartica-proizvoda__oznaka--novo,
+.kartica-proizvoda__zaliha {
+	color: var(--boja-tekst);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.kartica-proizvoda__oznaka--novo {
+	background: var(--pozadina-novo);
+}
+
+.kartica-proizvoda__zaliha {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	background: var(--pozadina-zaliha);
+}
+
+.kartica-proizvoda__sadrzaj {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	min-width: 0;
+}
+
+.kartica-proizvoda__naslov {
+	height: var(--kartica-naslov-visina);
+	margin: 0;
+	overflow: hidden;
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	font-weight: var(--tekst-mobile-p-regular-weight);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	letter-spacing: var(--tekst-mobile-p-regular-letter-spacing);
+}
+
+.kartica-proizvoda__naslov a {
+	color: var(--boja-naslov);
+	text-decoration: none;
+}
+
+.kartica-proizvoda__ocjena {
+	display: flex;
+	gap: var(--razmak-100);
+	align-items: center;
+	height: var(--kartica-ocjena-visina);
+	color: var(--boja-gray-800);
+	font-family: var(--tekst-mobile-ps-medium-family);
+	font-size: var(--tekst-mobile-ps-medium-size);
+	font-weight: var(--tekst-mobile-ps-medium-weight);
+	line-height: var(--tekst-mobile-ps-medium-line-height);
+}
+
+.kartica-proizvoda__ocjena svg {
+	width: var(--kartica-zvjezdica);
+	height: var(--kartica-zvjezdica);
+}
+
+.kartica-proizvoda__broj {
+	color: var(--boja-gray-700);
+}
+
+.kartica-proizvoda__blok-cijene {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-100);
+}
+
+.kartica-proizvoda__red-cijene {
+	display: flex;
+	gap: var(--razmak-150);
+	align-items: center;
+}
+
+.kartica-proizvoda__cijena {
+	margin: 0;
+	color: var(--boja-naslov);
+	font-family: var(--tekst-kartica-cijena-family);
+	font-size: var(--tekst-kartica-cijena-size);
+	font-weight: var(--tekst-kartica-cijena-weight);
+	line-height: var(--tekst-kartica-cijena-line-height);
+}
+
+.kartica-proizvoda__cijena--akcija {
+	color: var(--boja-red-600);
+}
+
+.kartica-proizvoda__akcija {
+	display: flex;
+	gap: var(--razmak-100);
+	align-items: center;
+}
+
+.kartica-proizvoda__razdjelnik {
+	width: var(--rub-1);
+	height: var(--kartica-razdjelnik);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-200);
+}
+
+.kartica-proizvoda__kosarica {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.kartica-proizvoda__kosarica-krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--kartica-gumb-pozadina);
+	height: var(--kartica-gumb-pozadina);
+	border-radius: var(--radius-md);
+	background: var(--boja-gray-150);
+}
+
+.kartica-proizvoda__kosarica:disabled {
+	cursor: not-allowed;
+	opacity: 0.5;
+}
+
+.kartica-proizvoda__ostale-cijene {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-50);
+	color: var(--boja-podrska);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-kartica-pomocna-size);
+	font-weight: var(--tekst-mobile-pxs-regular-weight);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
+}
+
+.kartica-proizvoda__ostale-cijene p {
+	margin: 0;
+}
+
+.kartica-proizvoda__iznos {
+	color: var(--boja-tekst);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.kartica-proizvoda__bazna del,
+.kartica-proizvoda__bazna s {
+	text-decoration: none;
+}
+
+.kartica-opcije {
+	width: min(100%, var(--modal-sirina));
+	max-width: calc(100% - var(--razmak-350));
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: var(--boja-gray-white);
+	color: var(--boja-tekst);
+}
+
+.kartica-opcije::backdrop {
+	background: var(--preklop-tamni);
+}
+
+.kartica-opcije__okvir {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-250);
+	padding: var(--razmak-250);
+}
+
+.kartica-opcije__zaglavlje {
+	display: flex;
+	gap: var(--razmak-150);
+	align-items: center;
+	justify-content: space-between;
+}
+
+.kartica-opcije__naslov {
+	margin: 0;
+	font-family: var(--tekst-mobile-h5-family);
+	font-size: var(--tekst-mobile-h5-size);
+	font-weight: var(--tekst-mobile-h5-weight);
+	line-height: var(--tekst-mobile-h5-line-height);
+	color: var(--boja-naslov);
+}
+
+.kartica-opcije__zatvori {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.kartica-opcije__popis {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kartica-opcije__stavka {
+	display: flex;
+	gap: var(--razmak-150);
+	align-items: center;
+	min-height: var(--dodir-44);
+}
+
+.kartica-opcije__stavka input {
+	width: var(--ikona-18);
+	height: var(--ikona-18);
+}
+
+@media (width >= 768px) {
+	.woocommerce ul.products {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--razmak-300);
+	}
+
+	.kartica-proizvoda {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--razmak-150);
+		padding: 0;
+		border-bottom: 0;
+	}
+
+	.kartica-proizvoda__medij {
+		flex: 0 0 auto;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 196 / 195;
+	}
+}
+
+@media (width >= 1024px) {
+	.woocommerce ul.products {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}

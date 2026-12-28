@@ -200,6 +200,19 @@ povezi_projekt() {
 	done
 	shopt -u nullglob
 
+	local wc_cilj="$WP_CORE_DIR/wp-content/plugins/woocommerce"
+	if [ ! -f "$wc_cilj/woocommerce.php" ]; then
+		local wc_zip="$TMPDIR/woocommerce-test.zip"
+		echo -e "${CYAN}Preuzimam WooCommerce za testove kartice...${RESET}"
+		download "https://downloads.wordpress.org/plugin/woocommerce.11.3.1.zip" "$wc_zip"
+		if [ ! -s "$wc_zip" ]; then
+			echo -e "${RED}Greška:${RESET} preuzimanje WooCommercea nije uspjelo."
+			exit 1
+		fi
+		rm -rf "$wc_cilj"
+		unzip -q "$wc_zip" -d "$WP_CORE_DIR/wp-content/plugins"
+	fi
+
 	echo -e "${GREEN}Tema i pluginovi povezani.${RESET}"
 }
 

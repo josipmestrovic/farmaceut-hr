@@ -96,7 +96,7 @@ Stupac **Anotacije** kaže ima li uz frame Note kartice, oznake naslova ili drug
 | Sticky Footer / Single Product | `2188:48485` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2188-48485) | da (Note 1, naslovi 0, ostalo 4) | Ljepljivo dno stranice proizvoda na mobilnom. | nije još implementirano |
 | Sticky Footer / Single Product - Desktop | `2188:48773` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2188-48773) | da (Note 1, naslovi 0, ostalo 2) | Ljepljivo dno stranice proizvoda na desktopu. | nije još implementirano |
 | Sticky Footer / Cart | `2216:39846` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2216-39846) | da (Note 1, naslovi 0, ostalo 4) | Ljepljivo dno košarice. | nije još implementirano |
-| Product Grid Element Annotation | `2244:56859` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2244-56859) | da (Note 7, naslovi 0, ostalo 2) | Anotacija kartice proizvoda u mreži. | nije još implementirano |
+| Product Grid Element Annotation | `2244:56859` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2244-56859) | da (Note 7, naslovi 0, ostalo 2) | Anotacija kartice proizvoda u mreži. | kartica proizvoda na petlji trgovine |
 | Na čekanju | `864:11805` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=864-11805) | nije provjereno | Natpis Na čekanju na stranici Design. | nije još implementirano |
 
 ## Popupovi i preklopi
@@ -183,7 +183,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Variant Selector / Product Type | `174:1481` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=174-1481) | Odabir vrste proizvoda. | nije još implementirano |
 | Variant Selector / Size | `181:1494` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=181-1494) | Odabir veličine. | nije još implementirano |
 | Accordion | `209:1867` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=209-1867) | Harmonika, zatvorena i otvorena. | nije još implementirano |
-| Product Card | `236:6552` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=236-6552) | Kartica proizvoda. | nije još implementirano |
+| Product Card | `236:6552` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=236-6552) | Kartica proizvoda. | `template-parts/kartica-proizvoda.php` i `assets/css/kartica.css` |
 | Filter Accordion Item | `308:2163` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=308-2163) | Stavka harmonike u filterima. | nije još implementirano |
 | Search Input | `346:2307` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=346-2307) | Polje za pretragu. | nije još implementirano |
 | Checkbox Row | `368:2300` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=368-2300) | Red s potvrdnim okvirom. | nije još implementirano |
