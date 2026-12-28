@@ -95,4 +95,53 @@ class Test_Filter_Upit extends WP_UnitTestCase {
 		$this->assertSame( array( $jeftin->get_id() ), $ids );
 		$this->assertSame( $broj, count( $ids ) );
 	}
+
+	/**
+	 * Skriveni proizvod ne ulazi u brojač, a roditelj broji dijete.
+	 */
+	public function test_vidljivost_i_broj_roditelja() {
+		if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) ) {
+			$this->markTestSkipped( 'WooCommerce nije učitan.' );
+		}
+
+		$roditelj = wp_insert_term( 'Filter dodaci', 'product_cat', array( 'slug' => 'filter-dodaci' ) );
+		$dijete   = wp_insert_term(
+			'Filter minerali',
+			'product_cat',
+			array(
+				'slug'   => 'filter-minerali',
+				'parent' => (int) $roditelj['term_id'],
+			)
+		);
+		$this->assertIsArray( $roditelj );
+		$this->assertIsArray( $dijete );
+
+		$vidljiv = new WC_Product_Simple();
+		$vidljiv->set_name( 'Vidljivi mineral' );
+		$vidljiv->set_status( 'publish' );
+		$vidljiv->set_catalog_visibility( 'visible' );
+		$vidljiv->set_regular_price( '11' );
+		$vidljiv->set_category_ids( array( (int) $dijete['term_id'] ) );
+		$vidljiv->save();
+
+		$skriven = new WC_Product_Simple();
+		$skriven->set_name( 'Skriveni mineral' );
+		$skriven->set_status( 'publish' );
+		$skriven->set_catalog_visibility( 'hidden' );
+		$skriven->set_regular_price( '11' );
+		$skriven->set_category_ids( array( (int) $dijete['term_id'] ) );
+		$skriven->save();
+
+		$filteri = Farmaceut_Shop_Filter_Upit::iz_zahtjeva( array() );
+		$broj    = Farmaceut_Shop_Filter_Upit::broj( $filteri, 'product_cat:filter-dodaci' );
+		$this->assertSame( 1, $broj );
+
+		$faceti  = Farmaceut_Shop_Filter_Upit::faceti( $filteri, 'product_cat:filter-dodaci' );
+		$po_slug = array();
+		foreach ( $faceti['kategorije'] as $pojam ) {
+			$po_slug[ $pojam['slug'] ] = (int) $pojam['broj'];
+		}
+		$this->assertSame( 1, $po_slug['filter-dodaci'] ?? 0 );
+		$this->assertSame( 1, $po_slug['filter-minerali'] ?? 0 );
+	}
 }

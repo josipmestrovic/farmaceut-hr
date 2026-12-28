@@ -310,6 +310,10 @@
 	display: none;
 }
 
+.filter-skupina--trazi .filter-redak--skriven:not( .filter-redak--trazi-skriven ) {
+	display: flex;
+}
+
 .filter-redak input {
 	position: absolute;
 	opacity: 0;
@@ -414,6 +418,25 @@
 	background: var(--boja-red-600);
 }
 
+.filter-cijena__klizaci input::-moz-range-track {
+	height: var(--filter-trag-visina);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-125);
+}
+
+.filter-cijena__klizaci input::-moz-range-thumb {
+	width: var(--filter-rucica);
+	height: var(--filter-rucica);
+	border: 0;
+	border-radius: var(--radius-full);
+	background: var(--boja-primarna);
+	pointer-events: auto;
+}
+
+.filter-cijena__klizaci input[data-filter-klizac-do]::-moz-range-thumb {
+	background: var(--boja-red-600);
+}
+
 .filter-cijena__polja {
 	display: flex;
 	align-items: center;
@@ -431,7 +454,7 @@
 }
 
 .filter-cijena__polja input {
-	width: var(--dodir-44);
+	width: var(--razmak-500);
 	min-height: var(--dodir-44);
 	padding: 0 var(--razmak-100);
 	border: var(--rub-1) solid var(--boja-gray-150);

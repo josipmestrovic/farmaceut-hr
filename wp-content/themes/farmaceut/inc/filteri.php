@@ -17,13 +17,13 @@ function farmaceut_filteri_aktivni(): bool {
 }
 
 /**
- * Slug kategorije trenutnog arhiva.
+ * Kontekst trenutnog arhiva, kao taksonomija:slug.
  */
 function farmaceut_filteri_kontekst(): string {
-	if ( function_exists( 'is_product_category' ) && is_product_category() ) {
+	if ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) {
 		$pojam = get_queried_object();
 		if ( $pojam instanceof WP_Term ) {
-			return $pojam->slug;
+			return $pojam->taxonomy . ':' . $pojam->slug;
 		}
 	}
 
@@ -133,16 +133,37 @@ function farmaceut_filteri_redak( string $ime, string $vrijednost, string $natpi
  * @param int                              $razina Depth.
  * @param int                              $redni Visible index at this level.
  */
-function farmaceut_filteri_stablo_ispis( array $cvorovi, array $odabrani, int $razina = 0, int &$redni = 0 ): void {
+function farmaceut_filteri_stablo_ispis( array $cvorovi, array $odabrani, int $razina = 0, int &$redni = 0, bool $roditelj_skriven = false ): void {
 	foreach ( $cvorovi as $cvor ) {
-		$skriveno = 0 === $razina && $redni >= 5;
+		$odabrano = farmaceut_filteri_cvor_odabran( $cvor, $odabrani );
+		$skriveno = $roditelj_skriven || ( 0 === $razina && $redni >= 5 && ! $odabrano );
 		if ( 0 === $razina ) {
 			++$redni;
 		}
 		farmaceut_filteri_redak( 'kategorija[]', $cvor['slug'], $cvor['naziv'], (int) $cvor['broj'], in_array( $cvor['slug'], $odabrani, true ), $razina, $skriveno );
 		if ( ! empty( $cvor['djeca'] ) ) {
 			$dijete = 0;
-			farmaceut_filteri_stablo_ispis( $cvor['djeca'], $odabrani, $razina + 1, $dijete );
+			farmaceut_filteri_stablo_ispis( $cvor['djeca'], $odabrani, $razina + 1, $dijete, $skriveno );
 		}
 	}
+}
+
+/**
+ * Je li čvor ili neko dijete odabrano.
+ *
+ * @param array<string, mixed> $cvor     Node.
+ * @param string[]             $odabrani Selected slugs.
+ */
+function farmaceut_filteri_cvor_odabran( array $cvor, array $odabrani ): bool {
+	if ( in_array( $cvor['slug'], $odabrani, true ) ) {
+		return true;
+	}
+
+	foreach ( $cvor['djeca'] ?? array() as $dijete ) {
+		if ( farmaceut_filteri_cvor_odabran( $dijete, $odabrani ) ) {
+			return true;
+		}
+	}
+
+	return false;
 }

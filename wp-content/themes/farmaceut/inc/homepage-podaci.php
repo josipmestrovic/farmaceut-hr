@@ -211,6 +211,10 @@ function farmaceut_home_url_akcije(): string {
  * @param WP_Query $upit Main query.
  */
 function farmaceut_home_filtar_akcije( $upit ): void {
+	if ( class_exists( 'Farmaceut_Shop_Filter_Upit' ) ) {
+		return;
+	}
+
 	if ( is_admin() || ! $upit instanceof WP_Query || ! $upit->is_main_query() ) {
 		return;
 	}

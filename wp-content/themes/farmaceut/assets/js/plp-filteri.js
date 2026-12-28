@@ -6,6 +6,8 @@
 	var zadnjiFokus = null;
 	var brojacUrl = (window.farmaceutFilteri && window.farmaceutFilteri.brojac) || '';
 	var kontekst = (window.farmaceutFilteri && window.farmaceutFilteri.kontekst) || '';
+	var brojacZahtjev = 0;
+	var brojacPrekid = null;
 
 	function fokusabilni() {
 		if (!sloj) {
@@ -21,7 +23,7 @@
 		zadnjiFokus = document.activeElement;
 		sloj.hidden = false;
 		gumb.setAttribute('aria-expanded', 'true');
-		var zatvori = sloj.querySelector('[data-filter-zatvori]');
+		var zatvori = sloj.querySelector('.filter-zatvori');
 		if (zatvori) {
 			zatvori.focus();
 		}
@@ -66,12 +68,17 @@
 			return;
 		}
 		var potvrdi = mobilni.querySelector('[data-filter-potvrdi]');
-		fetch(brojacUrl + '?' + parametri(mobilni).toString(), { credentials: 'same-origin' })
+		var redni = ++brojacZahtjev;
+		if (brojacPrekid) {
+			brojacPrekid.abort();
+		}
+		brojacPrekid = new AbortController();
+		fetch(brojacUrl + '?' + parametri(mobilni).toString(), { credentials: 'same-origin', signal: brojacPrekid.signal })
 			.then(function (odgovor) {
 				return odgovor.json();
 			})
 			.then(function (podaci) {
-				if (!potvrdi || typeof podaci.broj !== 'number') {
+				if (redni !== brojacZahtjev || !potvrdi || typeof podaci.broj !== 'number') {
 					return;
 				}
 				potvrdi.textContent = 'Prikaži rezultate (' + podaci.broj + ')';
@@ -94,22 +101,34 @@
 			return;
 		}
 
-		function izKlizaca() {
+		function izKlizaca(izvor) {
 			var a = Number(od.value);
 			var b = Number(kraj.value);
 			if (a > b) {
-				var zamjena = a;
-				a = b;
-				b = zamjena;
+				if (izvor === kraj) {
+					a = b;
+					od.value = String(a);
+				} else {
+					b = a;
+					kraj.value = String(b);
+				}
 			}
-			poljeOd.value = String(a);
-			poljeDo.value = String(b);
+			if (!izvor || izvor === od) {
+				poljeOd.value = String(a);
+			}
+			if (!izvor || izvor === kraj) {
+				poljeDo.value = String(b);
+			}
 		}
 
-		od.addEventListener('input', izKlizaca);
-		kraj.addEventListener('input', izKlizaca);
-		function primijeniKlizac() {
-			izKlizaca();
+		od.addEventListener('input', function () {
+			izKlizaca(od);
+		});
+		kraj.addEventListener('input', function () {
+			izKlizaca(kraj);
+		});
+		function primijeniKlizac(izvor) {
+			izKlizaca(izvor);
 			var obrazac = okvir.closest('form');
 			if (obrazac && obrazac.getAttribute('data-filter-obrazac') === 'desktop') {
 				obrazac.querySelectorAll('input[type="number"]').forEach(function (polje) {
@@ -120,8 +139,25 @@
 				obrazac.submit();
 			}
 		}
-		od.addEventListener('change', primijeniKlizac);
-		kraj.addEventListener('change', primijeniKlizac);
+		od.addEventListener('change', function () {
+			primijeniKlizac(od);
+		});
+		kraj.addEventListener('change', function () {
+			primijeniKlizac(kraj);
+		});
+	}
+
+	function primijeniPretragu(polje) {
+		var skupina = polje.closest('[data-filter-skupina]');
+		var upit = polje.value.trim().toLowerCase();
+		if (!skupina) {
+			return;
+		}
+		skupina.classList.toggle('filter-skupina--trazi', upit !== '');
+		skupina.querySelectorAll('[data-filter-redak]').forEach(function (redak) {
+			var naziv = (redak.getAttribute('data-filter-naziv') || '').toLowerCase();
+			redak.classList.toggle('filter-redak--trazi-skriven', upit !== '' && naziv.indexOf(upit) === -1);
+		});
 	}
 
 	function poveziSkupine(korijen) {
@@ -140,16 +176,31 @@
 
 		korijen.querySelectorAll('[data-filter-trazi]').forEach(function (polje) {
 			polje.addEventListener('input', function () {
-				var skupina = polje.closest('[data-filter-skupina]');
-				var upit = polje.value.trim().toLowerCase();
-				if (!skupina) {
-					return;
-				}
-				skupina.querySelectorAll('[data-filter-redak]').forEach(function (redak) {
-					var naziv = (redak.getAttribute('data-filter-naziv') || '').toLowerCase();
-					redak.classList.toggle('filter-redak--trazi-skriven', upit !== '' && naziv.indexOf(upit) === -1);
-				});
+				primijeniPretragu(polje);
 			});
+		});
+	}
+
+	function ponistiObrazac(obrazac) {
+		obrazac.querySelectorAll('input[type="checkbox"]').forEach(function (polje) {
+			polje.checked = false;
+		});
+		obrazac.querySelectorAll('input[type="number"]').forEach(function (polje) {
+			polje.value = '';
+		});
+		obrazac.querySelectorAll('[data-filter-cijena]').forEach(function (okvir) {
+			var od = okvir.querySelector('[data-filter-klizac-od]');
+			var kraj = okvir.querySelector('[data-filter-klizac-do]');
+			if (od) {
+				od.value = okvir.getAttribute('data-min') || od.min;
+			}
+			if (kraj) {
+				kraj.value = okvir.getAttribute('data-max') || kraj.max;
+			}
+		});
+		obrazac.querySelectorAll('[data-filter-trazi]').forEach(function (polje) {
+			polje.value = '';
+			primijeniPretragu(polje);
 		});
 	}
 
@@ -196,12 +247,7 @@
 		var ponisti = document.querySelector('[data-filter-ponisti]');
 		if (ponisti) {
 			ponisti.addEventListener('click', function () {
-				mobilni.querySelectorAll('input[type="checkbox"]').forEach(function (polje) {
-					polje.checked = false;
-				});
-				mobilni.querySelectorAll('input[type="number"]').forEach(function (polje) {
-					polje.value = '';
-				});
+				ponistiObrazac(mobilni);
 				osvjeziBroj();
 			});
 		}

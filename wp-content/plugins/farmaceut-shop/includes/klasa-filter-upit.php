@@ -460,10 +460,7 @@ class Farmaceut_Shop_Filter_Upit {
 	 */
 	public static function rest_brojac( WP_REST_Request $zahtjev ) {
 		$filteri  = self::iz_zahtjeva( $zahtjev->get_params() );
-		$kontekst = sanitize_title( (string) $zahtjev->get_param( 'kontekst' ) );
-		if ( '' !== $kontekst && ! get_term_by( 'slug', $kontekst, 'product_cat' ) ) {
-			$kontekst = '';
-		}
+		$kontekst = self::sanitiziraj_kontekst( (string) $zahtjev->get_param( 'kontekst' ) );
 
 		return rest_ensure_response(
 			array(
@@ -508,15 +505,14 @@ class Farmaceut_Shop_Filter_Upit {
 			'update_post_term_cache' => false,
 		);
 
-		if ( '' !== $kontekst ) {
-			$args['tax_query'] = array(
-				array(
-					'taxonomy'         => 'product_cat',
-					'field'            => 'slug',
-					'terms'            => array( $kontekst ),
-					'include_children' => true,
-				),
-			);
+		$args['tax_query'] = array(
+			self::klauzula_vidljivosti(),
+		);
+
+		$kontekst_klauzula = self::klauzula_konteksta( $kontekst );
+		if ( $kontekst_klauzula ) {
+			$args['tax_query'][]           = $kontekst_klauzula;
+			$args['tax_query']['relation'] = 'AND';
 		}
 
 		$upit = new WP_Query();
@@ -567,6 +563,10 @@ class Farmaceut_Shop_Filter_Upit {
 			}
 		}
 
+		if ( 'product_cat' === $taksonomija ) {
+			$brojevi = self::brojevi_s_djecom( $pojmovi, $ids, $brojevi );
+		}
+
 		$izlaz = array();
 		foreach ( $pojmovi as $pojam ) {
 			$izlaz[] = array(
@@ -579,6 +579,126 @@ class Farmaceut_Shop_Filter_Upit {
 		}
 
 		return $izlaz;
+	}
+
+	/**
+	 * Roditelj broji i proizvode iz djece, bez dvostrukog brojanja.
+	 *
+	 * @param WP_Term[]       $pojmovi Terms.
+	 * @param int[]           $ids     Product IDs.
+	 * @param array<int, int> $izravni Direct counts, unused but kept for empty catalogs.
+	 * @return array<int, int>
+	 */
+	private static function brojevi_s_djecom( array $pojmovi, array $ids, array $izravni ): array {
+		if ( ! $ids ) {
+			return $izravni;
+		}
+
+		$roditelji = array();
+		foreach ( $pojmovi as $pojam ) {
+			$roditelji[ (int) $pojam->term_id ] = (int) $pojam->parent;
+		}
+
+		global $wpdb;
+		$mjesta = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- mjesta su samo %d.
+		$upit = $wpdb->prepare(
+			"SELECT tr.object_id, tt.term_id
+			FROM {$wpdb->term_relationships} tr
+			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+			WHERE tt.taxonomy = 'product_cat' AND tr.object_id IN ({$mjesta})",
+			$ids
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+		$redovi = $wpdb->get_results( $upit ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- upit je pripremljen iznad.
+
+		$skupovi = array();
+		foreach ( $redovi as $red ) {
+			$term_id  = (int) $red->term_id;
+			$proizvod = (int) $red->object_id;
+			$vidjeni  = array();
+			while ( $term_id && empty( $vidjeni[ $term_id ] ) ) {
+				$vidjeni[ $term_id ]              = true;
+				$skupovi[ $term_id ][ $proizvod ] = true;
+				$term_id                          = $roditelji[ $term_id ] ?? 0;
+			}
+		}
+
+		$brojevi = array();
+		foreach ( $skupovi as $term_id => $proizvodi ) {
+			$brojevi[ (int) $term_id ] = count( $proizvodi );
+		}
+
+		return $brojevi;
+	}
+
+	/**
+	 * Kontekst arhiva: taksonomija:slug.
+	 *
+	 * @param string $kontekst Raw context.
+	 */
+	public static function sanitiziraj_kontekst( string $kontekst ): string {
+		$kontekst = trim( $kontekst );
+		if ( '' === $kontekst ) {
+			return '';
+		}
+
+		$dijelovi = explode( ':', $kontekst, 2 );
+		if ( 1 === count( $dijelovi ) ) {
+			$taksonomija = 'product_cat';
+			$slug        = sanitize_title( $dijelovi[0] );
+		} else {
+			$taksonomija = sanitize_key( $dijelovi[0] );
+			$slug        = sanitize_title( $dijelovi[1] );
+		}
+
+		if ( ! taxonomy_exists( $taksonomija ) || ! is_object_in_taxonomy( 'product', $taksonomija ) ) {
+			return '';
+		}
+		if ( '' === $slug || ! get_term_by( 'slug', $slug, $taksonomija ) ) {
+			return '';
+		}
+
+		return $taksonomija . ':' . $slug;
+	}
+
+	/**
+	 * Tax klauzula trenutnog arhiva.
+	 *
+	 * @param string $kontekst Sanitized or raw context.
+	 * @return array<string, mixed>|null
+	 */
+	private static function klauzula_konteksta( string $kontekst ): ?array {
+		$kontekst = self::sanitiziraj_kontekst( $kontekst );
+		if ( '' === $kontekst ) {
+			return null;
+		}
+
+		list( $taksonomija, $slug ) = explode( ':', $kontekst, 2 );
+
+		return array(
+			'taxonomy'         => $taksonomija,
+			'field'            => 'slug',
+			'terms'            => array( $slug ),
+			'include_children' => 'product_cat' === $taksonomija,
+		);
+	}
+
+	/**
+	 * Sakrij proizvode koji nisu u katalogu.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function klauzula_vidljivosti(): array {
+		$pojam   = get_term_by( 'slug', 'exclude-from-catalog', 'product_visibility' );
+		$skriven = $pojam && ! is_wp_error( $pojam ) ? (int) $pojam->term_id : 0;
+
+		return array(
+			'taxonomy' => 'product_visibility',
+			'field'    => 'term_id',
+			'terms'    => $skriven ? array( $skriven ) : array( 0 ),
+			'operator' => 'NOT IN',
+		);
 	}
 
 	/**

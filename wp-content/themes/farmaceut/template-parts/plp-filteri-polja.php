@@ -76,14 +76,15 @@ $farmaceut_vrh     = max( 1, max( $farmaceut_hist ) );
 			<div class="filter-skupina__opcije" data-filter-opcije>
 				<?php foreach ( $farmaceut_brend as $farmaceut_i => $farmaceut_pojam ) : ?>
 					<?php
+					$farmaceut_brend_odabran = in_array( $farmaceut_pojam['slug'], $farmaceut_filteri['brend'], true );
 					farmaceut_filteri_redak(
 						'brend[]',
 						$farmaceut_pojam['slug'],
 						$farmaceut_pojam['naziv'],
 						(int) $farmaceut_pojam['broj'],
-						in_array( $farmaceut_pojam['slug'], $farmaceut_filteri['brend'], true ),
+						$farmaceut_brend_odabran,
 						0,
-						$farmaceut_i >= 5
+						$farmaceut_i >= 5 && ! $farmaceut_brend_odabran
 					);
 					?>
 				<?php endforeach; ?>
@@ -107,8 +108,8 @@ $farmaceut_vrh     = max( 1, max( $farmaceut_hist ) );
 				<?php endforeach; ?>
 			</div>
 			<div class="filter-cijena__klizaci">
-				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="1" value="<?php echo esc_attr( (string) $farmaceut_od ); ?>" data-filter-klizac-od aria-label="<?php esc_attr_e( 'Najniža cijena', 'farmaceut' ); ?>">
-				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="1" value="<?php echo esc_attr( (string) $farmaceut_do ); ?>" data-filter-klizac-do aria-label="<?php esc_attr_e( 'Najviša cijena', 'farmaceut' ); ?>">
+				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="0.01" value="<?php echo esc_attr( (string) $farmaceut_od ); ?>" data-filter-klizac-od aria-label="<?php esc_attr_e( 'Najniža cijena', 'farmaceut' ); ?>">
+				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="0.01" value="<?php echo esc_attr( (string) $farmaceut_do ); ?>" data-filter-klizac-do aria-label="<?php esc_attr_e( 'Najviša cijena', 'farmaceut' ); ?>">
 			</div>
 			<div class="filter-cijena__polja">
 				<label>
