@@ -49,6 +49,26 @@ async function dodajUKosaricu(page) {
   await page.waitForLoadState('networkidle');
 }
 
+function samoPrekidVeze(konzola) {
+  return konzola.length > 0 && konzola.every((tekst) => /ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst));
+}
+
+async function cekajPosluzitelj() {
+  for (let i = 0; i < 20; i += 1) {
+    try {
+      const odgovor = await fetch(`${baza}/`);
+      if (odgovor.ok) {
+        return;
+      }
+    } catch {
+      // Poslužitelj se još diže.
+    }
+    await new Promise((resolve) => {
+      setTimeout(resolve, 250);
+    });
+  }
+}
+
 async function provjeriStranicu(page, stranica, sirina, konzola) {
   if (stranica.kosarica) {
     await dodajUKosaricu(page);
@@ -160,23 +180,45 @@ const preglednik = await chromium.launch({ headless: true });
 try {
   for (const sirina of sirine) {
     for (const stranica of stranice) {
-      const kontekst = await preglednik.newContext({
+      let kontekst = await preglednik.newContext({
         viewport: { width: sirina.width, height: sirina.height },
         deviceScaleFactor: 1,
       });
-      const page = await kontekst.newPage();
-      const konzola = [];
-      page.on('pageerror', (err) => konzola.push(String(err)));
-      page.on('console', (msg) => {
-        if (msg.type() === 'error') {
-          konzola.push(msg.text());
-        }
-      });
+      let page = await kontekst.newPage();
+      let konzola = [];
+      const slusaj = (cilj, popis) => {
+        cilj.on('pageerror', (err) => popis.push(String(err)));
+        cilj.on('console', (msg) => {
+          if (msg.type() === 'error') {
+            popis.push(msg.text());
+          }
+        });
+      };
+      slusaj(page, konzola);
       const prije = greske.length;
       try {
-        await provjeriStranicu(page, stranica, sirina, konzola);
-        if (greske.length === prije) {
-          console.log(`OK ${stranica.id} @ ${sirina.naziv}`);
+        for (let pokusaj = 1; pokusaj <= 3; pokusaj += 1) {
+          if (pokusaj > 1) {
+            await kontekst.close();
+            kontekst = await preglednik.newContext({
+              viewport: { width: sirina.width, height: sirina.height },
+              deviceScaleFactor: 1,
+            });
+            page = await kontekst.newPage();
+            konzola = [];
+            slusaj(page, konzola);
+            await cekajPosluzitelj();
+          }
+          greske.length = prije;
+          await provjeriStranicu(page, stranica, sirina, konzola);
+          if (greske.length === prije) {
+            console.log(`OK ${stranica.id} @ ${sirina.naziv}`);
+            break;
+          }
+          if (pokusaj < 3 && samoPrekidVeze(konzola)) {
+            continue;
+          }
+          break;
         }
       } catch (err) {
         zapis(`${stranica.id} @ ${sirina.naziv}: ${err}`);

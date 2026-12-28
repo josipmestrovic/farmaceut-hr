@@ -111,7 +111,8 @@
 	position: relative;
 }
 
-.polje__okvir img {
+.polje__okvir img,
+.polje__okvir svg {
 	position: absolute;
 	top: 50%;
 	right: var(--razmak-200);
@@ -159,7 +160,7 @@
 	border-color: var(--boja-red-600);
 }
 
-.polje__okvir:has(img) select {
+.polje__okvir:has(img, svg) select {
 	appearance: none;
 }
 

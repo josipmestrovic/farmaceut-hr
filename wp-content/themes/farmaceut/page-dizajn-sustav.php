@@ -32,7 +32,7 @@ get_header();
 			<label class="polje__natpis" for="dizajn-polje-greska"><?php esc_html_e( 'Title', 'farmaceut' ); ?></label>
 			<div class="polje__okvir">
 				<input class="polje__unos" id="dizajn-polje-greska" type="text" value="<?php esc_attr_e( 'Placeholder text', 'farmaceut' ); ?>" aria-invalid="true" aria-describedby="dizajn-polje-greska-poruka">
-				<img src="<?php echo esc_url( get_template_directory_uri() . '/assets/ikone/alert-square.svg' ); ?>" alt="" width="18" height="18">
+				<?php farmaceut_ikona( 'alert-square.svg', 18, 18 ); ?>
 			</div>
 			<p class="polje__greska" id="dizajn-polje-greska-poruka"><?php esc_html_e( 'Error message', 'farmaceut' ); ?></p>
 		</div>

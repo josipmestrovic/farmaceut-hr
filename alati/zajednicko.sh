@@ -34,7 +34,8 @@ FARMACEUT_DEV_SERVER_LOG=${FARMACEUT_DEV_SERVER_LOG:-/tmp/farmaceut-dev-server.l
 FARMACEUT_DEV_SERVER_PID=${FARMACEUT_DEV_SERVER_PID:-/tmp/farmaceut-dev-server.pid}
 
 pokreni_dev_posluzitelj() {
-	php -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" -t "$FARMACEUT_DEV_DIR" "$ALATI_DIR/router-dev.php" >>"$FARMACEUT_DEV_SERVER_LOG" 2>&1 &
+	# Jedan proces php -S pada pod naletom zahtjeva. Više radnika drži pregled stabilnim.
+	PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}" php -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" -t "$FARMACEUT_DEV_DIR" "$ALATI_DIR/router-dev.php" >>"$FARMACEUT_DEV_SERVER_LOG" 2>&1 &
 	echo $! > "$FARMACEUT_DEV_SERVER_PID"
 }
 
