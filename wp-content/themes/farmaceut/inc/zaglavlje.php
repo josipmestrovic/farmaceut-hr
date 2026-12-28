@@ -114,7 +114,7 @@ function farmaceut_url_registracije() {
  * Označava WooCommerce obrazac registracije sidrom iz zaglavlja.
  */
 function farmaceut_sidro_registracije() {
-	echo '<span id="registracija"></span>';
+	echo '<span id="registracija" class="zaglavlje-sidro"></span>';
 }
 add_action( 'woocommerce_register_form_start', 'farmaceut_sidro_registracije' );
 

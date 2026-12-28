@@ -48,4 +48,22 @@ class Test_Header_Farmaceut extends WP_UnitTestCase {
 	public function test_zadana_varijanta_zaglavlja() {
 		$this->assertSame( 'zadano', farmaceut_varijanta_zaglavlja() );
 	}
+
+	/**
+	 * Kad je registracija uključena, poveznica vodi na sidro obrasca.
+	 */
+	public function test_url_registracije_vodi_na_sidro() {
+		$prije = get_option( 'woocommerce_enable_myaccount_registration' );
+		update_option( 'woocommerce_enable_myaccount_registration', 'yes' );
+		$this->assertStringEndsWith( '#registracija', farmaceut_url_registracije() );
+
+		update_option( 'woocommerce_enable_myaccount_registration', 'no' );
+		$this->assertStringNotContainsString( '#registracija', farmaceut_url_registracije() );
+
+		if ( false === $prije ) {
+			delete_option( 'woocommerce_enable_myaccount_registration' );
+		} else {
+			update_option( 'woocommerce_enable_myaccount_registration', $prije );
+		}
+	}
 }

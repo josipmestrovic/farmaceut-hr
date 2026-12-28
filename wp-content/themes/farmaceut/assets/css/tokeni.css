@@ -218,4 +218,7 @@
   --admin-traka: 32px;
   --admin-traka-uska: 46px;
   --zaglavlje-pomak: 160px;
+  --zaglavlje-pomak-admin: calc(var(--zaglavlje-pomak) + var(--admin-traka));
+  --zaglavlje-pomak-admin-uska: calc(var(--zaglavlje-pomak) + var(--admin-traka-uska));
+  --newsletter-gumb-sirina: 50px;
 }

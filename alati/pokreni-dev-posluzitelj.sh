@@ -18,4 +18,5 @@ if curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
 fi
 
 cd "$FARMACEUT_DEV_DIR"
+export PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}"
 exec php -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" "$ALATI_DIR/router-dev.php"

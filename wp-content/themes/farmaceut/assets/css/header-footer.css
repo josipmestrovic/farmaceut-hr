@@ -22,8 +22,16 @@
 	top: var(--admin-traka-uska);
 }
 
-#main {
-	scroll-margin-top: var(--zaglavlje-pomak);
+html {
+	scroll-padding-top: var(--zaglavlje-pomak);
+}
+
+html:has(.admin-bar) {
+	scroll-padding-top: var(--zaglavlje-pomak-admin-uska);
+}
+
+.zaglavlje-sidro {
+	display: block;
 }
 
 .zaglavlje-traka {
@@ -504,7 +512,6 @@
 	align-items: center;
 	height: var(--dodir-44);
 	padding: 0 var(--razmak-100) 0 var(--razmak-250);
-	overflow: hidden;
 	border: var(--rub-1) solid var(--boja-gray-300);
 	border-radius: var(--radius-full);
 	background: var(--boja-gray-white);
@@ -521,14 +528,25 @@
 
 .podnozje-newsletter__gumb {
 	display: inline-flex;
+	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
-	width: var(--dodir-44);
-	height: var(--ikona-36);
+	width: var(--newsletter-gumb-sirina);
+	height: var(--dodir-44);
+	padding: 0;
 	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.podnozje-newsletter__krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: var(--ikona-36);
 	border-radius: var(--radius-full);
 	background: var(--boja-red-700);
-	cursor: pointer;
 }
 
 .podnozje img,
@@ -586,6 +604,10 @@
 @media (width >= 783px) {
 	.admin-bar .zaglavlje {
 		top: var(--admin-traka);
+	}
+
+	html:has(.admin-bar) {
+		scroll-padding-top: var(--zaglavlje-pomak-admin);
 	}
 }
 

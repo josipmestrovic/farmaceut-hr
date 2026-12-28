@@ -21,7 +21,9 @@
 					<label class="screen-reader-text" for="podnozje-email"><?php esc_html_e( 'E-mail', 'farmaceut' ); ?></label>
 					<input id="podnozje-email" class="podnozje-newsletter__polje" type="email" name="email" placeholder="<?php esc_attr_e( 'Upiši e-mail...', 'farmaceut' ); ?>" required>
 					<button class="podnozje-newsletter__gumb" type="submit">
-						<?php farmaceut_ikona( 'arrow-newsletter.svg', 24, 24 ); ?>
+						<span class="podnozje-newsletter__krug" aria-hidden="true">
+							<?php farmaceut_ikona( 'arrow-newsletter.svg', 24, 24 ); ?>
+						</span>
 						<span class="screen-reader-text"><?php esc_html_e( 'Prijavi se na newsletter', 'farmaceut' ); ?></span>
 					</button>
 				</form>
