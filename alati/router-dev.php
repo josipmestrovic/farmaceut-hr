@@ -1,8 +1,9 @@
 <?php
 /**
  * Usmjerivač za PHP ugrađeni poslužitelj.
- * Postojeće datoteke i mape (npr. /wp-admin/) poslužuje izravno,
- * ostalo ide u WordPress.
+ * Postojeće datoteke i mape poslužuje izravno, uključujući temu i plugin
+ * koji su povezani iz repozitorija. Mapa bez završne kose crte preusmjerava
+ * se na adresu s kosom crtom. Ostalo ide u WordPress.
  *
  * @package Farmaceut
  */
@@ -13,16 +14,19 @@ if ( ! is_string( $putanja ) || '' === $putanja ) {
 	$putanja = '/';
 }
 
-$korijen_stvarni = realpath( $korijen );
-$kandidat        = realpath( $korijen . rawurldecode( $putanja ) );
+$putanja = rawurldecode( $putanja );
+if ( str_contains( $putanja, "\0" ) || preg_match( '#(?:^|/)\.\.(?:/|$)#', $putanja ) ) {
+	require $korijen . '/index.php';
+	return true;
+}
 
-if (
-	'/' !== $putanja
-	&& false !== $korijen_stvarni
-	&& false !== $kandidat
-	&& str_starts_with( $kandidat, $korijen_stvarni )
-	&& ( is_file( $kandidat ) || is_dir( $kandidat ) )
-) {
+$datoteka = $korijen . $putanja;
+if ( '/' !== $putanja && is_dir( $datoteka ) && ! str_ends_with( $putanja, '/' ) ) {
+	header( 'Location: ' . $putanja . '/', true, 301 );
+	return true;
+}
+
+if ( '/' !== $putanja && ( is_file( $datoteka ) || is_dir( $datoteka ) ) ) {
 	return false;
 }
 
