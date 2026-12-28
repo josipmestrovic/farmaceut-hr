@@ -149,6 +149,12 @@ postavi_opciju woocommerce_store_city 'Zagreb'
 postavi_opciju woocommerce_store_postcode '10000'
 postavi_opciju woocommerce_calc_taxes no
 postavi_opciju woocommerce_coming_soon no
+postavi_opciju woocommerce_enable_myaccount_registration yes
+postavi_opciju woocommerce_registration_generate_username no
+postavi_opciju woocommerce_registration_generate_password no
+if ! wp_dev user get pregled --field=ID >/dev/null 2>&1; then
+	wp_dev user create pregled pregled@example.test --role=customer --user_pass='PregledRacun1!' --first_name=Pero --last_name=Peric >/dev/null
+fi
 postavi_opciju woocommerce_store_pages_only no
 postavi_opciju woocommerce_demo_store no
 # WooCommerce 11 više ne sprema staru opciju. Skrivanje liste ide preko novog naziva.

@@ -25,6 +25,12 @@ export const stranice = [
   { id: 'potvrda-uplata', putanja: '', potvrda: 'uplata', cijena: true },
   { id: 'potvrda-neuspjeh', putanja: '', potvrda: 'neuspjeh', cijena: false },
   { id: 'racun', putanja: '/my-account/', cijena: false },
+  { id: 'racun-nadzorna', putanja: '/my-account/', cijena: false, prijava: true },
+  { id: 'racun-narudzbe', putanja: '/my-account/orders/', cijena: true, prijava: true },
+  { id: 'racun-narudzba', putanja: '/my-account/orders/', cijena: true, prijava: true, narudzba: true },
+  { id: 'racun-adrese', putanja: '/my-account/edit-address/', cijena: false, prijava: true },
+  { id: 'racun-adresa', putanja: '/my-account/edit-address/billing/', cijena: false, prijava: true },
+  { id: 'racun-podaci', putanja: '/my-account/edit-account/', cijena: false, prijava: true },
   { id: 'cjenici', putanja: '/cjenici/', cijena: false },
   { id: 'dizajn-sustav', putanja: '/dizajn-sustav/', cijena: false },
 ];
