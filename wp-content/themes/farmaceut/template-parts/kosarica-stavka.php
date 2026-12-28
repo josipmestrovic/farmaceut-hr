@@ -92,15 +92,12 @@ if ( $farmaceut_promijeni && $farmaceut_roditelj instanceof WC_Product_Variable 
 			<p class="kosarica-stavka__varijacija"></p>
 		<?php endif; ?>
 		<div class="kosarica-kolicina">
-			<?php if ( $farmaceut_kolicina <= $farmaceut_min ) : ?>
-				<button class="kosarica-kolicina__gumb" type="button" data-kosarica-ukloni aria-label="<?php esc_attr_e( 'Ukloni proizvod', 'farmaceut' ); ?>">
-					<span class="kosarica-kolicina__krug"><?php farmaceut_ikona( 'trash-01.svg', 18, 18 ); ?></span>
-				</button>
-			<?php else : ?>
-				<button class="kosarica-kolicina__gumb" type="button" data-kosarica-manje aria-label="<?php esc_attr_e( 'Smanji količinu', 'farmaceut' ); ?>">
-					<span class="kosarica-kolicina__krug"><?php farmaceut_ikona( 'minus.svg', 20, 20 ); ?></span>
-				</button>
-			<?php endif; ?>
+			<button class="kosarica-kolicina__gumb" type="button" data-kosarica-ukloni aria-label="<?php esc_attr_e( 'Ukloni proizvod', 'farmaceut' ); ?>" <?php echo $farmaceut_kolicina <= $farmaceut_min ? '' : 'hidden'; ?>>
+				<span class="kosarica-kolicina__krug"><?php farmaceut_ikona( 'trash-01.svg', 18, 18 ); ?></span>
+			</button>
+			<button class="kosarica-kolicina__gumb" type="button" data-kosarica-manje aria-label="<?php esc_attr_e( 'Smanji količinu', 'farmaceut' ); ?>" <?php echo $farmaceut_kolicina <= $farmaceut_min ? 'hidden' : ''; ?>>
+				<span class="kosarica-kolicina__krug"><?php farmaceut_ikona( 'minus.svg', 20, 20 ); ?></span>
+			</button>
 			<button class="kosarica-kolicina__vrijednost" type="button" data-kosarica-picker aria-haspopup="dialog" aria-label="<?php esc_attr_e( 'Odaberi količinu', 'farmaceut' ); ?>">
 				<?php echo esc_html( (string) $farmaceut_kolicina ); ?>
 			</button>

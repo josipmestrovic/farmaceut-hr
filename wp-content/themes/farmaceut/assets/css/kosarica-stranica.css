@@ -73,6 +73,10 @@
 	height: var(--dodir-44);
 }
 
+.kosarica-kolicina__gumb[hidden] {
+	display: none;
+}
+
 .kosarica-ikona__krug,
 .kosarica-kolicina__krug {
 	display: inline-flex;

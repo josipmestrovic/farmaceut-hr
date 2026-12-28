@@ -130,6 +130,24 @@ class Test_Kosarica extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Stavka ima i koš i minus, a vidljiv je samo jedan.
+	 */
+	public function test_kontrole_kolicine_imaju_kos_i_minus() {
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+		$html_min = $this->html_kosarice();
+		$this->assertStringContainsString( 'data-kosarica-ukloni', $html_min );
+		$this->assertStringContainsString( 'data-kosarica-manje', $html_min );
+		$this->assertMatchesRegularExpression( '/data-kosarica-manje[^>]*hidden/', $html_min );
+
+		WC()->cart->empty_cart();
+		WC()->cart->add_to_cart( $proizvod->get_id(), 2 );
+		$html_vise = $this->html_kosarice();
+		$this->assertMatchesRegularExpression( '/data-kosarica-ukloni[^>]*hidden/', $html_vise );
+		$this->assertDoesNotMatchRegularExpression( '/data-kosarica-manje[^>]*hidden/', $html_vise );
+	}
+
+	/**
 	 * Niska zaliha koristi prag 5 i tekst košarice.
 	 */
 	public function test_niska_zaliha_prag_pet() {

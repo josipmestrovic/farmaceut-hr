@@ -37,6 +37,31 @@
 		});
 	}
 
+	function porukaJeNaStranici(poruka) {
+		var blok = document.querySelector('[data-kosarica-obavijesti-wc]');
+		return Boolean(blok && poruka && blok.textContent.indexOf(poruka) !== -1);
+	}
+
+	function osvjeziKontrole(stavka, kolicina) {
+		if (!stavka) {
+			return;
+		}
+		var min = parseInt(stavka.getAttribute('data-min') || '1', 10);
+		var max = parseInt(stavka.getAttribute('data-max') || '10', 10);
+		var ukloni = stavka.querySelector('[data-kosarica-ukloni]');
+		var manje = stavka.querySelector('[data-kosarica-manje]');
+		var vise = stavka.querySelector('[data-kosarica-vise]');
+		if (ukloni) {
+			ukloni.hidden = kolicina > min;
+		}
+		if (manje) {
+			manje.hidden = kolicina <= min;
+		}
+		if (vise) {
+			vise.disabled = kolicina >= max;
+		}
+	}
+
 	function vratiKolicine() {
 		document.querySelectorAll('[data-kosarica-stavka]').forEach(function (stavka) {
 			var kolicina = stavka.getAttribute('data-kolicina') || '1';
@@ -45,7 +70,16 @@
 			if (vrijednost) {
 				vrijednost.textContent = kolicina;
 			}
+			osvjeziKontrole(stavka, parseInt(kolicina, 10));
 		});
+	}
+
+	function otkaziCekanje(kljuc) {
+		if (cekanja[kljuc]) {
+			window.clearTimeout(cekanja[kljuc]);
+			delete cekanja[kljuc];
+		}
+		delete cekanjaKolicine[kljuc];
 	}
 
 	function ajax(url, podaci) {
@@ -74,18 +108,26 @@
 					return podaciOdgovora;
 				}
 				if (!podaciOdgovora || !podaciOdgovora.uspjeh) {
-					vratiKolicine();
-					if (preklop) {
-						preklop.toast((podaciOdgovora && podaciOdgovora.poruka) || tekst.greska || '', true);
+					if (podaciOdgovora && podaciOdgovora.fragments) {
+						primijeni(podaciOdgovora);
+					} else {
+						vratiKolicine();
 					}
-					pokaziObavijesti(podaciOdgovora);
+					if (preklop) {
+						var greska = (podaciOdgovora && podaciOdgovora.poruka) || tekst.greska || '';
+						if (greska && !porukaJeNaStranici(greska)) {
+							preklop.toast(greska, true);
+						}
+					}
+					if (!podaciOdgovora || !podaciOdgovora.fragments) {
+						pokaziObavijesti(podaciOdgovora);
+					}
 					return podaciOdgovora;
 				}
 				primijeni(podaciOdgovora);
-				if (podaciOdgovora.poruka && preklop) {
+				if (podaciOdgovora.poruka && preklop && !porukaJeNaStranici(podaciOdgovora.poruka)) {
 					preklop.toast(podaciOdgovora.poruka, false);
 				}
-				pokaziObavijesti(podaciOdgovora);
 				return podaciOdgovora;
 			})
 			.catch(function () {
@@ -188,6 +230,7 @@
 		if (vrijednost) {
 			vrijednost.textContent = String(sljedeca);
 		}
+		osvjeziKontrole(stavka, sljedeca);
 		cekanjaKolicine[kljuc] = sljedeca;
 		window.clearTimeout(cekanja[kljuc]);
 		cekanja[kljuc] = window.setTimeout(function () {
@@ -251,12 +294,12 @@
 						return !podaci || !podaci.uspjeh;
 					});
 					if (neuspjeh) {
-						return null;
+						return { uspjeh: false };
 					}
 					return krajZahtjeva;
 				})
 				.then(function (zadnji) {
-					if (zadnji && zadnji.uspjeh === false) {
+					if (!zadnji || zadnji.uspjeh === false) {
 						return;
 					}
 					if (imaCekanje() || uToku > 0) {
@@ -275,6 +318,7 @@
 			return;
 		}
 		if (cilj.closest('[data-kosarica-isprazni-potvrda]')) {
+			Object.keys(cekanja).forEach(otkaziCekanje);
 			ajax(tekst.isprazni, {});
 			if (preklop) {
 				preklop.zatvori(document.querySelector('[data-ukloni-kosaricu]'));
@@ -308,6 +352,7 @@
 			return;
 		}
 		if (cilj.closest('[data-kosarica-ukloni]') && stavka) {
+			otkaziCekanje(stavka.getAttribute('data-kljuc') || '');
 			ajax(tekst.ukloni, { kljuc: stavka.getAttribute('data-kljuc') || '' });
 			return;
 		}
