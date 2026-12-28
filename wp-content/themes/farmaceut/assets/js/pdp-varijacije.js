@@ -178,18 +178,11 @@
 		});
 	}
 
-	function opcijaDostupna(atribut, vrijednost) {
+	function opcijaDostupna(cip, atribut, vrijednost) {
 		var kljuc = 'attribute_' + atribut;
 		var odabir = odabraniAtributi();
 		if (!varijacije.length) {
-			var select = forma ? forma.querySelector('select[name="' + kljuc + '"]') : null;
-			if (!select) {
-				return true;
-			}
-			var opcija = Array.prototype.find.call(select.options, function (stavka) {
-				return stavka.value === vrijednost;
-			});
-			return Boolean(opcija && !opcija.disabled);
+			return cip.getAttribute('data-nedostupno') !== '1';
 		}
 		return varijacije.some(function (varijacija) {
 			var atributi = varijacija.attributes || {};
@@ -210,7 +203,7 @@
 			var atribut = cip.getAttribute('data-atribut') || '';
 			var vrijednost = cip.getAttribute('data-vrijednost') || '';
 			var kljuc = 'attribute_' + atribut;
-			var dostupan = opcijaDostupna(atribut, vrijednost);
+			var dostupan = opcijaDostupna(cip, atribut, vrijednost);
 			var odabran = odabir[kljuc] === vrijednost;
 			cip.disabled = !dostupan;
 			cip.classList.toggle('pdp-cip--nedostupno', !dostupan);

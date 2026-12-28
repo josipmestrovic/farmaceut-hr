@@ -29,6 +29,7 @@ $farmaceut_mreza = ! empty( $args['mreza'] );
 					data-atribut="<?php echo esc_attr( sanitize_title( $farmaceut_grupa['naziv'] ) ); ?>"
 					data-vrijednost="<?php echo esc_attr( $farmaceut_opcija['vrijednost'] ); ?>"
 					data-naziv="<?php echo esc_attr( $farmaceut_opcija['naziv'] ); ?>"
+					data-nedostupno="<?php echo esc_attr( $farmaceut_opcija['nedostupno'] ); ?>"
 					aria-pressed="false"
 					<?php disabled( '' !== $farmaceut_opcija['nedostupno'] ); ?>
 				>
