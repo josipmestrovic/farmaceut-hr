@@ -42,9 +42,9 @@ dev_posluzitelj_zdrav() {
 }
 
 dev_posluzitelj_pidovi() {
-	# Proces može imati -d zastavice između php i -S.
+	# Hvata i `php -S host:port` i `php -d ... -S host:port`.
 	local uzorak_host=${FARMACEUT_DEV_HOST//./\\.}
-	pgrep -f "[p]hp .* -S ${uzorak_host}:${FARMACEUT_DEV_PORT}" || true
+	pgrep -f "[p]hp( .*)? -S ${uzorak_host}:${FARMACEUT_DEV_PORT}" || true
 }
 
 zaustavi_dev_posluzitelj() {
@@ -77,13 +77,14 @@ zaustavi_dev_posluzitelj() {
 pokreni_dev_posluzitelj() {
 	# Jedan proces php -S pada pod naletom zahtjeva. Više radnika drži pregled stabilnim.
 	# Novi session da poslužitelj ne ovisi o terminalu koji ga je pokrenuo.
-	PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}" setsid php -d memory_limit=512M -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" -t "$FARMACEUT_DEV_DIR" "$ALATI_DIR/router-dev.php" >>"$FARMACEUT_DEV_SERVER_LOG" 2>&1 < /dev/null &
+	# 9>&- da php i radnici ne naslijede zaključavanje restarta.
+	PHP_CLI_SERVER_WORKERS="${PHP_CLI_SERVER_WORKERS:-4}" setsid php -d memory_limit=512M -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" -t "$FARMACEUT_DEV_DIR" "$ALATI_DIR/router-dev.php" >>"$FARMACEUT_DEV_SERVER_LOG" 2>&1 < /dev/null 9>&- &
 	echo $! > "$FARMACEUT_DEV_SERVER_PID"
 }
 
 cekaj_dev_posluzitelj() {
-	local i
-	for i in $(seq 1 40); do
+	local kraj=$((SECONDS + 45))
+	while [ "$SECONDS" -lt "$kraj" ]; do
 		if dev_posluzitelj_zdrav; then
 			sleep 0.2
 			if dev_posluzitelj_zdrav; then
@@ -101,20 +102,29 @@ osiguraj_dev_posluzitelj() {
 	fi
 
 	# Jedan restart odjednom: watchdog i Playwright ne smiju dizati dva poslužitelja.
+	# Čekanje je dulje od jednog pokušaja dizanja, jer health check može trajati.
 	(
-		flock -w 40 9 || exit 1
+		if ! flock -w 180 9; then
+			if dev_posluzitelj_zdrav; then
+				exit 0
+			fi
+			echo "Zaključavanje restarta PHP poslužitelja nije uspjelo." >&2
+			exit 1
+		fi
 
 		if dev_posluzitelj_zdrav; then
 			exit 0
 		fi
 
-		echo "PHP poslužitelj ne odgovara, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
-		zaustavi_dev_posluzitelj
-		pokreni_dev_posluzitelj
-
-		if cekaj_dev_posluzitelj; then
-			exit 0
-		fi
+		local pokusaj
+		for pokusaj in 1 2 3; do
+			echo "PHP poslužitelj ne odgovara, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
+			zaustavi_dev_posluzitelj
+			pokreni_dev_posluzitelj
+			if cekaj_dev_posluzitelj; then
+				exit 0
+			fi
+		done
 
 		echo "Razvojna stranica ne odgovara na ${FARMACEUT_DEV_URL}/" >&2
 		if [ -f "$FARMACEUT_DEV_SERVER_LOG" ]; then
