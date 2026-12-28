@@ -27,3 +27,4 @@ description: MANDATORY before calling Figma MCP get_design_context or implementi
 
 - Verify only the requested screen or component; note, don't alter, pre-existing out-of-scope mismatches.
 - Verify every visible static asset (non-empty local file, correct slot, callsite, rendered geometry) and compare a 375px and 1440px screenshot of the dev site against the Figma screenshot; fix every in-scope mismatch before finishing.
+- U izvještaju i u PR-u, za svaki ekran, navedi checklistu anotacija: deep link, što Note ili oznaka kaže, i kako je primijenjena ili zašto nije. Ne preskači nijednu anotaciju uz mobilni i desktop frame.

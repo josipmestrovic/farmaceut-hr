@@ -82,6 +82,9 @@ jobs:
       - name: ESLint
         run: composer lint-js
 
+      - name: Audit tokena
+        run: node alati/audit-tokena.mjs
+
       - name: Provjeri PHP sintaksu teme i vlastitih pluginova
         run: |
           set -euo pipefail

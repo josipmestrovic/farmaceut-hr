@@ -1,0 +1,33 @@
+name: Oznaka izdanja
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  oznaka:
+    name: Označi izdanje na mainu
+    runs-on: ubuntu-latest
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Dodaj oznaku izdanja
+        run: |
+          set -euo pipefail
+          KRATKI=$(git rev-parse --short=7 HEAD)
+          OZNAKA="izdanje-${KRATKI}"
+          if git rev-parse "$OZNAKA" >/dev/null 2>&1; then
+            echo "Oznaka ${OZNAKA} već postoji."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$OZNAKA" -m "Izdanje ${OZNAKA}"
+          git push origin "$OZNAKA"

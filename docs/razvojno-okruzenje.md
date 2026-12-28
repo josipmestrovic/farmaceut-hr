@@ -35,7 +35,7 @@ Iste provjere kao workflow „Provjera koda”:
 bash alati/pokreni-provjere.sh
 ```
 
-Ta skripta pokreće `php -l`, PHPCS, PHPStan, Stylelint, ESLint i PHPUnit. Playwright pregled stranica je odvojen, jer treba upaljenu razvojnu stranicu.
+Ta skripta pokreće `php -l`, PHPCS, PHPStan, Stylelint, ESLint, audit tokena i PHPUnit. Playwright pregled stranica je odvojen, jer treba upaljenu razvojnu stranicu.
 
 Ručno:
 
@@ -133,6 +133,22 @@ Provjera pristupačnosti (samo ozbiljne i kritične stavke) i dodirnih površina
 Novi ekran dodaj u `alati/screenshot/konfiguracija.mjs`.
 
 Na GitHubu isti pregled pokreće workflow `.github/workflows/pregled-stranica.yml`. Snimke se tamo spremaju kao artifact `playwright-pregled-stranica`.
+
+## Audit tokena
+
+```bash
+node alati/audit-tokena.mjs
+```
+
+Uspoređuje tokene s `alati/figma-varijable.json`. Tu datoteku agent osvježi preko Figma MCP-a. CI ne zove Figmu i u repou nema Figma tokena.
+
+## Vizualna usporedba
+
+Vidi `docs/vizualna-usporedba.md`. Zasad ne blokira CI.
+
+## Rollback
+
+Vidi `docs/rollback.md`. Svaki merge u `main` dobije oznaku izdanja.
 
 ## Figma
 

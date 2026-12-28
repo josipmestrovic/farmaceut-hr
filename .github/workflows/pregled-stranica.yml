@@ -77,10 +77,28 @@ jobs:
       - name: Pripremi stranicu i pokreni pregled
         run: bash alati/ci-pregled-stranica.sh
 
+      - name: Vizualna usporedba s Figmom
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          bash alati/pokreni-vizualnu-usporedbu.sh
+
       - name: Spremi snimke i izvještaj
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-pregled-stranica
           path: playwright-snimke
+          if-no-files-found: warn
+
+      - name: Spremi vizualnu usporedbu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vizualna-usporedba
+          path: playwright-snimke/vizualna-usporedba
           if-no-files-found: warn
