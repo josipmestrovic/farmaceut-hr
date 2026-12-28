@@ -162,31 +162,47 @@ def css_datoteke() -> list[Path]:
     return datoteke
 
 
+def tijela_pravila(tekst: str) -> list[tuple[int, str]]:
+    """Vrati samo unutarnja tijela pravila, bez selektora i bez ugniježđenih blokova."""
+    tijela: list[tuple[int, str]] = []
+    stack: list[int] = []
+    for indeks, znak in enumerate(tekst):
+        if znak == "{":
+            stack.append(indeks + 1)
+        elif znak == "}" and stack:
+            pocetak = stack.pop()
+            tijelo = tekst[pocetak:indeks]
+            if "{" not in tijelo:
+                tijela.append((pocetak, tijelo))
+    return tijela
+
+
 def hardkodirano(putanja: Path) -> list[str]:
     greske: list[str] = []
     tekst = putanja.read_text(encoding="utf-8")
     # Makni komentare da primjer u komentaru ne ruši audit.
     tekst = re.sub(r"/\*.*?\*/", "", tekst, flags=re.S)
-    for pogodak in DEKLARACIJA.finditer(tekst):
-        vrijednost = pogodak.group("vrijednost")
-        bez_url = re.sub(r"url\([^)]*\)", "", vrijednost)
-        if HEX.search(bez_url) or FUNKCIJA_BOJE.search(bez_url):
-            broj = tekst.count("\n", 0, pogodak.start()) + 1
-            greske.append(
-                f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {pogodak.group(0).strip()}"
-            )
-    for pogodak in SVOJSTVO.finditer(tekst):
-        vrijednost = " ".join(pogodak.group("vrijednost").split())
-        dijelovi = [dio for dio in re.split(r"\s+", vrijednost) if dio]
-        if dijelovi and all(DOZVOLJENO.match(dio) for dio in dijelovi):
-            continue
-        if "var(" in vrijednost and not HEX.search(vrijednost) and not re.search(r"\d+px", vrijednost):
-            continue
-        if re.search(r"\d+px|\d+rem|\d+em", vrijednost) or HEX.search(vrijednost):
-            broj = tekst.count("\n", 0, pogodak.start()) + 1
-            greske.append(
-                f"{putanja.relative_to(KOREN)}:{broj}: {pogodak.group('ime')} nije token: {vrijednost}"
-            )
+    for pocetak, tijelo in tijela_pravila(tekst):
+        for pogodak in DEKLARACIJA.finditer(tijelo):
+            vrijednost = pogodak.group("vrijednost")
+            bez_url = re.sub(r"url\([^)]*\)", "", vrijednost)
+            if HEX.search(bez_url) or FUNKCIJA_BOJE.search(bez_url):
+                broj = tekst.count("\n", 0, pocetak + pogodak.start()) + 1
+                greske.append(
+                    f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {pogodak.group(0).strip()}"
+                )
+        for pogodak in SVOJSTVO.finditer(tijelo):
+            vrijednost = " ".join(pogodak.group("vrijednost").split())
+            dijelovi = [dio for dio in re.split(r"\s+", vrijednost) if dio]
+            if dijelovi and all(DOZVOLJENO.match(dio) for dio in dijelovi):
+                continue
+            if "var(" in vrijednost and not HEX.search(vrijednost) and not re.search(r"\d+px", vrijednost):
+                continue
+            if re.search(r"\d+px|\d+rem|\d+em", vrijednost) or HEX.search(vrijednost):
+                broj = tekst.count("\n", 0, pocetak + pogodak.start()) + 1
+                greske.append(
+                    f"{putanja.relative_to(KOREN)}:{broj}: {pogodak.group('ime')} nije token: {vrijednost}"
+                )
     return greske
 
 
