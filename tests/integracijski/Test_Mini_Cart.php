@@ -25,14 +25,17 @@ class Test_Mini_Cart extends WP_UnitTestCase {
 			wc_load_cart();
 		}
 		WC()->cart->empty_cart();
+		WC()->cart->remove_coupons();
+		update_option( 'woocommerce_enable_coupons', 'yes' );
 	}
 
 	/**
 	 * Postavi besplatnu dostavu s pragom.
 	 *
-	 * @param string $prag Minimum amount.
+	 * @param string $prag     Minimum amount.
+	 * @param string $requires Free shipping requirement.
 	 */
-	private function postavi_prag( $prag ) {
+	private function postavi_prag( $prag, $requires = 'min_amount' ) {
 		$zona = WC_Shipping_Zones::get_zone( 0 );
 		foreach ( $zona->get_shipping_methods( true ) as $metoda ) {
 			if ( $metoda instanceof WC_Shipping_Free_Shipping ) {
@@ -44,11 +47,25 @@ class Test_Mini_Cart extends WP_UnitTestCase {
 			'woocommerce_free_shipping_' . $instanca . '_settings',
 			array(
 				'title'            => 'Besplatna dostava',
-				'requires'         => 'min_amount',
+				'requires'         => $requires,
 				'min_amount'       => $prag,
 				'ignore_discounts' => 'yes',
 			)
 		);
+	}
+
+	/**
+	 * Primijeni kupon koji daje besplatnu dostavu.
+	 */
+	private function primijeni_kupon_dostave() {
+		$kupon = new WC_Coupon();
+		$kupon->set_code( 'mini-cart-dostava' );
+		$kupon->set_discount_type( 'fixed_cart' );
+		$kupon->set_amount( 0 );
+		$kupon->set_free_shipping( true );
+		$kupon->save();
+		WC()->cart->apply_coupon( 'mini-cart-dostava' );
+		WC()->cart->calculate_totals();
 	}
 
 	/**
@@ -99,6 +116,43 @@ class Test_Mini_Cart extends WP_UnitTestCase {
 		$iznad = farmaceut_stanje_dostave();
 		$this->assertEquals( 0.0, $iznad['ostatak'] );
 		$this->assertTrue( $iznad['besplatno'] );
+	}
+
+	/**
+	 * Kupon uz either daje dostavu, ali ne tvrdi da je prag prijeđen.
+	 */
+	public function test_kupon_either_ne_tvrdi_prijeden_prag() {
+		$this->postavi_prag( '40', 'either' );
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+		$this->primijeni_kupon_dostave();
+
+		$stanje = farmaceut_stanje_dostave();
+		$this->assertIsArray( $stanje );
+		$this->assertTrue( $stanje['besplatno'] );
+		$this->assertGreaterThan( 0, $stanje['ostatak'] );
+
+		$html = farmaceut_html_dodano();
+		$this->assertStringContainsString( 'besplatnu dostavu', $html );
+		$this->assertStringNotContainsString( 'prelazi', $html );
+	}
+
+	/**
+	 * Pravilo both ispod praga spominje i kupon, ne samo preostali iznos.
+	 */
+	public function test_both_ispod_praga_spominje_kupon() {
+		$this->postavi_prag( '40', 'both' );
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$stanje = farmaceut_stanje_dostave();
+		$this->assertIsArray( $stanje );
+		$this->assertFalse( $stanje['besplatno'] );
+		$this->assertEquals( 30.0, $stanje['ostatak'] );
+
+		$html = farmaceut_html_dodano();
+		$this->assertStringContainsString( 'kupon', $html );
+		$this->assertStringContainsString( 'Još samo', $html );
 	}
 
 	/**

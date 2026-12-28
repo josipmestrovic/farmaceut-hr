@@ -124,7 +124,7 @@ function farmaceut_iznos_za_prag_dostave(): float {
 /**
  * Stanje trake besplatne dostave.
  *
- * @return array{prag:float,ukupno:float,ostatak:float,besplatno:bool,postotak:int,kupon:bool}|null
+ * @return array{prag:float,ukupno:float,ostatak:float,besplatno:bool,postotak:int,kupon:bool,treba_kupon:bool}|null
  */
 function farmaceut_stanje_dostave() {
 	$metoda = farmaceut_metoda_besplatne_dostave();
@@ -147,12 +147,13 @@ function farmaceut_stanje_dostave() {
 	}
 
 	return array(
-		'prag'      => $prag,
-		'ukupno'    => $ukupno,
-		'ostatak'   => $ostatak,
-		'besplatno' => $besplatno,
-		'postotak'  => $besplatno ? 100 : $postotak,
-		'kupon'     => in_array( $metoda->requires, array( 'either', 'both' ), true ) && ! $kupon,
+		'prag'        => $prag,
+		'ukupno'      => $ukupno,
+		'ostatak'     => $ostatak,
+		'besplatno'   => $besplatno,
+		'postotak'    => $besplatno ? 100 : $postotak,
+		'kupon'       => in_array( $metoda->requires, array( 'either', 'both' ), true ) && ! $kupon,
+		'treba_kupon' => 'both' === $metoda->requires && ! $kupon,
 	);
 }
 
