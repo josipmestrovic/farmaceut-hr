@@ -44,16 +44,25 @@ function izrezi(png, x, sirina) {
   return cilj;
 }
 
+function naPlatno(png, sirina, visina) {
+  const cilj = new PNG({ width: sirina, height: visina });
+  // Područje koje postoji samo na jednoj slici mora ući u razliku.
+  for (let i = 0; i < cilj.data.length; i += 4) {
+    cilj.data[i] = 255;
+    cilj.data[i + 1] = 0;
+    cilj.data[i + 2] = 255;
+    cilj.data[i + 3] = 255;
+  }
+  const sirinaKopije = Math.min(png.width, sirina);
+  const visinaKopije = Math.min(png.height, visina);
+  PNG.bitblt(png, cilj, 0, 0, sirinaKopije, visinaKopije, 0, 0);
+  return cilj;
+}
+
 function uskladi(a, b) {
-  const sirina = Math.min(a.width, b.width);
-  const visina = Math.min(a.height, b.height);
-  const lijevo = izrezi(a, 0, sirina);
-  const desno = izrezi(b, 0, sirina);
-  const aK = new PNG({ width: sirina, height: visina });
-  const bK = new PNG({ width: sirina, height: visina });
-  PNG.bitblt(lijevo, aK, 0, 0, sirina, visina, 0, 0);
-  PNG.bitblt(desno, bK, 0, 0, sirina, visina, 0, 0);
-  return [aK, bK];
+  const sirina = Math.max(a.width, b.width);
+  const visina = Math.max(a.height, b.height);
+  return [naPlatno(a, sirina, visina), naPlatno(b, sirina, visina)];
 }
 
 const preglednik = await chromium.launch();

@@ -29,7 +29,13 @@ CSS_DATOTEKE = [
     KOREN / "wp-content" / "plugins" / "farmaceut-cjenik",
 ]
 
-HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
+# Samo prava hex boja, ne selektor poput #add-to-cart ni url(#clip).
+HEX = re.compile(r"(?<![\w-])#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![\w-])")
+FONT = re.compile(
+    r'Font\(family:\s*"(?P<family>[^"]+)",\s*style:\s*(?P<style>[^,]+),\s*'
+    r"size:\s*(?P<size>[\d.]+),\s*weight:\s*(?P<weight>\d+),\s*"
+    r"lineHeight:\s*(?P<line>[\d.]+),\s*letterSpacing:\s*(?P<spacing>[-\d.]+)\)"
+)
 FUNKCIJA_BOJE = re.compile(r"\b(?:rgb|rgba|hsl|hsla)\s*\(", re.I)
 SVOJSTVO = re.compile(
     r"(?P<ime>color|background(?:-color)?|border(?:-(?:top|right|bottom|left))?(?:-color)?|"
@@ -77,10 +83,28 @@ def ocekivana_vrijednost(figma_vrijednost: str) -> str | None:
         if broj.endswith(".0"):
             broj = broj[:-2]
         return "0" if broj == "0" else f"{broj}px"
-    velicina = re.search(r"size:\s*(\d+(?:\.\d+)?)", figma_vrijednost)
-    if figma_vrijednost.startswith("Font(") and velicina:
-        return f"{velicina.group(1)}px"
     return None
+
+
+def font_dijelovi(figma_vrijednost: str) -> dict[str, str] | None:
+    pogodak = FONT.fullmatch(figma_vrijednost.strip())
+    if not pogodak:
+        return None
+    return {
+        "family": pogodak.group("family"),
+        "weight": pogodak.group("weight"),
+        "size": ocekivana_vrijednost(pogodak.group("size")) or pogodak.group("size"),
+        "line-height": normaliziraj_broj(pogodak.group("line")),
+        "letter-spacing": normaliziraj_broj(pogodak.group("spacing")),
+    }
+
+
+def normaliziraj_broj(vrijednost: str) -> str:
+    broj = float(vrijednost)
+    if broj == 0:
+        return "0"
+    tekst = f"{broj:.4f}".rstrip("0").rstrip(".")
+    return tekst
 
 
 def procitaj_tokene(putanja: Path) -> dict[str, str]:
@@ -115,8 +139,10 @@ def hardkodirano(putanja: Path) -> list[str]:
     # Makni komentare da primjer u komentaru ne ruši audit.
     tekst = re.sub(r"/\*.*?\*/", "", tekst, flags=re.S)
     for broj, red in enumerate(tekst.splitlines(), start=1):
-        if HEX.search(red) or FUNKCIJA_BOJE.search(red):
-            greske.append(f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {red.strip()}")
+        if ":" in red:
+            vrijednost_reda = re.sub(r"url\([^)]*\)", "", red.split(":", 1)[1])
+            if HEX.search(vrijednost_reda) or FUNKCIJA_BOJE.search(vrijednost_reda):
+                greske.append(f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {red.strip()}")
         for pogodak in SVOJSTVO.finditer(red):
             vrijednost = pogodak.group("vrijednost").strip()
             dijelovi = [dio for dio in re.split(r"\s+", vrijednost) if dio]
@@ -139,6 +165,21 @@ def main() -> int:
     if tokeni_postoje:
         tokeni = procitaj_tokene(TOKENI)
         for naziv, vrijednost in figma.items():
+            dijelovi = font_dijelovi(vrijednost)
+            if dijelovi:
+                osnova = css_ime(naziv)
+                for nastavak, ocekivano in dijelovi.items():
+                    ime = f"{osnova}-{nastavak}"
+                    if ime not in tokeni:
+                        greske.append(f"Nedostaje token {ime} za Figma varijablu {naziv}.")
+                        continue
+                    dobiveno = tokeni[ime].strip().strip("\"'")
+                    if nastavak == "family":
+                        if dobiveno.lower() != ocekivano.lower():
+                            greske.append(f"{ime} je {tokeni[ime]}, a Figma {naziv} je {ocekivano}.")
+                    elif normaliziraj(dobiveno) != normaliziraj(ocekivano) and normaliziraj_broj(dobiveno.replace("px", "")) != ocekivano:
+                        greske.append(f"{ime} je {tokeni[ime]}, a Figma {naziv} je {ocekivano}.")
+                continue
             ocekivano = ocekivana_vrijednost(vrijednost)
             if ocekivano is None:
                 continue
