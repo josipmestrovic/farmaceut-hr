@@ -84,6 +84,25 @@ function usporediSlike(snimka, referenca) {
   return { razliciti: razlicitiPreklop + neupareno, ukupno, razlika };
 }
 
+async function otvori(stranica, url) {
+  let zadnja;
+  for (let pokusaj = 1; pokusaj <= 5; pokusaj += 1) {
+    try {
+      return await stranica.goto(url, { waitUntil: 'networkidle' });
+    } catch (err) {
+      zadnja = err;
+      const tekst = String(err);
+      if (!/ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst) || pokusaj === 5) {
+        throw err;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500);
+      });
+    }
+  }
+  throw zadnja;
+}
+
 const preglednik = await chromium.launch();
 const izvjestaj = { blokira: strogo, ekrani: [] };
 let palo = false;
@@ -93,7 +112,7 @@ for (const ekran of ekrani) {
     const stranica = await preglednik.newPage({
       viewport: { width: sirina.sirina, height: sirina.visina },
     });
-    const odgovor = await stranica.goto(baza + ekran.putanja, { waitUntil: 'networkidle' });
+    const odgovor = await otvori(stranica, baza + ekran.putanja);
     const snimkaPut = path.join(izlaz, `${ekran.id}-${sirina.sirina}.png`);
     await stranica.screenshot({ path: snimkaPut, fullPage: true });
 

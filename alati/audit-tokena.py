@@ -162,8 +162,29 @@ def css_datoteke() -> list[Path]:
     return datoteke
 
 
+def bez_ugnijezdenih_blokova(tijelo: str) -> str:
+    """Makni ugniježđena pravila, a zadrži deklaracije roditelja i iste pomake."""
+    znakovi: list[str] = []
+    dubina = 0
+    for znak in tijelo:
+        if znak == "{":
+            dubina += 1
+            znakovi.append(" ")
+            continue
+        if znak == "}":
+            if dubina:
+                dubina -= 1
+            znakovi.append(" ")
+            continue
+        if dubina:
+            znakovi.append("\n" if znak == "\n" else " ")
+        else:
+            znakovi.append(znak)
+    return "".join(znakovi)
+
+
 def tijela_pravila(tekst: str) -> list[tuple[int, str]]:
-    """Vrati samo unutarnja tijela pravila, bez selektora i bez ugniježđenih blokova."""
+    """Vrati tijela pravila bez selektora. Ugniježđeni blok se čita zasebno."""
     tijela: list[tuple[int, str]] = []
     stack: list[int] = []
     for indeks, znak in enumerate(tekst):
@@ -171,9 +192,7 @@ def tijela_pravila(tekst: str) -> list[tuple[int, str]]:
             stack.append(indeks + 1)
         elif znak == "}" and stack:
             pocetak = stack.pop()
-            tijelo = tekst[pocetak:indeks]
-            if "{" not in tijelo:
-                tijela.append((pocetak, tijelo))
+            tijela.append((pocetak, bez_ugnijezdenih_blokova(tekst[pocetak:indeks])))
     return tijela
 
 

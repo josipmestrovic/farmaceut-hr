@@ -10,16 +10,36 @@ source "$ALATI_DIR/zajednicko.sh"
 
 pokreni_mysql
 bash "$ALATI_DIR/pripremi-dev-stranicu.sh"
+osiguraj_dev_posluzitelj
 
-if ! curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
-	php -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" -t "$FARMACEUT_DEV_DIR" "$ALATI_DIR/router-dev.php" >/tmp/farmaceut-dev-server.log 2>&1 &
-	echo $! > /tmp/farmaceut-dev-server.pid
-	for _ in $(seq 1 30); do
-		if curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
-			break
+# PHP ugrađeni poslužitelj ponekad stane usred pregleda. Vrati ga dok pregled traje.
+WATCHDOG_PID=""
+zaustavi_watchdog() {
+	if [ -n "$WATCHDOG_PID" ]; then
+		kill "$WATCHDOG_PID" >/dev/null 2>&1 || true
+	fi
+}
+trap zaustavi_watchdog EXIT
+
+(
+	while true; do
+		if [ -f "$FARMACEUT_DEV_SERVER_PID" ]; then
+			pid=$(cat "$FARMACEUT_DEV_SERVER_PID")
+			if ! kill -0 "$pid" >/dev/null 2>&1; then
+				echo "PHP poslužitelj je stao, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
+				pokreni_dev_posluzitelj
+			fi
+		elif ! curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
+			echo "PHP poslužitelj ne odgovara, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
+			pokreni_dev_posluzitelj
 		fi
 		sleep 1
 	done
-fi
+) &
+WATCHDOG_PID=$!
 
-bash "$ALATI_DIR/pokreni-pregled-stranica.sh"
+if ! bash "$ALATI_DIR/pokreni-pregled-stranica.sh"; then
+	echo "---- PHP poslužitelj ----" >&2
+	cat "$FARMACEUT_DEV_SERVER_LOG" >&2 || true
+	exit 1
+fi

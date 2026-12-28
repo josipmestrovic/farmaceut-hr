@@ -30,6 +30,36 @@ if [ "$FARMACEUT_DEV_DB" = "farmaceut_test" ]; then
 	exit 1
 fi
 
+FARMACEUT_DEV_SERVER_LOG=${FARMACEUT_DEV_SERVER_LOG:-/tmp/farmaceut-dev-server.log}
+FARMACEUT_DEV_SERVER_PID=${FARMACEUT_DEV_SERVER_PID:-/tmp/farmaceut-dev-server.pid}
+
+pokreni_dev_posluzitelj() {
+	php -S "${FARMACEUT_DEV_HOST}:${FARMACEUT_DEV_PORT}" -t "$FARMACEUT_DEV_DIR" "$ALATI_DIR/router-dev.php" >>"$FARMACEUT_DEV_SERVER_LOG" 2>&1 &
+	echo $! > "$FARMACEUT_DEV_SERVER_PID"
+}
+
+osiguraj_dev_posluzitelj() {
+	if curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
+		return 0
+	fi
+
+	pokreni_dev_posluzitelj
+	local i
+	for i in $(seq 1 30); do
+		if curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
+			return 0
+		fi
+		sleep 1
+	done
+
+	echo "Razvojna stranica ne odgovara na ${FARMACEUT_DEV_URL}/" >&2
+	if [ -f "$FARMACEUT_DEV_SERVER_LOG" ]; then
+		echo "---- PHP poslužitelj ----" >&2
+		cat "$FARMACEUT_DEV_SERVER_LOG" >&2
+	fi
+	return 1
+}
+
 pokreni_mysql() {
 	if mysqladmin --protocol=tcp -h "$FARMACEUT_DB_HOST" -u"$FARMACEUT_DB_USER" -p"$FARMACEUT_DB_PASS" ping --silent >/dev/null 2>&1; then
 		return 0

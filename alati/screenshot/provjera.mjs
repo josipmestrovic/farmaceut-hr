@@ -24,8 +24,27 @@ function zapis(poruka) {
   console.error(`GREŠKA: ${poruka}`);
 }
 
+async function otvori(page, url) {
+  let zadnja;
+  for (let pokusaj = 1; pokusaj <= 5; pokusaj += 1) {
+    try {
+      return await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+    } catch (err) {
+      zadnja = err;
+      const tekst = String(err);
+      if (!/ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst) || pokusaj === 5) {
+        throw err;
+      }
+      await new Promise((resolve) => {
+        setTimeout(resolve, 500);
+      });
+    }
+  }
+  throw zadnja;
+}
+
 async function dodajUKosaricu(page) {
-  await page.goto(`${baza}/product/vitamin-c-1000-mg/`, { waitUntil: 'networkidle', timeout: 30000 });
+  await otvori(page, `${baza}/product/vitamin-c-1000-mg/`);
   await page.locator('button.single_add_to_cart_button').click();
   await page.waitForLoadState('networkidle');
 }
@@ -35,7 +54,7 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     await dodajUKosaricu(page);
   }
 
-  const odgovor = await page.goto(`${baza}${stranica.putanja}`, { waitUntil: 'networkidle', timeout: 30000 });
+  const odgovor = await otvori(page, `${baza}${stranica.putanja}`);
   if (stranica.kosarica) {
     await page.waitForFunction(
       () => /\d+,\d{2}/.test(document.body.innerText.replace(/\u00a0/g, ' ')),
@@ -176,7 +195,7 @@ try {
       if (stranica.kosarica) {
         await dodajUKosaricu(page);
       }
-      await page.goto(`${baza}${stranica.putanja}`, { waitUntil: 'networkidle', timeout: 30000 });
+      await otvori(page, `${baza}${stranica.putanja}`);
       const mapa = path.join(izlaz, stranica.id);
       await mkdir(mapa, { recursive: true });
       await page.screenshot({ path: path.join(mapa, `${snimkaFigma.naziv}.png`), fullPage: true });

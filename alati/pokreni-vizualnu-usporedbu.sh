@@ -18,10 +18,7 @@ if ! command -v ffmpeg >/dev/null 2>&1; then
 	exit 1
 fi
 
-if ! curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
-	echo "Razvojna stranica ne odgovara na ${FARMACEUT_DEV_URL}/" >&2
-	exit 1
-fi
+osiguraj_dev_posluzitelj
 
 export FARMACEUT_VIZUAL_DIR=${FARMACEUT_VIZUAL_DIR:-${FARMACEUT_SHOT_DIR}/vizualna-usporedba}
 mkdir -p "$FARMACEUT_VIZUAL_DIR"
