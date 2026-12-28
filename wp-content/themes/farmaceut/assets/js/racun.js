@@ -71,9 +71,6 @@
 	toast(tekst.prijava);
 	toast(tekst.odjava);
 	toast(tekst.spremljeno);
-	if (!tekst.spremljeno && document.querySelector('.woocommerce-message')) {
-		toast('Promjene su spremljene.');
-	}
 
 	document.querySelectorAll('[data-racun-lozinka]').forEach(function (gumb) {
 		gumb.addEventListener('click', function () {

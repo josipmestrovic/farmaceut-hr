@@ -17,12 +17,15 @@ $farmaceut_vrste    = array(
 ?>
 <div class="racun-adrese">
 	<?php foreach ( $farmaceut_vrste as $farmaceut_vrsta => $farmaceut_naslov ) : ?>
-		<?php $farmaceut_redovi = farmaceut_racun_adresa_redovi( $farmaceut_korisnik, $farmaceut_vrsta ); ?>
+		<?php
+		$farmaceut_unesena = farmaceut_racun_adresa_unesena( $farmaceut_korisnik, $farmaceut_vrsta );
+		$farmaceut_redovi  = $farmaceut_unesena ? farmaceut_racun_adresa_redovi( $farmaceut_korisnik, $farmaceut_vrsta ) : array();
+		?>
 		<section class="racun-adrese__blok">
 			<div class="racun-adrese__zaglavlje">
 				<h2><?php echo esc_html( $farmaceut_naslov ); ?></h2>
 				<a class="gumb gumb--outline racun-adrese__uredi" href="<?php echo esc_url( wc_get_endpoint_url( 'edit-address', $farmaceut_vrsta ) ); ?>">
-					<?php echo $farmaceut_redovi ? esc_html__( 'Uredi', 'farmaceut' ) : esc_html__( 'Dodaj', 'farmaceut' ); ?>
+					<?php echo $farmaceut_unesena ? esc_html__( 'Uredi', 'farmaceut' ) : esc_html__( 'Dodaj', 'farmaceut' ); ?>
 					<?php farmaceut_ikona( 'edit-05.svg', 18, 18 ); ?>
 				</a>
 			</div>

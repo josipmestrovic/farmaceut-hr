@@ -209,12 +209,33 @@ add_filter( 'woocommerce_logout_default_redirect_url', 'farmaceut_racun_logout_r
  */
 function farmaceut_racun_provjeri_registraciju( $korisnik, $email, $greske ): void {
 	unset( $korisnik, $email );
+	// Blagajna stvara račun bez kvačice s obrasca registracije. Uvjeti se tamo prihvaćaju gumbom narudžbe.
+	if ( empty( $_POST['register'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return;
+	}
 	$uvjeti = isset( $_POST['farmaceut_uvjeti'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_uvjeti'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 	if ( '1' !== $uvjeti && $greske instanceof WP_Error ) {
 		$greske->add( 'farmaceut_uvjeti', __( 'Za registraciju moraš prihvatiti uvjete korištenja i pravila privatnosti.', 'farmaceut' ) );
 	}
 }
 add_action( 'woocommerce_register_post', 'farmaceut_racun_provjeri_registraciju', 10, 3 );
+
+/**
+ * Blagajna ne traži korisničko ime ni lozinku. WooCommerce ih generira.
+ *
+ * @param array<string,array<string,mixed>> $polja Checkout fields.
+ * @return array<string,array<string,mixed>>
+ */
+function farmaceut_racun_checkout_polja( array $polja ): array {
+	if ( isset( $polja['account']['account_username'] ) && is_array( $polja['account']['account_username'] ) ) {
+		$polja['account']['account_username']['required'] = false;
+	}
+	if ( isset( $polja['account']['account_password'] ) && is_array( $polja['account']['account_password'] ) ) {
+		$polja['account']['account_password']['required'] = false;
+	}
+	return $polja;
+}
+add_filter( 'woocommerce_checkout_fields', 'farmaceut_racun_checkout_polja' );
 
 /**
  * Spremi newsletter izbor pri registraciji.
@@ -464,6 +485,17 @@ function farmaceut_racun_narudzba_adrese_iste( WC_Order $narudzba ): bool {
 		}
 	}
 	return '' !== (string) ( $naplata['address_1'] ?? '' );
+}
+
+/**
+ * Je li adresa unesena. Telefon i e-mail sami ne čine spremljenu adresu.
+ *
+ * @param int    $korisnik_id User id.
+ * @param string $vrsta       billing|shipping.
+ * @return bool
+ */
+function farmaceut_racun_adresa_unesena( int $korisnik_id, string $vrsta ): bool {
+	return '' !== trim( (string) get_user_meta( $korisnik_id, $vrsta . '_address_1', true ) );
 }
 
 /**

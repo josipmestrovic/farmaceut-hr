@@ -232,10 +232,70 @@ class Test_Racun extends WP_UnitTestCase {
 	 * Registracija bez prihvaćenih uvjeta se odbija.
 	 */
 	public function test_registracija_trazi_uvjete() {
-		$greske = new WP_Error();
+		$_POST['register'] = '1';
+		$greske            = new WP_Error();
 		farmaceut_racun_provjeri_registraciju( 'ana', 'ana@example.com', $greske );
+		unset( $_POST['register'] );
 
 		$this->assertTrue( $greske->has_errors() );
 		$this->assertStringContainsString( 'uvjete', strtolower( $greske->get_error_message() ) );
+	}
+
+	/**
+	 * Registracija na blagajni ne traži kvačicu s obrasca računa.
+	 */
+	public function test_registracija_na_blagajni_ne_trazi_uvjete_racuna() {
+		unset( $_POST['register'], $_POST['farmaceut_uvjeti'] );
+		$greske = new WP_Error();
+		farmaceut_racun_provjeri_registraciju( 'ana', 'ana@example.com', $greske );
+
+		$this->assertFalse( $greske->has_errors() );
+	}
+
+	/**
+	 * Blagajna ne zahtijeva korisničko ime ni lozinku za novi račun.
+	 */
+	public function test_blagajna_ne_trazi_lozinku_racuna() {
+		$polja = farmaceut_racun_checkout_polja(
+			array(
+				'account' => array(
+					'account_username' => array( 'required' => true ),
+					'account_password' => array( 'required' => true ),
+				),
+			)
+		);
+
+		$this->assertFalse( $polja['account']['account_username']['required'] );
+		$this->assertFalse( $polja['account']['account_password']['required'] );
+	}
+
+	/**
+	 * Prazna adresa dostave ne izgleda spremljeno zbog telefona ili e-maila.
+	 */
+	public function test_prazna_adresa_dostave_ostaje_prazna() {
+		$korisnik = self::factory()->user->create(
+			array(
+				'role'       => 'customer',
+				'user_email' => 'ana@example.com',
+			)
+		);
+		wp_set_current_user( $korisnik );
+		update_user_meta( $korisnik, 'billing_first_name', 'Ana' );
+		update_user_meta( $korisnik, 'billing_last_name', 'Anic' );
+		update_user_meta( $korisnik, 'billing_address_1', 'Ilica 1' );
+		update_user_meta( $korisnik, 'billing_city', 'Zagreb' );
+		update_user_meta( $korisnik, 'billing_postcode', '10000' );
+		update_user_meta( $korisnik, 'billing_country', 'HR' );
+		update_user_meta( $korisnik, 'billing_phone', '0911234567' );
+
+		$this->assertFalse( farmaceut_racun_adresa_unesena( $korisnik, 'shipping' ) );
+
+		ob_start();
+		wc_get_template( 'myaccount/my-address.php' );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'Ova adresa još nije unesena.', $html );
+		$this->assertMatchesRegularExpression( '/Adresa za dostavu[\s\S]*Dodaj[\s\S]*Ova adresa još nije unesena\./', $html );
+		$this->assertDoesNotMatchRegularExpression( '/Adresa za dostavu[\s\S]*0911234567[\s\S]*Adresa za naplatu/', $html );
 	}
 }

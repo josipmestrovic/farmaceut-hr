@@ -111,6 +111,9 @@ async function prijaviSe(page) {
       page.click('button[name="login"]'),
     ]);
   }
+  if ((await page.locator('.racun-izbornik').count()) < 1) {
+    throw new Error('Prijava za pregled računa nije uspjela.');
+  }
 }
 
 async function urlNarudzbe(page) {
@@ -296,7 +299,16 @@ try {
             await cekajPosluzitelj();
           }
           greske.length = prije;
-          await provjeriStranicu(page, stranica, sirina, konzola);
+          try {
+            await provjeriStranicu(page, stranica, sirina, konzola);
+          } catch (err) {
+            const tekst = String(err);
+            if (pokusaj < 3 && /ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst)) {
+              continue;
+            }
+            zapis(`${stranica.id} @ ${sirina.naziv}: ${err}`);
+            break;
+          }
           if (greske.length === prije) {
             console.log(`OK ${stranica.id} @ ${sirina.naziv}`);
             break;
