@@ -136,8 +136,7 @@ h5 {
 	color: var(--boja-naslov);
 }
 
-h1,
-.unos__naslov {
+h1 {
 	font-size: var(--tekst-mobile-h1-size);
 }
 
@@ -201,8 +200,7 @@ h5 {
 		padding-right: var(--razmak-de-margin);
 	}
 
-	h1,
-	.unos__naslov {
+	h1 {
 		font-family: var(--tekst-desktop-h1-family);
 		font-size: var(--tekst-desktop-h1-size);
 		font-weight: var(--tekst-desktop-h1-weight);

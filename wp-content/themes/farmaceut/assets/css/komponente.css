@@ -118,6 +118,7 @@
 	width: var(--ikona-18);
 	height: var(--ikona-18);
 	transform: translateY(-50%);
+	pointer-events: none;
 }
 
 .polje__unos,
@@ -139,6 +140,12 @@
 .polje textarea {
 	padding-top: var(--razmak-200);
 	padding-bottom: var(--razmak-200);
+}
+
+.polje__okvir .polje__unos,
+.polje__okvir select,
+.polje__okvir textarea {
+	padding-right: var(--dodir-44);
 }
 
 .polje__unos::placeholder,
@@ -202,19 +209,46 @@
 	right: 0;
 	bottom: 0;
 	left: 0;
+	display: flex;
+	flex-direction: column;
 	max-height: 90%;
-	padding: var(--razmak-300);
-	overflow: auto;
+	overflow: hidden;
 	border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 	background: var(--boja-gray-white);
 	color: var(--boja-tekst);
 }
 
+.modal__zaglavlje {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-150);
+	padding: var(--razmak-150) var(--razmak-250);
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.modal__naslov {
+	flex: 1;
+	min-width: 0;
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-family: var(--tekst-mobile-h4-family);
+	font-size: var(--tekst-mobile-h4-size);
+	font-weight: var(--tekst-mobile-h4-weight);
+	line-height: var(--tekst-mobile-h4-line-height);
+	letter-spacing: var(--tekst-mobile-h4-letter-spacing);
+	color: var(--boja-naslov);
+}
+
+.modal__sadrzaj {
+	overflow: auto;
+	padding: var(--razmak-300) var(--razmak-250);
+}
+
 .modal__zatvori {
-	position: absolute;
-	top: var(--razmak-150);
-	right: var(--razmak-150);
 	display: inline-flex;
+	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
 	width: var(--dodir-44);
@@ -223,6 +257,20 @@
 	border: 0;
 	background: transparent;
 	cursor: pointer;
+}
+
+.modal__zatvori-krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--razmak-350);
+	height: var(--razmak-350);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-150);
+}
+
+body.modal-otvoren {
+	overflow: hidden;
 }
 
 .toast-spremnik {
@@ -300,7 +348,7 @@
 @media (width >= 768px) {
 	.modal__dijalog {
 		inset: 50% auto auto 50%;
-		width: min(100%, var(--sadrzaj-najvise));
+		width: min(var(--modal-sirina), calc(100% - (var(--razmak-250) * 2)));
 		border-radius: var(--radius-xl);
 		transform: translate(-50%, -50%);
 	}
@@ -309,5 +357,23 @@
 		right: var(--razmak-300);
 		left: auto;
 		width: auto;
+	}
+}
+
+@media (width >= 1024px) {
+	.modal__zaglavlje {
+		padding: var(--razmak-200) var(--razmak-300);
+	}
+
+	.modal__naslov {
+		font-family: var(--tekst-desktop-h2-family);
+		font-size: var(--tekst-desktop-h2-size);
+		font-weight: var(--tekst-desktop-h2-weight);
+		line-height: var(--tekst-desktop-h2-line-height);
+		letter-spacing: var(--tekst-desktop-h2-letter-spacing);
+	}
+
+	.modal__sadrzaj {
+		padding: var(--razmak-300);
 	}
 }

@@ -17,12 +17,13 @@
 
 	function otvoriModal() {
 		var korijen = modal();
-		if (!korijen) {
+		if (!korijen || !korijen.hidden) {
 			return;
 		}
 		zadnjiFokus = document.activeElement;
 		korijen.hidden = false;
 		korijen.classList.add('modal--otvoren');
+		document.body.classList.add('modal-otvoren');
 		var prvi = fokusabilni(korijen)[0];
 		if (prvi) {
 			prvi.focus();
@@ -36,19 +37,30 @@
 		}
 		korijen.classList.remove('modal--otvoren');
 		korijen.hidden = true;
+		document.body.classList.remove('modal-otvoren');
 		if (zadnjiFokus && typeof zadnjiFokus.focus === 'function') {
 			zadnjiFokus.focus();
 		}
 	}
 
-	function toast(tekst) {
+	function vratiFokusNakonToasta(susjed, okidac) {
+		var gumb = susjed ? susjed.querySelector('.toast__zatvori') : null;
+		if (gumb) {
+			gumb.focus();
+			return;
+		}
+		if (okidac && typeof okidac.focus === 'function') {
+			okidac.focus();
+		}
+	}
+
+	function toast(tekst, okidac) {
 		var spremnik = document.getElementById('farmaceut-toast-spremnik');
 		if (!spremnik) {
 			return;
 		}
 		var stavka = document.createElement('div');
 		stavka.className = 'toast';
-		stavka.setAttribute('role', 'status');
 		var ikona = document.createElement('img');
 		ikona.src = spremnik.getAttribute('data-ikona-provjera') || '';
 		ikona.alt = '';
@@ -71,7 +83,12 @@
 		krug.appendChild(zatvoriIkona);
 		gumb.appendChild(krug);
 		gumb.addEventListener('click', function () {
+			var imaoFokus = stavka.contains(document.activeElement);
+			var susjed = stavka.nextElementSibling || stavka.previousElementSibling;
 			stavka.remove();
+			if (imaoFokus) {
+				vratiFokusNakonToasta(susjed, okidac);
+			}
 		});
 		stavka.appendChild(ikona);
 		stavka.appendChild(poruka);
@@ -92,7 +109,7 @@
 		}
 		var toastGumb = cilj.closest('[data-farmaceut-toast]');
 		if (toastGumb) {
-			toast(toastGumb.getAttribute('data-farmaceut-toast') || '');
+			toast(toastGumb.getAttribute('data-farmaceut-toast') || '', toastGumb);
 		}
 	});
 
