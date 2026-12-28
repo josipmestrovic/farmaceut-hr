@@ -180,22 +180,35 @@ const preglednik = await chromium.launch({ headless: true });
 try {
   for (const sirina of sirine) {
     for (const stranica of stranice) {
-      const kontekst = await preglednik.newContext({
+      let kontekst = await preglednik.newContext({
         viewport: { width: sirina.width, height: sirina.height },
         deviceScaleFactor: 1,
       });
-      const page = await kontekst.newPage();
-      const konzola = [];
-      page.on('pageerror', (err) => konzola.push(String(err)));
-      page.on('console', (msg) => {
-        if (msg.type() === 'error') {
-          konzola.push(msg.text());
-        }
-      });
+      let page = await kontekst.newPage();
+      let konzola = [];
+      const slusaj = (cilj, popis) => {
+        cilj.on('pageerror', (err) => popis.push(String(err)));
+        cilj.on('console', (msg) => {
+          if (msg.type() === 'error') {
+            popis.push(msg.text());
+          }
+        });
+      };
+      slusaj(page, konzola);
       const prije = greske.length;
       try {
         for (let pokusaj = 1; pokusaj <= 3; pokusaj += 1) {
-          konzola.length = 0;
+          if (pokusaj > 1) {
+            await kontekst.close();
+            kontekst = await preglednik.newContext({
+              viewport: { width: sirina.width, height: sirina.height },
+              deviceScaleFactor: 1,
+            });
+            page = await kontekst.newPage();
+            konzola = [];
+            slusaj(page, konzola);
+            await cekajPosluzitelj();
+          }
           greske.length = prije;
           await provjeriStranicu(page, stranica, sirina, konzola);
           if (greske.length === prije) {
@@ -203,7 +216,6 @@ try {
             break;
           }
           if (pokusaj < 3 && samoPrekidVeze(konzola)) {
-            await cekajPosluzitelj();
             continue;
           }
           break;
