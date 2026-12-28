@@ -23,7 +23,7 @@ function farmaceut_katalog_po_stranici(): int {
  */
 function farmaceut_katalog_je_popis( WP_Query $upit ): bool {
 	if ( $upit->is_search() ) {
-		return false;
+		return 'product' === $upit->get( 'post_type' ) || ( isset( $_GET['post_type'] ) && 'product' === $_GET['post_type'] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- javna pretraga.
 	}
 
 	if ( $upit->is_post_type_archive( 'product' ) ) {
@@ -40,7 +40,7 @@ function farmaceut_katalog_je_popis( WP_Query $upit ): bool {
  * @return array<string, string>
  */
 function farmaceut_katalog_opcije_sorta(): array {
-	return array(
+	$opcije = array(
 		'popularity'   => __( 'Najprodavanije', 'farmaceut' ),
 		'rating'       => __( 'Najbolje ocjene', 'farmaceut' ),
 		'review_count' => __( 'Najveći broj recenzija', 'farmaceut' ),
@@ -49,6 +49,12 @@ function farmaceut_katalog_opcije_sorta(): array {
 		'date'         => __( 'Najnovije', 'farmaceut' ),
 		'discount'     => __( 'Najveći popust', 'farmaceut' ),
 	);
+
+	if ( function_exists( 'is_search' ) && is_search() ) {
+		return array( 'relevance' => __( 'Relevantnost', 'farmaceut' ) ) + $opcije;
+	}
+
+	return $opcije;
 }
 
 /**
@@ -63,7 +69,7 @@ function farmaceut_katalog_trenutni_poredak(): string {
 		return $trazeno;
 	}
 
-	return 'popularity';
+	return farmaceut_katalog_zadani_poredak();
 }
 
 /**
@@ -143,6 +149,10 @@ function farmaceut_katalog_osnovni_url(): string {
 		}
 	}
 
+	if ( function_exists( 'is_search' ) && is_search() && class_exists( 'Farmaceut_Shop_Pretraga' ) ) {
+		return Farmaceut_Shop_Pretraga::url_rezultata( Farmaceut_Shop_Pretraga::trenutni_pojam() );
+	}
+
 	if ( function_exists( 'wc_get_page_permalink' ) ) {
 		$trgovina = wc_get_page_permalink( 'shop' );
 		if ( is_string( $trgovina ) && '' !== $trgovina ) {
@@ -163,7 +173,7 @@ function farmaceut_katalog_url_poretka( string $poredak ): string {
 
 	$args = farmaceut_filteri_query_args();
 
-	if ( 'popularity' !== $poredak ) {
+	if ( farmaceut_katalog_zadani_poredak() !== $poredak ) {
 		$args['orderby'] = $poredak;
 	}
 
@@ -186,7 +196,7 @@ function farmaceut_katalog_url_stranice( int $stranica ): string {
 		$url     = get_pagenum_link( $stranica );
 		$poredak = farmaceut_katalog_trenutni_poredak();
 		$args    = farmaceut_filteri_query_args();
-		if ( 'popularity' !== $poredak ) {
+		if ( farmaceut_katalog_zadani_poredak() !== $poredak ) {
 			$args['orderby'] = $poredak;
 		}
 		if ( $args ) {
@@ -311,6 +321,10 @@ function farmaceut_katalog_mrvice(): array {
  * Zadani poredak popisa je Najprodavanije.
  */
 function farmaceut_katalog_zadani_poredak(): string {
+	if ( function_exists( 'is_search' ) && is_search() ) {
+		return 'relevance';
+	}
+
 	return 'popularity';
 }
 add_filter( 'woocommerce_default_catalog_orderby', 'farmaceut_katalog_zadani_poredak' );
@@ -412,8 +426,12 @@ add_action( 'pre_get_posts', 'farmaceut_katalog_kumulativni_upit', 30 );
  * @return string[]
  */
 function farmaceut_katalog_klasa_tijela( array $klase ): array {
-	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) ) {
+	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() || is_search() ) ) {
 		$klase[] = 'katalog-stranica';
+	}
+
+	if ( function_exists( 'is_search' ) && is_search() ) {
+		$klase[] = 'pretraga-stranica';
 	}
 
 	return $klase;
@@ -424,7 +442,7 @@ add_filter( 'body_class', 'farmaceut_katalog_klasa_tijela' );
  * Stil i skripta kataloga na popisu proizvoda.
  */
 function farmaceut_ucitaj_katalog(): void {
-	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() ) ) {
+	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
 		return;
 	}
 
@@ -465,6 +483,7 @@ function farmaceut_ucitaj_katalog(): void {
 			array(
 				'brojac'   => rest_url( 'farmaceut/v1/filteri/brojac' ),
 				'kontekst' => farmaceut_filteri_kontekst(),
+				'pretraga' => ( function_exists( 'is_search' ) && is_search() && class_exists( 'Farmaceut_Shop_Pretraga' ) ) ? Farmaceut_Shop_Pretraga::trenutni_pojam() : '',
 			)
 		);
 	}

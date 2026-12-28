@@ -6,6 +6,7 @@
 	var zadnjiFokus = null;
 	var brojacUrl = (window.farmaceutFilteri && window.farmaceutFilteri.brojac) || '';
 	var kontekst = (window.farmaceutFilteri && window.farmaceutFilteri.kontekst) || '';
+	var pretraga = (window.farmaceutFilteri && window.farmaceutFilteri.pretraga) || '';
 	var brojacZahtjev = 0;
 	var brojacPrekid = null;
 
@@ -59,6 +60,9 @@
 		});
 		if (kontekst) {
 			podaci.set('kontekst', kontekst);
+		}
+		if (pretraga) {
+			podaci.set('s', pretraga);
 		}
 		return podaci;
 	}
