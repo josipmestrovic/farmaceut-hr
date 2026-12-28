@@ -11,7 +11,7 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 - Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer), kratko i čitljivo na mobitelu. Josipu ide samo kratak sažetak: 2–3 rečenice što je gotovo, prolazi li sve i što čeka odluku. Zatim, za farmabota, detalji: što je napravljeno, rezultati testova i link na PR.
 - Josip tijekom rada rezultate ne gleda, jer radi glasom s mobitela. Vizualnu kontrolu radi farmabot: uspoređuje snimke dev stranice sa snimkama iz Figme preko Figma MCP-a, posebno mobilnu verziju. Zato snimke na 360 i 1440 px uz odgovarajuću Figma snimku i dalje priloži u izvještaj, ali za farmabota, ne za Josipa. Dev stranica agenta nije dostupna izvana.
 - Na kraju radnog sessiona Josip sam deploya na staging server i tamo sve pregleda. Agent ne deploya ništa na staging ni na produkciju.
-- Ako nešto nije jasno ili je odluka na Josipu, napiši to kao kratko da/ne pitanje ili izbor od 2–3 opcije, da se može odgovoriti glasom. Ne pogađaj.
+- Ako nešto nije jasno ili je odluka na Josipu, napiši to kao kratko da/ne pitanje ili izbor od 2–3 opcije, da se može odgovoriti glasom. Ne pogađaj. Vidi sekciju „Nejasnoće i otvorena pitanja”.
 
 ## Agent i model
 
@@ -95,6 +95,13 @@ Figma datoteka je napravljena dobro: ima varijable (tokene), tekstualne stilove 
 - Svaki novi ekran ili komponentu dodaj u popis stranica u `alati/screenshot/konfiguracija.mjs`.
 - Za vizualni rad usporedi snimke dev stranice (360 i 1440 px) sa snimkom iz Figme i priloži ih u izvještaj.
 
+## Nejasnoće i otvorena pitanja
+
+- Za svaku nejasnoću **ne pogađaj**. Napiši pitanje u izvještaju, kratko: da/ne ili izbor od 2–3 opcije. Farmabot ga postavlja Josipu glasom i vraća odgovor. Josip rado detaljno objašnjava, pa pitaj slobodno.
+- Pitanja na koja Josip ne može odmah odgovoriti, npr. jer čekaju dizajnera, idu u `docs/otvorena-pitanja.md` ili kao GitHub issue u ovom repou. Issue za otvoreno pitanje otvara agent sam. Prije otvaranja provjeri da isti issue već ne postoji. Kad issue postoji, u dokumentu stavi poveznicu na njega.
+- Tablica u `docs/otvorena-pitanja.md` ima stupce: pitanje, gdje u Figmi s dubokom poveznicom, privremena odluka, tko odlučuje, status.
+- Privremena odluka vrijedi dok se pitanje ne zatvori.
+
 ## Kad je PR gotov
 
 PR je gotov i spreman za merge tek kad je **sve** ispunjeno:
@@ -107,6 +114,14 @@ PR je gotov i spreman za merge tek kad je **sve** ispunjeno:
 Dok ovo nije ispunjeno, nastavi popravljati; ne prijavljuj PR kao gotov.
 
 Pad CI-ja nikad ne smije visjeti. Čim CI i Bugbot završe, a nešto je palo, popravak ima prednost pred svim ostalim poslom, uključujući i nove poruke od farmabota.
+
+Ciklus nakon pusha:
+
+1. Nakon pusha prati PR stalno: CI i Bugbot.
+2. Ne popravljaj CI u komadima dok Bugbot još radi. Čekaj da i CI i Bugbot završe.
+3. Kad oboje završe, popravi sve nalaze, pale CI provjere i sve Bugbot komentare, u jednom batchu i pushaj.
+4. Ponovi: prati, čekaj oba, popravi, sve dok sve ne prođe.
+5. Kad je sve zeleno, a Bugbot nema novih nalaza i nema konflikata, javi farmabotu da je PR spreman. Merge radi farmabot, i to **običnim merge commitom** (ne squash, ne rebase). Agent nikad ne mergea.
 
 ## Referentni stari repo (inspiracija)
 
