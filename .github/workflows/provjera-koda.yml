@@ -83,7 +83,7 @@ jobs:
         run: composer lint-js
 
       - name: Audit tokena
-        run: python3 alati/audit-tokena.py
+        run: node alati/audit-tokena.mjs
 
       - name: Provjeri PHP sintaksu teme i vlastitih pluginova
         run: |

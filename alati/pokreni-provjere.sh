@@ -41,7 +41,7 @@ echo "=== ESLint ==="
 composer lint-js
 
 echo "=== Audit tokena ==="
-python3 "$ALATI_DIR/audit-tokena.py"
+node "$ALATI_DIR/audit-tokena.mjs"
 
 composer test-instalacija
 composer test

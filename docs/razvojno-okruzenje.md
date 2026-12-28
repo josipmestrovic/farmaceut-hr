@@ -137,7 +137,7 @@ Na GitHubu isti pregled pokreće workflow `.github/workflows/pregled-stranica.ym
 ## Audit tokena
 
 ```bash
-python3 alati/audit-tokena.py
+node alati/audit-tokena.mjs
 ```
 
 Uspoređuje tokene s `alati/figma-varijable.json`. Tu datoteku agent osvježi preko Figma MCP-a. CI ne zove Figmu i u repou nema Figma tokena.

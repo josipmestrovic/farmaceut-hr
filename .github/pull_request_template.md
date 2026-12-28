@@ -13,6 +13,6 @@ Za svaki ekran ili komponentu u ovom PR-u nabroji sve Note anotacije i oznake na
 ## Provjere
 
 - [ ] `bash alati/pokreni-provjere.sh`
-- [ ] `python3 alati/audit-tokena.py`
+- [ ] `node alati/audit-tokena.mjs`
 - [ ] Playwright pregled, ako PR dira stranicu
 - [ ] Vizualna usporedba, ako PR dira izgled
