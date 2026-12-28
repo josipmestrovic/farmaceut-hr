@@ -6,9 +6,11 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 
 - Vlasnik projekta je Josip Meštrović. Josip ne piše zadatke izravno agentu u repou. On razgovara s **farmabotom** (njegov Grok Bot asistent), a farmabot prosljeđuje zadatke ovom cloud agentu, prati rad, provjerava rezultat i javlja Josipu.
 - Zadaci stižu kao poruke od farmabota. Radi samo ono što zadatak traži; ne započinji sam korake iz roadmapa ili druge zadatke.
-- Za svaki zadatak: grana + jedan PR, jasan naslov na hrvatskom, CI mora ostati zelen. Merge radi Josip (ili farmabot ako mu Josip to izričito dopusti).
-- Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer). Uključi: što je napravljeno, kako provjeriti, rezultate testova, snimke zaslona i link na PR.
-- Ako nešto nije jasno ili je odluka na Josipu, napiši to u izvještaju kao otvoreno pitanje umjesto da pogađaš.
+- Za svaki zadatak: grana + jedan PR, jasan naslov na hrvatskom, CI mora ostati zelen. Merge radi farmabot (Josip mu je to dopustio) čim je PR gotov prema sekciji 'Kad je PR gotov'; agent sam nikad ne mergea.
+- Josip najčešće radi s mobitela, glasovnim razgovorom s farmabotom, dok mu je računalo ugašeno. Ništa u radu ne smije ovisiti o Josipovom računalu ni o lokalnom Local WP siteu. Sve se pokreće i testira u okruženju agenta i u CI-ju. Nikad ne traži od Josipa da nešto pokrene lokalno.
+- Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer), kratko i čitljivo na mobitelu. Prvo 2–3 rečenice sažetka: što je gotovo, prolazi li sve, što čeka odluku. Zatim detalji: što je napravljeno, rezultati testova i link na PR.
+- Uvijek priloži snimke zaslona: mobile 360 i desktop 1440, uz Figma snimku. Josip rezultat vidi samo preko tih snimki. Dev stranica agenta nije dostupna izvana.
+- Ako nešto nije jasno ili je odluka na Josipu, napiši to kao kratko da/ne pitanje ili izbor od 2–3 opcije, da se može odgovoriti glasom. Ne pogađaj.
 
 ## Agent i model
 
@@ -29,7 +31,7 @@ Figma datoteka je napravljena dobro: ima varijable (tokene), tekstualne stilove 
 ### Mobilna i desktop verzija — u detalj
 
 - Svaki ekran u Figmi postoji u **dvije verzije: mobilna (375 px) i desktop (1440 px)**. Obje se moraju implementirati i ispoštovati **u detalj**: raspored, razmaci, veličine i težine fonta, boje, radijusi, sjene, ikone, redoslijed elemenata, prikazani/skriveni elementi.
-- Prije rada na ekranu dohvati preko Figma MCP-a i mobilni i desktop frame (tablica ekrana je u `docs/figma-pregled.md`, odjeljak Ekrani) te `get_design_context` + snimku za oba.
+- Prije rada na ekranu dohvati preko Figma MCP-a i mobilni i desktop frame. Tablica ekrana s dubokim poveznicama je u `docs/figma-pregled.md`, odjeljak Ekrani. Zatim `get_design_context` + snimku za oba.
 - Kanonski pregled Figme je `docs/figma-pregled.md`: sadržaj, duboke poveznice, bilješke i stupac implementacije. Popis čvorova regenerira `python3 alati/figma-pregled.py izvezi <mapa-s-MCP-XML>` pa `napravi` i `provjeri`. Bilješke u skripti su ručne. Figma token ne ide u repo.
 - Mobilni izgled vrijedi za <768 px, desktop za ≥1024 px. Tablet (768–1023) nije nacrtan: složi razuman prijelaz bez vodoravnog scrolla i bez preklapanja.
 - Anotacije uz ekrane (ponašanje, stanja, popupovi) su dio specifikacije i moraju se poštovati.
