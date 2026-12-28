@@ -115,8 +115,10 @@ function farmaceut_potvrda_podaci( WC_Order $narudzba ): array {
 	$racun      = farmaceut_potvrda_bacs_racun();
 	$dostava    = $narudzba->get_shipping_method();
 	$placanje   = $narudzba->get_payment_method();
-	$neuspjeh   = $narudzba->has_status( array( 'failed', 'cancelled', 'refunded' ) ) || ( $narudzba->has_status( 'pending' ) && 'bacs' !== $placanje );
+	$neuspjeh   = $narudzba->has_status( 'failed' );
 	$uplata     = ! $neuspjeh && 'bacs' === $placanje && $narudzba->has_status( array( 'pending', 'on-hold' ) );
+	$cekanje    = ! $neuspjeh && ! $uplata && $narudzba->has_status( 'pending' );
+	$zatvorena  = $narudzba->has_status( array( 'cancelled', 'refunded' ) );
 	$pouzece    = 'cod' === $placanje;
 	$newsletter = '1' === (string) $narudzba->get_meta( '_farmaceut_newsletter' );
 	$platitelj  = trim( $narudzba->get_billing_first_name() . ' ' . $narudzba->get_billing_last_name() );
@@ -141,6 +143,8 @@ function farmaceut_potvrda_podaci( WC_Order $narudzba ): array {
 		'narudzba'    => $narudzba,
 		'neuspjeh'    => $neuspjeh,
 		'uplata'      => $uplata,
+		'cekanje'     => $cekanje,
+		'zatvorena'   => $zatvorena,
 		'pouzece'     => $pouzece,
 		'newsletter'  => ! $newsletter,
 		'broj'        => $narudzba->get_order_number(),
@@ -182,13 +186,13 @@ function farmaceut_potvrda_ponovi(): void {
 		return;
 	}
 	$narudzba = wc_get_order( $narudzba_id );
-	if ( ! $narudzba || ! hash_equals( $narudzba->get_order_key(), $kljuc ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+	if ( ! $narudzba || ! $narudzba->has_status( 'failed' ) || ! hash_equals( $narudzba->get_order_key(), $kljuc ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
 		return;
 	}
 
 	$vraceno = farmaceut_potvrda_vrati_kosaricu( $narudzba );
 	if ( ! $vraceno ) {
-		wc_add_notice( __( 'Neke stavke iz narudžbe više nisu dostupne. Provjeri košaricu prije ponovne narudžbe.', 'farmaceut' ), 'error' );
+		wc_add_notice( __( 'Neke stavke ili kupon iz narudžbe više nisu dostupni. Provjeri košaricu prije ponovne narudžbe.', 'farmaceut' ), 'error' );
 		wp_safe_redirect( wc_get_cart_url() );
 		exit;
 	}
@@ -223,7 +227,9 @@ function farmaceut_potvrda_vrati_kosaricu( WC_Order $narudzba ): bool {
 	}
 
 	foreach ( $narudzba->get_coupon_codes() as $kupon ) {
-		WC()->cart->apply_coupon( $kupon );
+		if ( ! WC()->cart->apply_coupon( $kupon ) ) {
+			$potpuno = false;
+		}
 	}
 
 	if ( WC()->customer ) {
@@ -260,6 +266,7 @@ function farmaceut_potvrda_vrati_kosaricu( WC_Order $narudzba ): bool {
 		}
 		WC()->session->set( 'farmaceut_paketomat', (string) $narudzba->get_meta( '_farmaceut_paketomat' ) );
 		WC()->session->set( 'farmaceut_napomena', $narudzba->get_customer_note() );
+		WC()->session->set( 'farmaceut_druga_naplata', farmaceut_potvrda_adrese_razlicite( $narudzba ) ? '1' : '' );
 		WC()->session->set( 'chosen_payment_method', $narudzba->get_payment_method() );
 	}
 
@@ -277,32 +284,56 @@ function farmaceut_potvrda_napomena( $vrijednost, string $kljuc ) {
 	if ( 'order_comments' !== $kljuc || ! function_exists( 'WC' ) || ! WC()->session ) {
 		return $vrijednost;
 	}
+	if ( isset( $_POST['order_comments'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return $vrijednost;
+	}
 	$napomena = WC()->session->get( 'farmaceut_napomena' );
 	return is_string( $napomena ) && '' !== $napomena ? $napomena : $vrijednost;
 }
 add_filter( 'woocommerce_checkout_get_value', 'farmaceut_potvrda_napomena', 10, 2 );
 
 /**
- * Jesu li adresa dostave i naplate različite.
+ * Jesu li adrese narudžbe različite.
+ *
+ * @param WC_Order $narudzba Order.
+ * @return bool
+ */
+function farmaceut_potvrda_adrese_razlicite( WC_Order $narudzba ): bool {
+	$parovi = array(
+		$narudzba->get_billing_first_name() !== $narudzba->get_shipping_first_name(),
+		$narudzba->get_billing_last_name() !== $narudzba->get_shipping_last_name(),
+		$narudzba->get_billing_address_1() !== $narudzba->get_shipping_address_1(),
+		$narudzba->get_billing_address_2() !== $narudzba->get_shipping_address_2(),
+		$narudzba->get_billing_city() !== $narudzba->get_shipping_city(),
+		$narudzba->get_billing_postcode() !== $narudzba->get_shipping_postcode(),
+		$narudzba->get_billing_state() !== $narudzba->get_shipping_state(),
+	);
+	return in_array( true, $parovi, true ) && '' !== $narudzba->get_billing_address_1();
+}
+
+/**
+ * Treba li blagajna otvoriti zasebnu adresu naplate nakon ponovnog pokušaja.
  *
  * @return bool
  */
 function farmaceut_potvrda_druga_naplata(): bool {
-	if ( ! function_exists( 'WC' ) || ! WC()->customer ) {
+	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 		return false;
 	}
-	$kupac  = WC()->customer;
-	$parovi = array(
-		$kupac->get_billing_first_name() !== $kupac->get_shipping_first_name(),
-		$kupac->get_billing_last_name() !== $kupac->get_shipping_last_name(),
-		$kupac->get_billing_address_1() !== $kupac->get_shipping_address_1(),
-		$kupac->get_billing_address_2() !== $kupac->get_shipping_address_2(),
-		$kupac->get_billing_city() !== $kupac->get_shipping_city(),
-		$kupac->get_billing_postcode() !== $kupac->get_shipping_postcode(),
-		$kupac->get_billing_state() !== $kupac->get_shipping_state(),
-	);
-	return in_array( true, $parovi, true ) && '' !== $kupac->get_billing_address_1();
+	return '1' === (string) WC()->session->get( 'farmaceut_druga_naplata' );
 }
+
+/**
+ * Obriši podatke ponovnog pokušaja nakon nove narudžbe.
+ */
+function farmaceut_potvrda_ocisti_sesiju(): void {
+	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+		return;
+	}
+	WC()->session->set( 'farmaceut_napomena', '' );
+	WC()->session->set( 'farmaceut_druga_naplata', '' );
+}
+add_action( 'woocommerce_checkout_order_processed', 'farmaceut_potvrda_ocisti_sesiju' );
 add_action( 'template_redirect', 'farmaceut_potvrda_ponovi' );
 
 /**

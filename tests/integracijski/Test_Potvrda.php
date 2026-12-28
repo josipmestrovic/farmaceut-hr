@@ -177,8 +177,35 @@ class Test_Potvrda extends WP_UnitTestCase {
 		$narudzba = $this->narudzba( 'cod', 'cancelled' );
 		$html     = farmaceut_html_potvrde( $narudzba );
 
-		$this->assertStringContainsString( 'Narudžba nije uspješna.', $html );
+		$this->assertStringContainsString( 'Ova narudžba više nije aktivna.', $html );
 		$this->assertStringNotContainsString( 'Narudžba je uspješna.', $html );
+		$this->assertStringNotContainsString( 'račun nije terećen', $html );
+		$this->assertStringNotContainsString( 'Pokušaj ponovo', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Pending kartična narudžba ne nudi ponovno plaćanje.
+	 */
+	public function test_pending_kartica_ne_nudi_ponovno_placanje() {
+		$narudzba = $this->narudzba( 'cod', 'pending' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Plaćanje se još potvrđuje.', $html );
+		$this->assertStringNotContainsString( 'Pokušaj ponovo', $html );
+		$this->assertStringNotContainsString( 'račun nije terećen', $html );
+		$narudzba->delete( true );
+	}
+
+	/**
+	 * Refundirana narudžba ne tvrdi da plaćanje nije provedeno.
+	 */
+	public function test_refundirana_narudzba_ne_kaze_da_racun_nije_terecen() {
+		$narudzba = $this->narudzba( 'cod', 'refunded' );
+		$html     = farmaceut_html_potvrde( $narudzba );
+
+		$this->assertStringContainsString( 'Ova narudžba više nije aktivna.', $html );
+		$this->assertStringNotContainsString( 'račun nije terećen', $html );
 		$narudzba->delete( true );
 	}
 
@@ -206,6 +233,9 @@ class Test_Potvrda extends WP_UnitTestCase {
 		$this->assertContains( 'potvrda10', WC()->cart->get_applied_coupons() );
 		$this->assertSame( 'HR-01', WC()->customer->get_billing_state() );
 		$this->assertSame( 'Pozvoni dvaput', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		farmaceut_potvrda_ocisti_sesiju();
+		$this->assertSame( '', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertFalse( farmaceut_potvrda_druga_naplata() );
 
 		$narudzba->delete( true );
 		$kupon->delete( true );

@@ -12,7 +12,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $farmaceut_narudzba = $farmaceut_potvrda['narudzba'];
-$farmaceut_stanje   = $farmaceut_potvrda['neuspjeh'] ? 'neuspjeh' : ( $farmaceut_potvrda['uplata'] ? 'uplata' : 'uspjeh' );
+$farmaceut_stanje   = 'uspjeh';
+if ( $farmaceut_potvrda['neuspjeh'] ) {
+	$farmaceut_stanje = 'neuspjeh';
+} elseif ( $farmaceut_potvrda['uplata'] || $farmaceut_potvrda['cekanje'] ) {
+	$farmaceut_stanje = 'uplata';
+} elseif ( $farmaceut_potvrda['zatvorena'] ) {
+	$farmaceut_stanje = 'zatvorena';
+}
 ?>
 <div class="potvrda potvrda--<?php echo esc_attr( $farmaceut_stanje ); ?>" data-potvrda>
 	<header class="potvrda__zaglavlje">
@@ -37,6 +44,18 @@ $farmaceut_stanje   = $farmaceut_potvrda['neuspjeh'] ? 'neuspjeh' : ( $farmaceut
 			);
 			?>
 													"><?php esc_html_e( 'Pokušaj ponovo', 'farmaceut' ); ?></a>
+		<?php elseif ( $farmaceut_potvrda['cekanje'] ) : ?>
+			<?php farmaceut_ikona( 'clock.svg', 30, 30 ); ?>
+			<h1 class="potvrda__naslov"><?php esc_html_e( 'Plaćanje se još potvrđuje.', 'farmaceut' ); ?></h1>
+			<div class="potvrda__poruka potvrda__poruka--uplata">
+				<p><?php esc_html_e( 'Narudžba je zaprimljena. Pričekaj potvrdu plaćanja i nemoj ponovno plaćati dok se status ne promijeni.', 'farmaceut' ); ?></p>
+			</div>
+		<?php elseif ( $farmaceut_potvrda['zatvorena'] ) : ?>
+			<?php farmaceut_ikona( 'info-circle.svg', 30, 30 ); ?>
+			<h1 class="potvrda__naslov"><?php esc_html_e( 'Ova narudžba više nije aktivna.', 'farmaceut' ); ?></h1>
+			<div class="potvrda__poruka">
+				<p><?php esc_html_e( 'Narudžba je otkazana ili je iznos vraćen. Za novu kupnju kreni iz košarice.', 'farmaceut' ); ?></p>
+			</div>
 		<?php elseif ( $farmaceut_potvrda['uplata'] ) : ?>
 			<?php farmaceut_ikona( 'clock.svg', 30, 30 ); ?>
 			<h1 class="potvrda__naslov"><?php esc_html_e( 'Narudžba je zaprimljena –', 'farmaceut' ); ?> <span class="potvrda__ceka"><?php esc_html_e( 'čeka se uplata', 'farmaceut' ); ?></span></h1>
@@ -112,9 +131,11 @@ $farmaceut_stanje   = $farmaceut_potvrda['neuspjeh'] ? 'neuspjeh' : ( $farmaceut
 					<?php if ( $farmaceut_potvrda['neuspjeh'] ) : ?>
 						<p><?php esc_html_e( 'Najčešći razlozi su odbijena transakcija od strane banke, istek vremena za potvrdu (3D Secure) ili privremena tehnička greška.', 'farmaceut' ); ?></p>
 						<p><?php esc_html_e( 'Provjeri podatke kartice i pokušaj ponovo ili odaberi drugi način plaćanja.', 'farmaceut' ); ?></p>
-					<?php elseif ( $farmaceut_potvrda['uplata'] ) : ?>
+					<?php elseif ( $farmaceut_potvrda['uplata'] || $farmaceut_potvrda['cekanje'] ) : ?>
 						<p><?php esc_html_e( 'Tvoj paket kreće u pripremu čim evidentiramo uplatu. Očekivano vrijeme dostave nakon slanja je 1–2 radna dana.', 'farmaceut' ); ?></p>
 						<p><?php esc_html_e( 'Čim paket napusti naše skladište, poslat ćemo ti SMS i e-mail s poveznicom za praćenje.', 'farmaceut' ); ?></p>
+					<?php elseif ( $farmaceut_potvrda['zatvorena'] ) : ?>
+						<p><?php esc_html_e( 'Ova narudžba se ne šalje.', 'farmaceut' ); ?></p>
 					<?php else : ?>
 						<p><?php esc_html_e( 'Tvoj paket se već pakira. Očekivano vrijeme dostave je 1–2 radna dana.', 'farmaceut' ); ?></p>
 						<p><?php esc_html_e( 'Čim paket napusti naše skladište, poslat ćemo ti e-mail s poveznicom za praćenje.', 'farmaceut' ); ?></p>
@@ -139,7 +160,7 @@ $farmaceut_stanje   = $farmaceut_potvrda['neuspjeh'] ? 'neuspjeh' : ( $farmaceut
 			<a class="gumb gumb--link" href="<?php echo esc_url( home_url( '/prijedlozi/' ) ); ?>"><?php esc_html_e( 'Napiši nam prijedlog', 'farmaceut' ); ?> <?php farmaceut_ikona( 'arrow-narrow-right.svg', 18, 18 ); ?></a>
 		</div>
 	</section>
-	<?php if ( ! $farmaceut_potvrda['neuspjeh'] && $farmaceut_potvrda['newsletter'] ) : ?>
+	<?php if ( ! $farmaceut_potvrda['neuspjeh'] && ! $farmaceut_potvrda['cekanje'] && ! $farmaceut_potvrda['zatvorena'] && $farmaceut_potvrda['newsletter'] ) : ?>
 		<section class="potvrda__newsletter" data-potvrda-newsletter>
 			<h2 class="potvrda__newsletter-naslov"><?php esc_html_e( 'Želiš znati za iduće popuste?', 'farmaceut' ); ?></h2>
 			<p><?php esc_html_e( 'Ostavi e-mail i saznaj prvi za nove akcije i savjete. Bez spama.', 'farmaceut' ); ?></p>
