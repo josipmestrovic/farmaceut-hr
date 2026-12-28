@@ -317,4 +317,11 @@
   --napredak-okvir: 16px;
   --napredak-traka: 8px;
   --pozadina-napredak-dostava: linear-gradient(to right, var(--boja-yellow-500), var(--boja-orange-400), var(--boja-red-700));
+  --kosarica-dijalog: 340px;
+  --kosarica-slika: 160px;
+  --kosarica-slika-desktop: 150px;
+  --kosarica-sazetak: 410px;
+  --kosarica-tocka: 8px;
+  --pozadina-kosarica-rok: linear-gradient(to right, var(--boja-gray-0), var(--boja-yellow-150));
+  --pozadina-kosarica-popust: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-light-200));
 }

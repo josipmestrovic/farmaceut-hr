@@ -1,0 +1,259 @@
+<?php
+/**
+ * Integracijski testovi stranice košarice.
+ *
+ * @package Farmaceut
+ */
+
+/**
+ * Provjerava predložak košarice, zalihu, varijacije i iznose.
+ */
+class Test_Kosarica extends WP_UnitTestCase {
+
+	/**
+	 * Učitaj WooCommerce kad je dostupan.
+	 */
+	public function set_up() {
+		parent::set_up();
+		if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Install' ) ) {
+			$this->markTestSkipped( 'WooCommerce nije učitan.' );
+		}
+		if ( ! get_option( 'woocommerce_version' ) ) {
+			WC_Install::install();
+		}
+		if ( null === WC()->cart ) {
+			wc_load_cart();
+		}
+		WC()->cart->empty_cart();
+		WC()->cart->remove_coupons();
+		update_option( 'woocommerce_enable_coupons', 'yes' );
+		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * Stvori jednostavan proizvod.
+	 *
+	 * @param string $cijena Price.
+	 * @param int    $zaliha Stock quantity, or 0 to skip stock management.
+	 * @return WC_Product_Simple
+	 */
+	private function proizvod( $cijena, $zaliha = 0 ) {
+		$proizvod = new WC_Product_Simple();
+		$proizvod->set_name( 'Košarica test' );
+		$proizvod->set_regular_price( $cijena );
+		$proizvod->set_status( 'publish' );
+		if ( $zaliha > 0 ) {
+			$proizvod->set_manage_stock( true );
+			$proizvod->set_stock_quantity( $zaliha );
+			$proizvod->set_stock_status( 'instock' );
+		}
+		$proizvod->save();
+		return $proizvod;
+	}
+
+	/**
+	 * Stvori varijabilni proizvod s jednom dostupnom varijacijom.
+	 *
+	 * @return array{0:WC_Product_Variable,1:WC_Product_Variation}
+	 */
+	private function varijabilni() {
+		$roditelj = new WC_Product_Variable();
+		$roditelj->set_name( 'Košarica varijacija' );
+		$roditelj->set_status( 'publish' );
+		$roditelj->set_attributes(
+			array(
+				'okus' => array(
+					'name'         => 'okus',
+					'value'        => 'tamna|mlijecna',
+					'is_visible'   => true,
+					'is_variation' => true,
+				),
+			)
+		);
+		$roditelj->save();
+
+		$varijacija = new WC_Product_Variation();
+		$varijacija->set_parent_id( $roditelj->get_id() );
+		$varijacija->set_attributes( array( 'okus' => 'tamna' ) );
+		$varijacija->set_regular_price( '12' );
+		$varijacija->set_status( 'publish' );
+		$varijacija->save();
+
+		$druga = new WC_Product_Variation();
+		$druga->set_parent_id( $roditelj->get_id() );
+		$druga->set_attributes( array( 'okus' => 'mlijecna' ) );
+		$druga->set_regular_price( '13' );
+		$druga->set_status( 'publish' );
+		$druga->save();
+
+		WC_Product_Variable::sync( $roditelj->get_id() );
+
+		return array( wc_get_product( $roditelj->get_id() ), wc_get_product( $varijacija->get_id() ) );
+	}
+
+	/**
+	 * HTML stranice košarice.
+	 *
+	 * @return string
+	 */
+	private function html_kosarice() {
+		return farmaceut_html_stranice_kosarice();
+	}
+
+	/**
+	 * Predložak zadržava WooCommerce kuke i naslov Košarica.
+	 */
+	public function test_predlozak_sadrzi_kuke_i_naslov() {
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$html = $this->html_kosarice();
+
+		$this->assertStringContainsString( 'woocommerce_before_cart', $this->predlozak( 'cart/cart.php' ) );
+		$this->assertStringContainsString( 'woocommerce_cart_collaterals', $this->predlozak( 'cart/cart.php' ) );
+		$this->assertStringContainsString( 'Košarica', $html );
+		$this->assertStringContainsString( 'data-kosarica', $html );
+		$this->assertStringContainsString( 'Idi na blagajnu', $html );
+		$this->assertStringNotContainsString( 'woocommerce-notices-wrapper', $html );
+	}
+
+	/**
+	 * Gumb za promjenu varijacije stoji samo uz varijabilni proizvod.
+	 */
+	public function test_promijeni_samo_za_varijabilni() {
+		$jednostavni = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $jednostavni->get_id(), 1 );
+		$html_jednostavni = $this->html_kosarice();
+		$this->assertStringNotContainsString( 'data-kosarica-promijeni', $html_jednostavni );
+
+		WC()->cart->empty_cart();
+		list( $roditelj, $varijacija ) = $this->varijabilni();
+		WC()->cart->add_to_cart( $roditelj->get_id(), 1, $varijacija->get_id(), array( 'attribute_okus' => 'tamna' ) );
+		$html_varijacija = $this->html_kosarice();
+		$this->assertStringContainsString( 'data-kosarica-promijeni', $html_varijacija );
+	}
+
+	/**
+	 * Niska zaliha koristi prag 5 i tekst košarice.
+	 */
+	public function test_niska_zaliha_prag_pet() {
+		$niska = $this->proizvod( '10', 3 );
+		WC()->cart->add_to_cart( $niska->get_id(), 1 );
+		$html_niska = $this->html_kosarice();
+		$this->assertStringContainsString( 'Zaliha: još', $html_niska );
+		$this->assertStringContainsString( '3 komada', $html_niska );
+		$this->assertStringNotContainsString( 'Na zalihi samo', $html_niska );
+
+		WC()->cart->empty_cart();
+		$na_pragu = $this->proizvod( '10', 5 );
+		WC()->cart->add_to_cart( $na_pragu->get_id(), 1 );
+		$html_prag = $this->html_kosarice();
+		$this->assertStringContainsString( 'Na zalihi', $html_prag );
+		$this->assertStringNotContainsString( 'Zaliha: još', $html_prag );
+	}
+
+	/**
+	 * Potvrda pražnjenja koristi zajedničku ljusku.
+	 */
+	public function test_popup_brisanja_je_dijalog() {
+		$html = farmaceut_html_ukloni_kosaricu();
+		$this->assertStringContainsString( 'data-preklop', $html );
+		$this->assertStringContainsString( 'role="dialog"', $html );
+		$this->assertStringContainsString( 'Ukloni sve proizvode', $html );
+		$this->assertStringContainsString( 'Zadrži proizvode', $html );
+		$this->assertStringContainsString( 'sve proizvode iz košarice', $html );
+	}
+
+	/**
+	 * Poziv na prijavu vidi samo gost.
+	 */
+	public function test_callout_samo_za_gosta() {
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$html_gost = $this->html_kosarice();
+		$this->assertStringContainsString( 'data-kosarica-callout', $html_gost );
+
+		$korisnik = self::factory()->user->create();
+		wp_set_current_user( $korisnik );
+		$html_prijavljen = $this->html_kosarice();
+		$this->assertStringNotContainsString( 'data-kosarica-callout', $html_prijavljen );
+	}
+
+	/**
+	 * Prazna košarica nudi povratak u trgovinu.
+	 */
+	public function test_prazna_kosarica() {
+		$html = $this->html_kosarice();
+		$this->assertStringContainsString( 'Košarica je prazna', $html );
+		$this->assertStringContainsString( wc_get_page_permalink( 'shop' ), $html );
+	}
+
+	/**
+	 * Promjena količine mijenja ukupni iznos košarice.
+	 */
+	public function test_kolicina_mijenja_ukupno() {
+		$proizvod = $this->proizvod( '10' );
+		$kljuc    = WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+		$this->assertNotEmpty( $kljuc );
+
+		$prije = (float) WC()->cart->get_total( 'edit' );
+		$this->assertTrue( farmaceut_kosarica_postavi_kolicinu( $kljuc, 3 ) );
+		WC()->cart->calculate_totals();
+		$poslije = (float) WC()->cart->get_total( 'edit' );
+
+		$this->assertGreaterThan( $prije, $poslije );
+		$this->assertSame( 3, WC()->cart->get_cart_item( $kljuc )['quantity'] );
+	}
+
+	/**
+	 * Drugi kupon zamjenjuje prvi jer je dopušten jedan kod.
+	 */
+	public function test_jedan_kupon_po_narudzbi() {
+		$proizvod = $this->proizvod( '20' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$prvi = new WC_Coupon();
+		$prvi->set_code( 'zima20' );
+		$prvi->set_discount_type( 'fixed_cart' );
+		$prvi->set_amount( 2 );
+		$prvi->save();
+
+		$drugi = new WC_Coupon();
+		$drugi->set_code( 'ljeto20' );
+		$drugi->set_discount_type( 'fixed_cart' );
+		$drugi->set_amount( 3 );
+		$drugi->save();
+
+		$this->assertTrue( farmaceut_kosarica_primijeni_kupon( 'zima20' ) );
+		$this->assertTrue( farmaceut_kosarica_primijeni_kupon( 'ljeto20' ) );
+		$this->assertSame( array( 'ljeto20' ), array_values( WC()->cart->get_applied_coupons() ) );
+	}
+
+	/**
+	 * Očekivana dostava nestaje kad stavka nije na zalihi.
+	 */
+	public function test_dostava_skrivena_kad_nema_zalihe() {
+		$proizvod = $this->proizvod( '10', 4 );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+		$this->assertStringContainsString( 'Očekivana dostava', $this->html_kosarice() );
+
+		$proizvod->set_stock_quantity( 0 );
+		$proizvod->set_stock_status( 'outofstock' );
+		$proizvod->save();
+		$this->assertStringNotContainsString( 'Očekivana dostava', $this->html_kosarice() );
+	}
+
+	/**
+	 * Sadržaj predloška teme.
+	 *
+	 * @param string $relativna Template path under woocommerce/.
+	 * @return string
+	 */
+	private function predlozak( $relativna ) {
+		$putanja = get_template_directory() . '/woocommerce/' . $relativna;
+		$this->assertFileExists( $putanja );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- lokalni predložak teme.
+		return (string) file_get_contents( $putanja );
+	}
+}

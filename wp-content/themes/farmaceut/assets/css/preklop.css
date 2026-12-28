@@ -21,6 +21,10 @@
 	background: var(--boja-gray-white);
 }
 
+.preklop--uski .preklop__okvir {
+	max-width: var(--kosarica-dijalog);
+}
+
 .preklop--dijalog .preklop__okvir {
 	top: 50%;
 	right: var(--razmak-250);

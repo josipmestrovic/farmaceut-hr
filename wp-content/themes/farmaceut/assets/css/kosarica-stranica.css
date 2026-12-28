@@ -1,0 +1,656 @@
+.woocommerce-cart #main {
+	padding-bottom: calc(var(--razmak-500) + var(--razmak-400));
+}
+
+.kosarica-stranica {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-0);
+	width: 100%;
+	max-width: var(--sadrzaj-najvise);
+	margin: 0 auto;
+	padding: var(--razmak-250) var(--razmak-250) var(--razmak-350);
+}
+
+.kosarica-stranica__vrh,
+.kosarica-stranica__naslov-red,
+.kosarica-alatna,
+.kosarica-alatna__broj,
+.kosarica-stavka__kontrole,
+.kosarica-kolicina,
+.kosarica-sticky__cijena,
+.kosarica-sticky__akcije,
+.kosarica-sazetak__red,
+.kosarica-sazetak__ukupno,
+.kosarica-kupon,
+.kosarica-kupon-uspjeh {
+	display: flex;
+	align-items: center;
+}
+
+.kosarica-stranica__vrh {
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--razmak-150);
+}
+
+.kosarica-stranica__naslov-red,
+.kosarica-alatna,
+.kosarica-stavka__kontrole,
+.kosarica-sticky__cijena,
+.kosarica-sazetak__red,
+.kosarica-sazetak__ukupno,
+.kosarica-kupon-uspjeh {
+	justify-content: space-between;
+}
+
+.kosarica-stranica__naslov {
+	margin: 0;
+	color: var(--boja-tekst-headings);
+	font-family: var(--tekst-mobile-h1-family);
+	font-size: var(--tekst-mobile-h1-size);
+	font-weight: var(--tekst-mobile-h1-weight);
+	line-height: var(--tekst-mobile-h1-line-height);
+}
+
+.kosarica-ikona,
+.kosarica-kolicina__gumb,
+.kosarica-kolicina__vrijednost,
+.kosarica-kupon__gumb {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.kosarica-ikona,
+.kosarica-kolicina__gumb,
+.kosarica-kolicina__vrijednost {
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+}
+
+.kosarica-ikona__krug,
+.kosarica-kolicina__krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--kartica-gumb-pozadina);
+	height: var(--kartica-gumb-pozadina);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-150);
+}
+
+.kosarica-ikona__krug--cetvrt {
+	border-radius: var(--radius-md);
+}
+
+.kosarica-kolicina__krug--vise {
+	background: var(--boja-green-dark-150);
+}
+
+.kosarica-alatna {
+	flex-wrap: wrap;
+	gap: var(--razmak-150);
+	padding: var(--razmak-250) 0;
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.kosarica-alatna__broj {
+	gap: var(--razmak-100);
+}
+
+.kosarica-alatna__tekst,
+.kosarica-stavka__naziv,
+.kosarica-stavka__jedinicna,
+.kosarica-stavka__varijacija,
+.kosarica-sazetak__naslov,
+.kosarica-sazetak__red,
+.kosarica-sazetak__ukupno,
+.kosarica-sticky__cijena,
+.kosarica-poruka,
+.kosarica-dijalog__tekst,
+.kosarica-dijalog__pomoc,
+.kosarica-placanje__naslov,
+.kosarica-prazna__tekst {
+	margin: 0;
+}
+
+.kosarica-alatna__tekst {
+	display: flex;
+	gap: var(--razmak-100);
+	color: var(--boja-tekst);
+}
+
+.kosarica-alatna__tekst strong {
+	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.kosarica-alatna__kupon {
+	flex: 1 1 auto;
+	max-width: 100%;
+}
+
+.kosarica-stavke {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-300);
+	padding-top: var(--razmak-250);
+}
+
+.kosarica-stavka {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	padding-bottom: var(--razmak-200);
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.kosarica-stavka__veza {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-200);
+	color: inherit;
+	text-decoration: none;
+}
+
+.kosarica-stavka__medij {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: var(--kosarica-slika);
+	height: var(--kosarica-slika);
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--boja-gray-125);
+}
+
+.kosarica-stavka__medij img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.kosarica-stavka__opis {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	min-width: 0;
+}
+
+.kosarica-stavka__naziv {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--boja-tekst-headings);
+	font-size: var(--tekst-mobile-p-regular-size);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+.kosarica-zaliha {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--kartica-oznaka-padding);
+	width: fit-content;
+	padding: var(--razmak-100) var(--razmak-150);
+	border-radius: var(--radius-sm);
+	background: var(--pozadina-korist);
+	color: var(--boja-tekst);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
+}
+
+.kosarica-zaliha--niska {
+	background: var(--pozadina-zaliha);
+}
+
+.kosarica-zaliha--rasprodano {
+	background: var(--boja-gray-150);
+}
+
+.kosarica-zaliha__tocka {
+	width: var(--kosarica-tocka);
+	height: var(--kosarica-tocka);
+	border-radius: var(--radius-full);
+	background: var(--boja-green-dark-600);
+}
+
+.kosarica-zaliha--niska .kosarica-zaliha__tocka {
+	background: var(--boja-yellow-500);
+}
+
+.kosarica-zaliha--rasprodano .kosarica-zaliha__tocka {
+	background: var(--boja-red-600);
+}
+
+.kosarica-stavka__cijene,
+.kosarica-stavka__iznosi {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-100);
+}
+
+.kosarica-stavka__iznosi {
+	flex-direction: row;
+	align-items: flex-end;
+	gap: var(--razmak-150);
+}
+
+.kosarica-stavka__jedinicna,
+.kosarica-stavka__varijacija,
+.kosarica-stavka__stara {
+	color: var(--boja-tekst-supporting);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
+}
+
+.kosarica-stavka__varijacija {
+	flex: 1;
+	color: var(--boja-tekst-headings);
+}
+
+.kosarica-stavka__cijena {
+	color: var(--boja-tekst-headings);
+	font-size: var(--tekst-kartica-cijena-size);
+	font-weight: var(--tekst-kartica-cijena-weight);
+	line-height: var(--tekst-kartica-cijena-line-height);
+}
+
+.kosarica-stavka__cijena--akcija {
+	color: var(--boja-red-600);
+}
+
+.kosarica-stavka__stara {
+	font-size: var(--tekst-mobile-ps-regular-size);
+	text-decoration: line-through;
+}
+
+.kosarica-stavka__kontrole {
+	gap: var(--razmak-100);
+}
+
+.kosarica-kolicina {
+	border: var(--rub-1) solid var(--boja-gray-200);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-white);
+}
+
+.kosarica-kolicina__vrijednost {
+	color: var(--boja-gray-900);
+	font-size: var(--tekst-mobile-p-medium-size);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.kosarica-obavijesti {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+}
+
+.kosarica-obavijesti--vrh {
+	display: none;
+}
+
+.kosarica-obavijesti--dno {
+	padding-top: var(--razmak-350);
+}
+
+.kosarica-poruka {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--razmak-hero);
+	padding: var(--razmak-200) var(--razmak-300);
+	border-radius: var(--radius-md);
+	color: var(--boja-tekst);
+}
+
+.kosarica-poruka--dostava {
+	background: var(--pozadina-korist);
+}
+
+.kosarica-poruka--rok {
+	background: var(--pozadina-kosarica-rok);
+}
+
+.kosarica-poruka span {
+	display: flex;
+	flex-direction: column;
+}
+
+.kosarica-poruka--rok span {
+	flex-flow: row wrap;
+	gap: var(--razmak-100);
+}
+
+.kosarica-sazetak {
+	display: none;
+}
+
+.kosarica-sazetak__okvir {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-0);
+}
+
+.kosarica-sazetak__naslov {
+	padding: var(--razmak-200) var(--razmak-250);
+	color: var(--boja-tekst-headings);
+	font-size: var(--tekst-mobile-h4-size);
+	font-weight: var(--tekst-mobile-h4-weight);
+	line-height: var(--tekst-mobile-h4-line-height);
+}
+
+.kosarica-sazetak__redovi,
+.kosarica-detalji {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	padding: var(--razmak-250);
+}
+
+.kosarica-sazetak__red {
+	gap: var(--razmak-150);
+	padding: var(--razmak-50) var(--razmak-100);
+	color: var(--boja-tekst);
+}
+
+.kosarica-sazetak__red--meduzbroj {
+	padding-bottom: var(--razmak-200);
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.kosarica-sazetak__red--popust {
+	border-radius: var(--radius-sm);
+	background: var(--pozadina-kosarica-popust);
+}
+
+.kosarica-sazetak__red span,
+.kosarica-sazetak__ukupno {
+	display: flex;
+	align-items: center;
+	gap: var(--razmak-100);
+}
+
+.kosarica-sazetak__akcija {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	padding: var(--razmak-200) var(--razmak-250);
+}
+
+.kosarica-sazetak__ukupno {
+	color: var(--boja-tekst);
+	font-size: var(--tekst-mobile-h3-size);
+	font-weight: var(--tekst-mobile-h3-weight);
+}
+
+.kosarica-sazetak__ukupno strong {
+	color: var(--boja-tekst-headings);
+	font-size: var(--tekst-mobile-h1-size);
+}
+
+.kosarica-sazetak__blagajna,
+.kosarica-sticky__blagajna,
+.kosarica-dijalog__akcije .gumb {
+	width: 100%;
+}
+
+.kosarica-placanje {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	align-items: center;
+	margin: var(--razmak-150);
+	padding: var(--razmak-250) var(--razmak-150);
+	border-radius: var(--radius-md);
+	background: var(--pozadina-zaglavlje);
+}
+
+.kosarica-placanje__naslov {
+	font-size: var(--tekst-mobile-ps-regular-size);
+}
+
+.kosarica-placanje__popis {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--razmak-150);
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.kosarica-placanje__popis li {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--dodir-44);
+	min-height: var(--razmak-350);
+	padding: var(--razmak-100);
+	border: var(--rub-1) solid var(--boja-gray-300);
+	border-radius: var(--radius-sm);
+	background: var(--boja-gray-white);
+}
+
+.kosarica-sticky {
+	position: fixed;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: var(--sloj-zaglavlje);
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	padding: var(--razmak-200) var(--razmak-250) var(--razmak-150);
+	border-top: var(--rub-1) solid var(--boja-gray-150);
+	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	background: var(--pozadina-zaglavlje);
+}
+
+.kosarica-sticky__cijena {
+	padding: 0 var(--razmak-250);
+	font-weight: var(--tekst-mobile-h5-weight);
+}
+
+.kosarica-sticky__cijena strong {
+	color: var(--boja-tekst-headings);
+	font-size: var(--tekst-kartica-cijena-size);
+}
+
+.kosarica-sticky__akcije {
+	gap: var(--razmak-150);
+}
+
+.kosarica-sticky__detalji {
+	flex-shrink: 0;
+}
+
+.kosarica-sticky__blagajna {
+	flex: 1;
+}
+
+.kosarica-dijalog,
+.kosarica-dijalog__akcije,
+.kosarica-dijalog__tekst {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-300);
+}
+
+.kosarica-dijalog__akcije {
+	gap: var(--razmak-200);
+	width: 100%;
+}
+
+.kosarica-dijalog__pomoc,
+.kosarica-dijalog__greska {
+	margin: 0;
+	color: var(--boja-tekst-supporting);
+	font-size: var(--tekst-mobile-ps-regular-size);
+}
+
+.kosarica-dijalog__greska {
+	color: var(--boja-red-700);
+}
+
+.kosarica-kupon {
+	width: 100%;
+	height: var(--dodir-44);
+	padding: 0 var(--razmak-100) 0 var(--razmak-250);
+	border: var(--rub-1) solid var(--boja-gray-300);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-white);
+}
+
+.kosarica-kupon__polje {
+	flex: 1;
+	min-width: 0;
+	border: 0;
+	background: transparent;
+	color: var(--boja-tekst);
+	font: inherit;
+}
+
+.kosarica-kupon__gumb {
+	width: var(--newsletter-gumb-sirina);
+	height: var(--dodir-44);
+}
+
+.kosarica-kupon__krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: var(--ikona-36);
+	border-radius: var(--radius-full);
+	background: var(--boja-red-700);
+}
+
+.kosarica-kupon-uspjeh {
+	gap: var(--razmak-200);
+	padding-left: var(--razmak-250);
+	border-radius: var(--radius-lg);
+	background: var(--pozadina-zaglavlje);
+}
+
+.kosarica-kupon-uspjeh strong {
+	color: var(--boja-red-700);
+}
+
+.kosarica-picker__popis {
+	display: flex;
+	flex-direction: column;
+	padding: var(--razmak-150) 0;
+}
+
+.kosarica-picker__red {
+	display: flex;
+	align-items: center;
+	min-height: var(--dodir-44);
+	padding: 0 var(--razmak-250);
+	border: 0;
+	background: transparent;
+	color: var(--boja-tekst);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.kosarica-picker__red[aria-selected="true"] {
+	background: var(--boja-green-dark-150);
+}
+
+.kosarica-stranica--prazna {
+	align-items: flex-start;
+	gap: var(--razmak-250);
+}
+
+.kosarica-detalji .kosarica-sazetak__naslov,
+.kosarica-detalji .kosarica-sazetak__akcija {
+	display: none;
+}
+
+.kosarica-stranica--zauzeta [data-kosarica-blagajna] {
+	pointer-events: none;
+	opacity: 0.6;
+}
+
+@media (width >= 1024px) {
+	.woocommerce-cart #main {
+		padding-bottom: 0;
+	}
+
+	.kosarica-stranica {
+		padding: var(--razmak-350) 0;
+	}
+
+	.kosarica-stranica__vrh {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--razmak-300);
+		align-items: center;
+	}
+
+	.kosarica-stranica__naslov {
+		font-family: var(--tekst-desktop-h1-family);
+		font-size: var(--tekst-desktop-h1-size);
+		font-weight: var(--tekst-desktop-h1-weight);
+		line-height: var(--tekst-desktop-h1-line-height);
+	}
+
+	.kosarica-stranica__dostava {
+		grid-column: 2;
+	}
+
+	.kosarica-obavijesti--vrh {
+		display: flex;
+		grid-column: 3;
+		flex-flow: row wrap;
+	}
+
+	.kosarica-obavijesti--dno,
+	.kosarica-sticky {
+		display: none;
+	}
+
+	.kosarica-stranica__tijelo {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--kosarica-sazetak);
+		gap: var(--razmak-300);
+		align-items: start;
+		padding-top: var(--razmak-350);
+	}
+
+	.kosarica-stavka__medij {
+		width: var(--kosarica-slika-desktop);
+		height: var(--kosarica-slika-desktop);
+	}
+
+	.kosarica-stavka__veza {
+		align-items: flex-start;
+	}
+
+	.kosarica-stavka__opis {
+		flex-direction: row;
+		justify-content: space-between;
+	}
+
+	.kosarica-stavka__cijene {
+		align-items: flex-end;
+	}
+
+	.kosarica-sazetak {
+		display: block;
+	}
+
+	.kosarica-sazetak__naslov {
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	}
+}

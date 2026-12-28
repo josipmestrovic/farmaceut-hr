@@ -29,6 +29,7 @@
 			</property>
 		</properties>
 		<exclude-pattern>wp-content/themes/farmaceut/woocommerce/single-product/add-to-cart/*</exclude-pattern>
+		<exclude-pattern>wp-content/themes/farmaceut/woocommerce/cart/*</exclude-pattern>
 	</rule>
 
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
@@ -40,6 +41,7 @@
 		</properties>
 		<!-- WooCommerce predlošci moraju zadržati izvorne kuke i varijable. -->
 		<exclude-pattern>wp-content/themes/farmaceut/woocommerce/single-product/add-to-cart/*</exclude-pattern>
+		<exclude-pattern>wp-content/themes/farmaceut/woocommerce/cart/*</exclude-pattern>
 	</rule>
 
 	<!-- WooCommerce capabilities. Nisu tipfeleri. -->
