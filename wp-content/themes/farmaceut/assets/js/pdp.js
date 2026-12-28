@@ -186,6 +186,52 @@
 		blok.hidden = !raspon;
 	}
 
+	function postaviDan(html) {
+		var red = document.querySelector('.pdp-ukupno__red');
+		var dan = document.querySelector('.pdp-ukupno__dan');
+		var razdjelnik = document.querySelector('.pdp-ukupno__razdjelnik');
+		var tekstDana = html ? String(html) : '';
+
+		if (tekstDana) {
+			if (!dan && red) {
+				razdjelnik = document.createElement('span');
+				razdjelnik.className = 'pdp-ukupno__razdjelnik';
+				razdjelnik.setAttribute('aria-hidden', 'true');
+				dan = document.createElement('span');
+				dan.className = 'pdp-ukupno__dan';
+				red.appendChild(razdjelnik);
+				red.appendChild(dan);
+			}
+			if (dan) {
+				dan.hidden = false;
+				dan.innerHTML = tekstDana;
+			}
+			if (razdjelnik) {
+				razdjelnik.hidden = false;
+			}
+			return;
+		}
+
+		if (dan) {
+			dan.innerHTML = '';
+			dan.hidden = true;
+		}
+		if (razdjelnik) {
+			razdjelnik.hidden = true;
+		}
+	}
+
+	function ukloniDan() {
+		var dan = document.querySelector('.pdp-ukupno__dan');
+		var razdjelnik = document.querySelector('.pdp-ukupno__razdjelnik');
+		if (dan) {
+			dan.remove();
+		}
+		if (razdjelnik) {
+			razdjelnik.remove();
+		}
+	}
+
 	function postaviCijenu(variation) {
 		var korijen = document.querySelector('[data-farmaceut-cjenik-root]');
 		if (korijen && variation && variation.farmaceut_pdp_cjenik) {
@@ -201,33 +247,7 @@
 			iznos.innerHTML = variation.farmaceut_pdp_cijena;
 			iznos.classList.toggle('pdp-ukupno__iznos--akcija', !!variation.farmaceut_pdp_akcija);
 		}
-		var dan = document.querySelector('.pdp-ukupno__dan');
-		var razdjelnik = document.querySelector('.pdp-ukupno__razdjelnik');
-		if (variation && variation.farmaceut_pdp_dan) {
-			if (!dan) {
-				var red = document.querySelector('.pdp-ukupno__red');
-				if (red) {
-					razdjelnik = document.createElement('span');
-					razdjelnik.className = 'pdp-ukupno__razdjelnik';
-					razdjelnik.setAttribute('aria-hidden', 'true');
-					dan = document.createElement('span');
-					dan.className = 'pdp-ukupno__dan';
-					red.appendChild(razdjelnik);
-					red.appendChild(dan);
-				}
-			}
-			if (dan) {
-				dan.innerHTML = variation.farmaceut_pdp_dan;
-			}
-			if (razdjelnik) {
-				razdjelnik.hidden = false;
-			}
-		} else if (dan) {
-			dan.innerHTML = '';
-			if (razdjelnik) {
-				razdjelnik.hidden = true;
-			}
-		}
+		postaviDan(variation && variation.farmaceut_pdp_dan ? variation.farmaceut_pdp_dan : '');
 	}
 
 	var pocetniCjenik = document.querySelector('[data-farmaceut-cjenik-root]');
@@ -237,6 +257,7 @@
 	var pocetnaAkcija = pocetnaCijena ? pocetnaCijena.classList.contains('pdp-ukupno__iznos--akcija') : false;
 	var pocetniDan = document.querySelector('.pdp-ukupno__dan');
 	var pocetniDanHtml = pocetniDan ? pocetniDan.innerHTML : '';
+	var pocetniImaDan = Boolean(pocetniDanHtml.trim());
 	var pocetnaZaliha = document.querySelector('.pdp-zaliha');
 	var pocetnaZalihaStanje = '';
 	var pocetnaZalihaTekst = '';
@@ -270,9 +291,10 @@
 				iznos.innerHTML = pocetnaCijenaHtml;
 				iznos.classList.toggle('pdp-ukupno__iznos--akcija', pocetnaAkcija);
 			}
-			var dan = document.querySelector('.pdp-ukupno__dan');
-			if (dan) {
-				dan.innerHTML = pocetniDanHtml;
+			if (pocetniImaDan) {
+				postaviDan(pocetniDanHtml);
+			} else {
+				ukloniDan();
 			}
 			postaviZalihu({ stanje: pocetnaZalihaStanje, tekst: pocetnaZalihaTekst });
 			postaviDostavu(pocetnaDostavaTekst);
