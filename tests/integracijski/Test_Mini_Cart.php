@@ -100,4 +100,15 @@ class Test_Mini_Cart extends WP_UnitTestCase {
 		$this->assertEquals( 0.0, $iznad['ostatak'] );
 		$this->assertTrue( $iznad['besplatno'] );
 	}
+
+	/**
+	 * Potvrda koristi količinu upravo dodanu, ne zbroj u košarici.
+	 */
+	public function test_potvrda_koristi_dodanu_kolicinu() {
+		$proizvod = $this->proizvod( '10' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 2 );
+		$stavka = farmaceut_podaci_dodane_stavke();
+		$this->assertStringStartsWith( '2 x ', $stavka['kolicina'] );
+	}
 }

@@ -9,17 +9,80 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$GLOBALS['farmaceut_zadnja_stavka'] = '';
+$GLOBALS['farmaceut_zadnja_stavka']   = '';
+$GLOBALS['farmaceut_zadnja_kolicina'] = 0;
 
 /**
- * Pamti ključ stavke nakon dodavanja.
+ * Pamti ključ stavke i količinu upravo dodanu u košaricu.
  *
- * @param string $kljuc Cart item key.
+ * @param string $kljuc    Cart item key.
+ * @param int    $proizvod Product ID.
+ * @param int    $kolicina Quantity added.
  */
-function farmaceut_zapamti_stavku_kosarice( $kljuc ) {
-	$GLOBALS['farmaceut_zadnja_stavka'] = (string) $kljuc;
+function farmaceut_zapamti_stavku_kosarice( $kljuc, $proizvod = 0, $kolicina = 1 ) {
+	unset( $proizvod );
+	$GLOBALS['farmaceut_zadnja_stavka']   = (string) $kljuc;
+	$GLOBALS['farmaceut_zadnja_kolicina'] = max( 1, (int) $kolicina );
 }
-add_action( 'woocommerce_add_to_cart', 'farmaceut_zapamti_stavku_kosarice' );
+add_action( 'woocommerce_add_to_cart', 'farmaceut_zapamti_stavku_kosarice', 10, 3 );
+
+/**
+ * Paket za odabir zone dostave kupca.
+ *
+ * @return array<string, mixed>
+ */
+function farmaceut_paket_dostave(): array {
+	$kupac = function_exists( 'WC' ) && WC()->customer ? WC()->customer : null;
+
+	return array(
+		'destination' => array(
+			'country'  => $kupac ? $kupac->get_shipping_country() : '',
+			'state'    => $kupac ? $kupac->get_shipping_state() : '',
+			'postcode' => $kupac ? $kupac->get_shipping_postcode() : '',
+			'city'     => $kupac ? $kupac->get_shipping_city() : '',
+		),
+		'contents'    => function_exists( 'WC' ) && WC()->cart ? WC()->cart->get_cart() : array(),
+	);
+}
+
+/**
+ * Besplatna dostava iz zone koja odgovara kupcu.
+ *
+ * @return WC_Shipping_Free_Shipping|null
+ */
+function farmaceut_metoda_besplatne_dostave() {
+	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		return null;
+	}
+
+	$zona = WC_Shipping_Zones::get_zone_matching_package( farmaceut_paket_dostave() );
+	foreach ( $zona->get_shipping_methods( true ) as $metoda ) {
+		if ( $metoda instanceof WC_Shipping_Free_Shipping && 'yes' === $metoda->enabled ) {
+			return $metoda;
+		}
+	}
+
+	return null;
+}
+
+/**
+ * Ima li košarica kupon koji daje besplatnu dostavu.
+ *
+ * @return bool
+ */
+function farmaceut_kupon_daje_dostavu(): bool {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
+		return false;
+	}
+
+	foreach ( WC()->cart->get_coupons() as $kupon ) {
+		if ( $kupon->is_valid() && $kupon->get_free_shipping() ) {
+			return true;
+		}
+	}
+
+	return false;
+}
 
 /**
  * Prag besplatne dostave iz WooCommerce postavki.
@@ -27,32 +90,13 @@ add_action( 'woocommerce_add_to_cart', 'farmaceut_zapamti_stavku_kosarice' );
  * @return float|null Iznos praga ili null kad prag nije postavljen.
  */
 function farmaceut_prag_besplatne_dostave() {
-	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+	$metoda = farmaceut_metoda_besplatne_dostave();
+	if ( ! $metoda || ! in_array( $metoda->requires, array( 'min_amount', 'either', 'both' ), true ) ) {
 		return null;
 	}
 
-	$zone   = WC_Shipping_Zones::get_zones();
-	$zone[] = array(
-		'shipping_methods' => WC_Shipping_Zones::get_zone( 0 ) ? WC_Shipping_Zones::get_zone( 0 )->get_shipping_methods( true ) : array(),
-	);
-
-	foreach ( $zone as $zona ) {
-		$metode = isset( $zona['shipping_methods'] ) ? $zona['shipping_methods'] : array();
-		foreach ( $metode as $metoda ) {
-			if ( ! $metoda instanceof WC_Shipping_Free_Shipping || 'yes' !== $metoda->enabled ) {
-				continue;
-			}
-			if ( ! in_array( $metoda->requires, array( 'min_amount', 'either', 'both' ), true ) ) {
-				continue;
-			}
-			$prag = (float) $metoda->min_amount;
-			if ( $prag > 0 ) {
-				return $prag;
-			}
-		}
-	}
-
-	return null;
+	$prag = (float) $metoda->min_amount;
+	return $prag > 0 ? $prag : null;
 }
 
 /**
@@ -66,24 +110,11 @@ function farmaceut_iznos_za_prag_dostave(): float {
 	}
 
 	$ukupno = (float) WC()->cart->get_displayed_subtotal();
-	$zone   = WC_Shipping_Zones::get_zones();
-	$zone[] = array(
-		'shipping_methods' => WC_Shipping_Zones::get_zone( 0 ) ? WC_Shipping_Zones::get_zone( 0 )->get_shipping_methods( true ) : array(),
-	);
-
-	foreach ( $zone as $zona ) {
-		$metode = isset( $zona['shipping_methods'] ) ? $zona['shipping_methods'] : array();
-		foreach ( $metode as $metoda ) {
-			if ( ! $metoda instanceof WC_Shipping_Free_Shipping || 'yes' !== $metoda->enabled ) {
-				continue;
-			}
-			if ( 'no' === $metoda->ignore_discounts ) {
-				$ukupno -= (float) WC()->cart->get_discount_total();
-				if ( WC()->cart->display_prices_including_tax() ) {
-					$ukupno -= (float) WC()->cart->get_discount_tax();
-				}
-			}
-			return (float) wc_format_decimal( $ukupno, wc_get_price_decimals() );
+	$metoda = farmaceut_metoda_besplatne_dostave();
+	if ( $metoda && 'no' === $metoda->ignore_discounts ) {
+		$ukupno -= (float) WC()->cart->get_discount_total();
+		if ( WC()->cart->display_prices_including_tax() ) {
+			$ukupno -= (float) WC()->cart->get_discount_tax();
 		}
 	}
 
@@ -93,24 +124,35 @@ function farmaceut_iznos_za_prag_dostave(): float {
 /**
  * Stanje trake besplatne dostave.
  *
- * @return array{prag:float,ukupno:float,ostatak:float,besplatno:bool,postotak:int}|null
+ * @return array{prag:float,ukupno:float,ostatak:float,besplatno:bool,postotak:int,kupon:bool}|null
  */
 function farmaceut_stanje_dostave() {
-	$prag = farmaceut_prag_besplatne_dostave();
-	if ( null === $prag ) {
+	$metoda = farmaceut_metoda_besplatne_dostave();
+	$prag   = farmaceut_prag_besplatne_dostave();
+	if ( ! $metoda || null === $prag ) {
 		return null;
 	}
 
-	$ukupno   = farmaceut_iznos_za_prag_dostave();
-	$ostatak  = max( 0, $prag - $ukupno );
-	$postotak = (int) min( 100, round( ( $ukupno / $prag ) * 100 ) );
+	$ukupno    = farmaceut_iznos_za_prag_dostave();
+	$ostatak   = max( 0, $prag - $ukupno );
+	$postotak  = (int) min( 100, round( ( $ukupno / $prag ) * 100 ) );
+	$kupon     = farmaceut_kupon_daje_dostavu();
+	$iznos_ok  = $ostatak <= 0;
+	$besplatno = $iznos_ok;
+
+	if ( 'either' === $metoda->requires ) {
+		$besplatno = $iznos_ok || $kupon;
+	} elseif ( 'both' === $metoda->requires ) {
+		$besplatno = $iznos_ok && $kupon;
+	}
 
 	return array(
 		'prag'      => $prag,
 		'ukupno'    => $ukupno,
 		'ostatak'   => $ostatak,
-		'besplatno' => $ostatak <= 0,
-		'postotak'  => $postotak,
+		'besplatno' => $besplatno,
+		'postotak'  => $besplatno ? 100 : $postotak,
+		'kupon'     => in_array( $metoda->requires, array( 'either', 'both' ), true ) && ! $kupon,
 	);
 }
 
@@ -144,12 +186,15 @@ function farmaceut_podaci_dodane_stavke(): array {
 		return $prazno;
 	}
 
-	$kolicina = isset( $stavka['quantity'] ) ? (int) $stavka['quantity'] : 1;
-	$linija   = isset( $stavka['line_total'] ) ? (float) $stavka['line_total'] : 0.0;
+	$u_kosarici = isset( $stavka['quantity'] ) ? (int) $stavka['quantity'] : 1;
+	$kolicina   = isset( $GLOBALS['farmaceut_zadnja_kolicina'] ) ? (int) $GLOBALS['farmaceut_zadnja_kolicina'] : $u_kosarici;
+	$kolicina   = max( 1, $kolicina );
+	$linija     = isset( $stavka['line_total'] ) ? (float) $stavka['line_total'] : 0.0;
 	if ( WC()->cart->display_prices_including_tax() ) {
 		$linija += isset( $stavka['line_tax'] ) ? (float) $stavka['line_tax'] : 0.0;
 	}
-	$jedinicna = $kolicina > 0 ? $linija / $kolicina : $linija;
+	$jedinicna = $u_kosarici > 0 ? $linija / $u_kosarici : $linija;
+	$linija    = $jedinicna * $kolicina;
 
 	$varijacija = '';
 	if ( ! empty( $stavka['variation'] ) && is_array( $stavka['variation'] ) ) {
@@ -255,6 +300,12 @@ function farmaceut_ajax_dodaj_u_kosaricu() {
 		$variation_id = $proizvod_id;
 		$proizvod_id  = $proizvod->get_parent_id();
 		$variation    = $proizvod->get_variation_attributes();
+		foreach ( $_POST as $kljuc => $vrijednost ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			if ( ! is_string( $kljuc ) || ! str_starts_with( $kljuc, 'attribute_' ) || ! is_string( $vrijednost ) ) {
+				continue;
+			}
+			$variation[ $kljuc ] = wc_clean( wp_unslash( $vrijednost ) );
+		}
 	}
 
 	$dodano = WC()->cart->add_to_cart( $proizvod_id, $kolicina, $variation_id, $variation );
@@ -315,6 +366,7 @@ function farmaceut_kartica_opcije_podaci( WC_Product_Variable $proizvod ): array
 			'bazna'    => $cijene['bazna_iznos'] ? sprintf( 'Cijena %1$s: %2$s', $cijene['bazna_datum'], wp_strip_all_tags( $cijene['bazna_iznos'] ) ) : '',
 			'zaliha'   => $zaliha['tekst'],
 			'stanje'   => $zaliha['stanje'],
+			'min'      => farmaceut_pdp_min_kolicina( $objekt ),
 			'max'      => farmaceut_pdp_max_kolicina( $objekt ),
 			'dostupna' => ! empty( $varijacija['is_in_stock'] ) && ! empty( $varijacija['is_purchasable'] ),
 		);

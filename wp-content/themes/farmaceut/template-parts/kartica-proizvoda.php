@@ -101,6 +101,7 @@ $farmaceut_naslov_tag   = 'h' . (string) $farmaceut_razina;
 							type="button"
 							data-kartica-dodaj
 							data-proizvod="<?php echo esc_attr( (string) $farmaceut_proizvod->get_id() ); ?>"
+							data-min="<?php echo esc_attr( (string) farmaceut_pdp_min_kolicina( $farmaceut_proizvod ) ); ?>"
 							<?php disabled( ! $farmaceut_moze ); ?>
 						>
 							<span class="kartica-proizvoda__kosarica-krug" aria-hidden="true"><?php farmaceut_ikona( 'shopping-cart-menu.svg', 18, 18 ); ?></span>

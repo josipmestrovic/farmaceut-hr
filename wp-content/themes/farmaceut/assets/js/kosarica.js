@@ -117,7 +117,22 @@
 		var id = varijacija && varijacija.value && varijacija.value !== '0' ? varijacija.value : (proizvod ? proizvod.value : '');
 		tijelo.set('product_id', id);
 		tijelo.set('quantity', kolicina ? kolicina.value : '1');
+		forma.querySelectorAll('[name^="attribute_"]').forEach(function (polje) {
+			if (polje.value) {
+				tijelo.set(polje.name, polje.value);
+			}
+		});
 		return tijelo;
+	}
+
+	function formaZaAjax(forma) {
+		if (!forma || !forma.matches || !forma.matches('form.cart')) {
+			return false;
+		}
+		if (forma.classList.contains('grouped_form') || forma.querySelector('[name^="quantity["]')) {
+			return false;
+		}
+		return Boolean(forma.querySelector('.single_add_to_cart_button'));
 	}
 
 	function zatvoriOpcije() {
@@ -131,17 +146,38 @@
 		}
 	}
 
+	function sveOdabrano() {
+		if (!opcijeStanje || !opcijeStanje.grupe.length) {
+			return false;
+		}
+		return opcijeStanje.grupe.every(function (grupa) {
+			return Boolean(opcijeStanje.odabir['attribute_' + grupa.kljuc]);
+		});
+	}
+
+	function varijacijaOdgovara(varijacija, samoTocno) {
+		return opcijeStanje.grupe.every(function (grupa) {
+			var kljuc = 'attribute_' + grupa.kljuc;
+			var vrijednost = varijacija.atributi[kljuc] || '';
+			if (samoTocno) {
+				return vrijednost === opcijeStanje.odabir[kljuc];
+			}
+			return !vrijednost || vrijednost === opcijeStanje.odabir[kljuc];
+		});
+	}
+
 	function odabranaVarijacija() {
-		if (!opcijeStanje) {
+		if (!sveOdabrano()) {
 			return null;
 		}
+		var tocna = opcijeStanje.varijacije.find(function (varijacija) {
+			return varijacijaOdgovara(varijacija, true);
+		});
+		if (tocna) {
+			return tocna;
+		}
 		return opcijeStanje.varijacije.find(function (varijacija) {
-			return Object.keys(opcijeStanje.odabir).every(function (kljuc) {
-				var vrijednost = varijacija.atributi[kljuc] || '';
-				return !vrijednost || vrijednost === opcijeStanje.odabir[kljuc];
-			}) && Object.keys(opcijeStanje.odabir).every(function (kljuc) {
-				return Boolean(opcijeStanje.odabir[kljuc]);
-			});
+			return varijacijaOdgovara(varijacija, false);
 		}) || null;
 	}
 
@@ -154,6 +190,11 @@
 			return;
 		}
 		var varijacija = odabranaVarijacija();
+		if (varijacija) {
+			var min = varijacija.min ? varijacija.min : 1;
+			var max = varijacija.max ? varijacija.max : 10;
+			opcijeStanje.kolicina = Math.max(min, Math.min(max, opcijeStanje.kolicina));
+		}
 		tijelo.querySelectorAll('[data-opcija-cip]').forEach(function (cip) {
 			var kljuc = 'attribute_' + cip.getAttribute('data-atribut');
 			var vrijednost = cip.getAttribute('data-vrijednost');
@@ -344,7 +385,7 @@
 			dogadaj.preventDefault();
 			var tijelo = new URLSearchParams();
 			tijelo.set('product_id', dodajGumb.getAttribute('data-proizvod') || '');
-			tijelo.set('quantity', '1');
+			tijelo.set('quantity', dodajGumb.getAttribute('data-min') || '1');
 			dodaj(tijelo, dodajGumb);
 		}
 		if (opcijeGumb && !opcijeGumb.disabled) {
@@ -366,7 +407,9 @@
 			osvjeziOpcije();
 		}
 		if (dogadaj.target.closest('[data-opcija-manje]') && opcijeStanje) {
-			opcijeStanje.kolicina = Math.max(1, opcijeStanje.kolicina - 1);
+			var odabranaMin = odabranaVarijacija();
+			var min = odabranaMin && odabranaMin.min ? odabranaMin.min : 1;
+			opcijeStanje.kolicina = Math.max(min, opcijeStanje.kolicina - 1);
 			osvjeziOpcije();
 		}
 		if (dogadaj.target.closest('[data-opcija-vise]') && opcijeStanje) {
@@ -383,6 +426,9 @@
 			var zahtjev = new URLSearchParams();
 			zahtjev.set('product_id', String(odabrana.id));
 			zahtjev.set('quantity', String(opcijeStanje.kolicina));
+			Object.keys(opcijeStanje.odabir).forEach(function (kljuc) {
+				zahtjev.set(kljuc, opcijeStanje.odabir[kljuc]);
+			});
 			dodaj(zahtjev, dogadaj.target.closest('[data-opcija-dodaj]')).then(function (podaci) {
 				if (podaci && !podaci.error) {
 					zatvoriOpcije();
@@ -394,7 +440,7 @@
 
 	document.addEventListener('submit', function (dogadaj) {
 		var forma = dogadaj.target;
-		if (!forma || !forma.matches || !forma.matches('form.cart')) {
+		if (!formaZaAjax(forma)) {
 			return;
 		}
 		dogadaj.preventDefault();

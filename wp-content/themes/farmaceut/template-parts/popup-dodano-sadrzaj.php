@@ -47,6 +47,13 @@ $farmaceut_naziv   = isset( $farmaceut_stavka['naziv'] ) ? (string) $farmaceut_s
 				<span><?php esc_html_e( 'Tvoja narudžba prelazi', 'farmaceut' ); ?></span>
 				<strong><?php echo wp_kses_post( wc_price( (float) $farmaceut_dostava['prag'] ) ); ?></strong>
 			</p>
+		<?php elseif ( ! empty( $farmaceut_dostava['kupon'] ) && (float) $farmaceut_dostava['ostatak'] <= 0 ) : ?>
+			<p class="dodano-dostava__poruka">
+				<span><?php esc_html_e( 'Za besplatnu dostavu potreban je kupon.', 'farmaceut' ); ?></span>
+			</p>
+			<div class="dodano-dostava__traka" aria-hidden="true">
+				<span class="dodano-dostava__ispuna dodano-dostava__ispuna--puna"></span>
+			</div>
 		<?php else : ?>
 			<p class="dodano-dostava__poruka">
 				<span><?php esc_html_e( 'Još samo', 'farmaceut' ); ?></span>
