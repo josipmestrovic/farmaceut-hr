@@ -1,0 +1,389 @@
+.woocommerce-checkout #main {
+	padding-bottom: var(--razmak-400);
+}
+
+.blagajna [hidden] {
+	display: none;
+}
+
+.woocommerce-checkout .unos__sadrzaj,
+.woocommerce-checkout .unos {
+	max-width: none;
+}
+
+.blagajna {
+	width: 100%;
+	max-width: var(--blagajna-sirina);
+	margin: 0 auto;
+	padding: var(--razmak-250) var(--razmak-250) var(--razmak-400);
+}
+
+.blagajna__naslov {
+	margin: 0 0 var(--razmak-300);
+	color: var(--boja-tekst-headings);
+	font-family: var(--tekst-desktop-h1-family);
+	font-size: var(--tekst-desktop-h1-size);
+	font-weight: var(--tekst-desktop-h1-weight);
+	line-height: var(--tekst-desktop-h1-line-height);
+	text-align: center;
+}
+
+.blagajna__forma {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-300);
+}
+
+.blagajna__sazetak {
+	display: none;
+}
+
+.blagajna-sekcija {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-250);
+	padding-top: var(--razmak-300);
+	border-top: var(--razmak-200) solid var(--boja-gray-150);
+}
+
+.blagajna-sekcija__zaglavlje,
+.blagajna-proizvodi-red,
+.blagajna-cijena-red,
+.blagajna-sazetak__red,
+.blagajna-sazetak__ukupno,
+.blagajna-kupon,
+.blagajna-stavka,
+.blagajna-stavka__kolicina {
+	display: flex;
+	align-items: center;
+}
+
+.blagajna-sekcija__zaglavlje,
+.blagajna-proizvodi-red,
+.blagajna-cijena-red,
+.blagajna-sazetak__red,
+.blagajna-sazetak__ukupno {
+	justify-content: space-between;
+	gap: var(--razmak-150);
+}
+
+.blagajna-sekcija__zaglavlje {
+	flex-wrap: wrap;
+}
+
+.blagajna-sekcija__naslov,
+.blagajna-sazetak__naslov {
+	margin: 0;
+	color: var(--boja-tekst-headings);
+	font-family: var(--tekst-mobile-h4-family);
+	font-size: var(--tekst-mobile-h4-size);
+	font-weight: var(--tekst-mobile-h4-weight);
+	line-height: var(--tekst-mobile-h4-line-height);
+}
+
+.blagajna-sekcija__crta {
+	width: var(--rub-1);
+	height: var(--razmak-300);
+	background: var(--boja-gray-200);
+}
+
+.blagajna-sekcija__pomoc,
+.blagajna-polje__pomoc,
+.blagajna-naplata-pomoc,
+.blagajna-uvjeti,
+.blagajna-stavka__jedinicna {
+	margin: 0;
+	color: var(--boja-podrska);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	font-weight: var(--tekst-mobile-pxs-regular-weight);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
+}
+
+.blagajna-polje__pomoc {
+	display: block;
+	margin-top: var(--razmak-100);
+	margin-left: 0;
+}
+
+.blagajna-naplata-pomoc a,
+.blagajna-uvjeti a,
+.blagajna-prijava__zaboravljena a {
+	color: var(--boja-blue-600);
+}
+
+.blagajna-red {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: var(--razmak-150);
+}
+
+.blagajna-red--posta {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.blagajna-kvacica {
+	display: flex;
+	align-items: center;
+	gap: var(--razmak-100);
+	min-height: var(--dodir-44);
+}
+
+.blagajna-kvacica input {
+	width: var(--razmak-300);
+	height: var(--razmak-300);
+	accent-color: var(--boja-green-dark-800);
+}
+
+.blagajna-opcija {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--razmak-150);
+	width: 100%;
+	padding: var(--razmak-200) var(--razmak-150);
+	border: var(--rub-1) solid var(--boja-gray-200);
+	border-radius: var(--radius-lg);
+	background: var(--pozadina-blagajna-opcija);
+}
+
+.blagajna-opcija--odabrana {
+	border-width: var(--rub-3);
+	border-color: var(--boja-green-dark-600);
+}
+
+.blagajna-opcija__tijelo {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+}
+
+.blagajna-opcija__naziv,
+.blagajna-opcija__cijena,
+.blagajna-stavka__naziv,
+.blagajna-stavka__cijena,
+.blagajna-sazetak__ukupno strong,
+.blagajna-cijena-red__iznos strong {
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-p-medium-family);
+	font-size: var(--tekst-mobile-p-medium-size);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+	line-height: var(--tekst-mobile-p-medium-line-height);
+}
+
+.blagajna-opcija__rok {
+	color: var(--boja-green-dark-700);
+	font-family: var(--tekst-mobile-ps-medium-family);
+	font-size: var(--tekst-mobile-ps-medium-size);
+	font-weight: var(--tekst-mobile-ps-medium-weight);
+	line-height: var(--tekst-mobile-ps-medium-line-height);
+}
+
+.blagajna-paketomat {
+	grid-column: 1 / -1;
+	width: 100%;
+}
+
+.blagajna-dostava,
+.blagajna-placanje__popis,
+.blagajna-info,
+.blagajna-popup,
+.blagajna-prijava {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+}
+
+.blagajna-placanje__popis {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.blagajna-placanje__stavka--onemogucena .blagajna-opcija {
+	color: var(--boja-tekst-muted);
+	background: var(--boja-gray-200);
+}
+
+.blagajna-info__naslov {
+	margin: 0;
+	font-family: var(--tekst-mobile-p-medium-family);
+	font-size: var(--tekst-mobile-p-medium-size);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.blagajna-info__blok {
+	margin: 0;
+	padding: var(--razmak-200) var(--razmak-300);
+	border-radius: var(--radius-md);
+	background: var(--pozadina-blagajna-opcija);
+}
+
+.blagajna-info__blok--zeleno {
+	background: var(--pozadina-blagajna-obavijest);
+}
+
+.blagajna-info__blok--rok {
+	background: var(--pozadina-blagajna-rok);
+}
+
+.blagajna-kupon {
+	flex-wrap: wrap;
+	gap: var(--razmak-150);
+}
+
+.blagajna-kupon .polje__unos {
+	flex: 1;
+}
+
+.blagajna-kupon__greska,
+.blagajna-prijava__greska,
+.blagajna-polje--greska .polje__unos {
+	color: var(--boja-red-700);
+}
+
+.blagajna-polje--greska .polje__unos {
+	border-color: var(--boja-red-700);
+}
+
+.blagajna-proizvodi-red__slike {
+	display: flex;
+	gap: var(--razmak-100);
+}
+
+.blagajna-proizvodi-red__slika,
+.blagajna-stavka__slika {
+	display: block;
+	flex: 0 0 var(--blagajna-slika);
+	width: var(--blagajna-slika);
+	height: var(--blagajna-slika);
+	overflow: hidden;
+}
+
+.blagajna-proizvodi-red__slika img,
+.blagajna-stavka__slika img {
+	width: var(--blagajna-slika);
+	height: var(--blagajna-slika);
+	object-fit: contain;
+}
+
+.blagajna-posalji {
+	position: absolute;
+	left: var(--pomak-skriven);
+	width: var(--rub-1);
+	min-width: var(--rub-1);
+	max-width: var(--rub-1);
+	height: var(--rub-1);
+	overflow: hidden;
+}
+
+.blagajna-ikona,
+.blagajna-detalji,
+.blagajna-stavka__kolicina button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--dodir-44);
+	min-height: var(--dodir-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.blagajna-ikona__krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--razmak-350);
+	height: var(--razmak-350);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-150);
+}
+
+.blagajna-cijena-red__iznos,
+.blagajna-sazetak__red,
+.blagajna-sazetak__ukupno,
+.blagajna-stavka__naziv,
+.blagajna-stavka__jedinicna,
+.blagajna-stavka__cijena,
+.blagajna-prijava__zaboravljena {
+	margin: 0;
+}
+
+.blagajna-sazetak__red > span:first-child {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--razmak-100);
+}
+
+.blagajna-sazetak__red--popust {
+	padding: var(--razmak-100) var(--razmak-150);
+	border-radius: var(--radius-md);
+	background: var(--pozadina-kosarica-popust);
+}
+
+.blagajna-sazetak__gumb,
+.blagajna-potvrda-mob__gumb,
+.blagajna-prijava .gumb,
+.blagajna-popup .gumb {
+	width: 100%;
+}
+
+.blagajna-stavka {
+	align-items: flex-start;
+	gap: var(--razmak-150);
+}
+
+.blagajna-stavka__podaci {
+	flex: 1;
+}
+
+.blagajna-stavka__kolicina {
+	gap: var(--razmak-100);
+}
+
+.blagajna-novcanik__naslov {
+	margin: var(--razmak-250) 0 0;
+	color: var(--boja-podrska);
+}
+
+.blagajna-polje.woocommerce-invalid .polje__unos,
+.blagajna .woocommerce-invalid input,
+.blagajna .woocommerce-invalid select {
+	border-color: var(--boja-red-700);
+}
+
+@media (width >= 1024px) {
+	.blagajna__naslov.screen-reader-text {
+		position: static;
+		left: auto;
+		width: auto;
+		height: auto;
+		margin: 0 0 var(--razmak-300);
+		overflow: visible;
+	}
+
+	.blagajna__forma {
+		display: grid;
+		grid-template-columns: minmax(0, var(--blagajna-stupac)) minmax(0, var(--blagajna-stupac));
+		gap: var(--razmak-400);
+		align-items: start;
+	}
+
+	.blagajna-sazetak-mob,
+	.blagajna-potvrda-mob {
+		display: none;
+	}
+
+	.blagajna__sazetak {
+		display: block;
+		position: sticky;
+		top: var(--razmak-300);
+	}
+
+	.blagajna-sekcija--kontakt {
+		border-top: 0;
+		padding-top: 0;
+	}
+}

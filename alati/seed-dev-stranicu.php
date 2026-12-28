@@ -363,6 +363,38 @@ if ( $farmaceut_dev_zona ) {
 			)
 		);
 	}
+
+	$farmaceut_dev_naslovi = array();
+	foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
+		$farmaceut_dev_naslovi[] = $farmaceut_dev_metoda->get_title();
+	}
+	$farmaceut_dev_stope = array(
+		'GLS dostava na adresu' => '5.50',
+		'GLS paketomat'         => '2.50',
+	);
+	foreach ( $farmaceut_dev_stope as $farmaceut_dev_naslov => $farmaceut_dev_cijena ) {
+		if ( in_array( $farmaceut_dev_naslov, $farmaceut_dev_naslovi, true ) ) {
+			continue;
+		}
+		$farmaceut_dev_instanca = $farmaceut_dev_zona->add_shipping_method( 'flat_rate' );
+		update_option(
+			'woocommerce_flat_rate_' . $farmaceut_dev_instanca . '_settings',
+			array(
+				'title'      => $farmaceut_dev_naslov,
+				'tax_status' => 'taxable',
+				'cost'       => $farmaceut_dev_cijena,
+			)
+		);
+	}
+}
+
+foreach ( array( 'cod', 'bacs' ) as $farmaceut_dev_placanje ) {
+	$farmaceut_dev_opcija = get_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', array() );
+	if ( ! is_array( $farmaceut_dev_opcija ) ) {
+		$farmaceut_dev_opcija = array();
+	}
+	$farmaceut_dev_opcija['enabled'] = 'yes';
+	update_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', $farmaceut_dev_opcija );
 }
 
 echo "Seed je gotov: 4 kategorije, jednostavni i varijabilni proizvodi, akcija, bez zalihe i niska zaliha.\n";
