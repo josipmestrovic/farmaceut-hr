@@ -1,0 +1,12 @@
+{
+  "user": "ubuntu",
+  "baseInstall": "if [ -f alati/cloud-osnova.sh ]; then bash alati/cloud-osnova.sh; elif [ -f /workspace/alati/cloud-osnova.sh ]; then bash /workspace/alati/cloud-osnova.sh; elif [ -f /agent/repos/farmaceut-hr/alati/cloud-osnova.sh ]; then bash /agent/repos/farmaceut-hr/alati/cloud-osnova.sh; else echo 'Nedostaje alati/cloud-osnova.sh' >&2; exit 1; fi",
+  "install": "if [ -f alati/cloud-instalacija.sh ]; then bash alati/cloud-instalacija.sh; elif [ -f /workspace/alati/cloud-instalacija.sh ]; then bash /workspace/alati/cloud-instalacija.sh; elif [ -f /agent/repos/farmaceut-hr/alati/cloud-instalacija.sh ]; then bash /agent/repos/farmaceut-hr/alati/cloud-instalacija.sh; else echo 'Nedostaje alati/cloud-instalacija.sh' >&2; exit 1; fi",
+  "start": "if [ -f alati/cloud-start.sh ]; then bash alati/cloud-start.sh; elif [ -f /workspace/alati/cloud-start.sh ]; then bash /workspace/alati/cloud-start.sh; elif [ -f /agent/repos/farmaceut-hr/alati/cloud-start.sh ]; then bash /agent/repos/farmaceut-hr/alati/cloud-start.sh; else echo 'Nedostaje alati/cloud-start.sh' >&2; exit 1; fi",
+  "ports": [
+    {
+      "name": "wordpress-dev",
+      "port": 8080
+    }
+  ]
+}

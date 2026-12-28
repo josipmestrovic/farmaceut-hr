@@ -7,6 +7,11 @@
 
 !/README.md
 
+# Cloud okruženje i alati za lokalni razvoj
+!/.cursor/
+!/alati/
+/alati/screenshot/node_modules/
+
 # Dokumentacija projekta
 !/docs/
 

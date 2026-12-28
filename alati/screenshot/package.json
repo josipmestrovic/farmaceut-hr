@@ -1,0 +1,9 @@
+{
+  "name": "farmaceut-screenshot",
+  "private": true,
+  "type": "module",
+  "description": "Snimke zaslona lokalne razvojne stranice",
+  "dependencies": {
+    "playwright": "1.66.1"
+  }
+}
