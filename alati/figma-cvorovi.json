@@ -1,0 +1,1407 @@
+{
+  "fileKey": "ltZ6rvmG0z2bUh4gHAb6QG",
+  "checked": "2026-12-28",
+  "tool": "Figma MCP get_metadata",
+  "nodes": {
+    "0:1": {
+      "name": "Design",
+      "tag": "canvas",
+      "source": "design.xml"
+    },
+    "1810:31771": {
+      "name": "Development",
+      "tag": "canvas",
+      "source": "development.xml"
+    },
+    "1:19848": {
+      "name": "Branding / Design System",
+      "tag": "canvas",
+      "source": "branding.xml"
+    },
+    "1:54": {
+      "name": "Wireframes",
+      "tag": "canvas",
+      "source": "wireframes.xml"
+    },
+    "1155:13456": {
+      "name": "Strategy and Improvements",
+      "tag": "canvas",
+      "source": "strategy.xml"
+    },
+    "1149:13449": {
+      "name": "Emails",
+      "tag": "canvas",
+      "source": "emails.xml"
+    },
+    "571:3017": {
+      "name": "Typography",
+      "tag": "section",
+      "source": "design.xml"
+    },
+    "571:3416": {
+      "name": "Colors",
+      "tag": "section",
+      "source": "colors.xml"
+    },
+    "571:3459": {
+      "name": "Logotype",
+      "tag": "section",
+      "source": "design.xml"
+    },
+    "571:3013": {
+      "name": "Elements",
+      "tag": "section",
+      "source": "design.xml"
+    },
+    "571:3014": {
+      "name": "Patterns",
+      "tag": "section",
+      "source": "design.xml"
+    },
+    "571:3015": {
+      "name": "Sections",
+      "tag": "section",
+      "source": "design.xml"
+    },
+    "571:3016": {
+      "name": "Overlays",
+      "tag": "section",
+      "source": "design.xml"
+    },
+    "1627:33658": {
+      "name": "Typography",
+      "tag": "section",
+      "source": "branding.xml"
+    },
+    "1627:33691": {
+      "name": "Colors",
+      "tag": "section",
+      "source": "branding.xml"
+    },
+    "1627:33778": {
+      "name": "Logotype",
+      "tag": "section",
+      "source": "branding.xml"
+    },
+    "570:2987": {
+      "name": "Foundations",
+      "tag": "text",
+      "source": "design.xml"
+    },
+    "570:2989": {
+      "name": "Components",
+      "tag": "text",
+      "source": "design.xml"
+    },
+    "10:487": {
+      "name": "Homepage / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1028:14246": {
+      "name": "Homepage / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "236:4053": {
+      "name": "Category / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1332:14904": {
+      "name": "Category / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "928:11507": {
+      "name": "Search Results / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1352:24955": {
+      "name": "Search Results / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1678:61839": {
+      "name": "Single Brand / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1678:61879": {
+      "name": "Single Brand / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "659:5380": {
+      "name": "Brands / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1364:30068": {
+      "name": "Brands / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "646:4001": {
+      "name": "Bestsellers / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1352:27638": {
+      "name": "Bestsellers / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2188:48992": {
+      "name": "Discounted Products / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2188:49037": {
+      "name": "Discounted Products / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "146:8809": {
+      "name": "Single Product / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1289:14461": {
+      "name": "Single Product / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "669:6265": {
+      "name": "Wishlist / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1380:15516": {
+      "name": "Wishlist / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "691:8492": {
+      "name": "Cart / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1380:15908": {
+      "name": "Cart / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "715:6416": {
+      "name": "Checkout / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1392:17122": {
+      "name": "Checkout / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1908:76634": {
+      "name": "Order Confirmation - Success / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1958:33958": {
+      "name": "Order Confirmation - Success / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2064:59322": {
+      "name": " Order Confirmation - Fail / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2064:59359": {
+      "name": "Order Confirmation - Fail / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2349:41533": {
+      "name": "Order Confirmation - Bank Transfer / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2349:41568": {
+      "name": "Order Confirmation - Bank Transfer / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "797:9079": {
+      "name": "Login / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1399:18893": {
+      "name": "Login / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "797:10140": {
+      "name": "User Account / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1399:19665": {
+      "name": "User Account / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "797:10756": {
+      "name": "User Account - Orders / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1409:16558": {
+      "name": "User Account - Orders / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "821:5650": {
+      "name": "User Account - Single Order / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1414:17261": {
+      "name": "User Account - Single Order / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "828:6007": {
+      "name": "User Account - Promotions / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1414:18433": {
+      "name": "User Account - Promotions / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "839:6102": {
+      "name": "User Account - Addresses / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1414:19355": {
+      "name": "User Account - Addresses / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "965:10731": {
+      "name": "User Account - Edit Address / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1414:19631": {
+      "name": "User Account - Edit Address / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "965:11050": {
+      "name": "User Account - Saved Payment Options / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1424:18342": {
+      "name": "User Account - Saved Payment Options / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "970:12202": {
+      "name": "User Account - Account Details / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1424:18717": {
+      "name": "User Account - Account Details / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "839:7441": {
+      "name": "Error 404 / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1437:17658": {
+      "name": "Error 404 / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "839:7774": {
+      "name": "Text Content Page / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1526:25557": {
+      "name": "Text Content Page / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "843:8568": {
+      "name": "About Us / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1526:25902": {
+      "name": "About Us / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "843:9711": {
+      "name": "Contact / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1526:26532": {
+      "name": "Contact / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "843:10558": {
+      "name": "Suggestions / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1526:27187": {
+      "name": "Suggestions / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "843:10974": {
+      "name": "Support Hub / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1537:27694": {
+      "name": "Support Hub / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2485:44280": {
+      "name": "Text Content Page / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2188:48485": {
+      "name": "Sticky Footer / Single Product",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2188:48773": {
+      "name": "Sticky Footer / Single Product - Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2216:39846": {
+      "name": "Sticky Footer / Cart",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2244:56859": {
+      "name": "Product Grid Element Annotation",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "864:11805": {
+      "name": "Na čekanju",
+      "tag": "text",
+      "source": "design.xml"
+    },
+    "545:2610": {
+      "name": "Popup / Write Review",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1545:29010": {
+      "name": "Popup / Single Product Reviews",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1545:29616": {
+      "name": "Popup / Single Product Reviews / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2183:47182": {
+      "name": "Popup / Breadcrumb",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2064:49118": {
+      "name": "Popup / Remove Wishlist Products",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "669:6735": {
+      "name": "Popup / Wishlist Callout",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2201:38761": {
+      "name": "Popup / Cart Details",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1063:14971": {
+      "name": "Popup / Remove Cart Products",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2064:49227": {
+      "name": "Popup / Promo Code",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2064:59109": {
+      "name": "Popup / Promo Code / Sucess",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2201:38459": {
+      "name": "Popup / Cart Callout",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2129:34670": {
+      "name": "Popup / Checkout Products",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2201:39696": {
+      "name": "Popup / Checkout Products / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1100:12411": {
+      "name": "Popup / Checkout Cash Payment",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2201:39379": {
+      "name": "Popup / Login Form",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "715:6827": {
+      "name": "Popup / Checkout Details",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1971:38065": {
+      "name": "Popup / Promotion Information",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1975:38427": {
+      "name": "Popup / Addresses Callout",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1975:38734": {
+      "name": "Popup / Add New Card",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1975:38609": {
+      "name": "Popup / Payments Callout",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "970:12582": {
+      "name": "Popup / Delete Saved Card",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1714:29396": {
+      "name": "Popup / Account Details Callout",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "944:10118": {
+      "name": "Popup / Checkout Exit",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1967:35708": {
+      "name": "Popup / Login",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "430:3128": {
+      "name": "Popup / Search Focus",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "460:4054": {
+      "name": "Popup / Search Typing",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "545:2671": {
+      "name": "Popup / Added to Cart",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2188:48941": {
+      "name": "Popup / Added to Cart / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "236:6150": {
+      "name": "Popup / Sort Product",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "465:4361": {
+      "name": "Popup / Quantity Picker ",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "556:2823": {
+      "name": "Popup / Choose Product Options",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "303:8821": {
+      "name": "Popup / Filtering",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "397:3990": {
+      "name": "Popup / Filtering Open",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "430:2626": {
+      "name": "Menu / Logged In / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "999:11497": {
+      "name": "Menu / Logged Off / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1240:13634": {
+      "name": "Menu / Open Category / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1545:29680": {
+      "name": "Dropdown / Sort Product / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1557:31025": {
+      "name": "Dropdown / Quantity Picker / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1557:29795": {
+      "name": "Dropdown / Search Typing / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1557:29751": {
+      "name": "Dropdown / Search Focus / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1177:13573": {
+      "name": "Dropdown / Support  / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1177:13655": {
+      "name": "Dropdown / Account /  Logged In  / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1199:13035": {
+      "name": "Dropdown / Account / Logged Off  / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1270:18689": {
+      "name": "Mega Menu / Categories / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1270:18789": {
+      "name": "Mega Menu / Brands / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1270:18889": {
+      "name": "Mega Menu / Goals  / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "28:589": {
+      "name": "Button",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "55:497": {
+      "name": "Chip",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "55:502": {
+      "name": "Label",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "168:10909": {
+      "name": "Icon Button",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "297:2123": {
+      "name": "Radio Button",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "305:2158": {
+      "name": "Switch",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "337:2401": {
+      "name": "Checkbox",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "556:2972": {
+      "name": "Author Avatar",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "610:2616": {
+      "name": "Avatar",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "637:2663": {
+      "name": "Progress Bar",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "646:3402": {
+      "name": "Divider",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "651:2731": {
+      "name": "_Divider Thin Shades",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "651:2732": {
+      "name": "_Divider Thick Shades",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "746:4993": {
+      "name": "Input Field",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "832:11764": {
+      "name": "_Label Types / Order Status",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "832:11768": {
+      "name": "_Label Types / Stock Status",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "832:11772": {
+      "name": "_Label Types / Product Info",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "832:11775": {
+      "name": "_Label Types / Other",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "918:8013": {
+      "name": "Breadcrumb",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "944:10174": {
+      "name": "Badge",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1441:18506": {
+      "name": "Carousel Arrow",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1272:19108": {
+      "name": "Logotype - Full - Horizontal",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "174:1481": {
+      "name": "Variant Selector / Product Type",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "181:1494": {
+      "name": "Variant Selector / Size",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "209:1867": {
+      "name": "Accordion",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "236:6552": {
+      "name": "Product Card",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "308:2163": {
+      "name": "Filter Accordion Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "346:2307": {
+      "name": "Search Input",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "368:2300": {
+      "name": "Checkbox Row",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "465:4600": {
+      "name": "Quantity Selector",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "480:2540": {
+      "name": "AI Summary Accordion",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "58:646": {
+      "name": "Star Rating",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "637:2756": {
+      "name": "Category Card",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "671:3454": {
+      "name": "Brand List Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "669:6713": {
+      "name": "Callout",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "769:5020": {
+      "name": "Message Block",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "800:5391": {
+      "name": "Button / Social sign-in",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "847:7515": {
+      "name": "SupportAccordion",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "947:9782": {
+      "name": "Shipping Progress Bar",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "944:10431": {
+      "name": "Mobile Menu Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "954:11640": {
+      "name": "Order Card",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "968:10094": {
+      "name": "User Account Page Header",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "954:12326": {
+      "name": "Reward History",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1240:14091": {
+      "name": "Overlay Header",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1449:17973": {
+      "name": "CategoryCard / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1506:23039": {
+      "name": "User Account Menu",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1512:22372": {
+      "name": "Order Card / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "991:10697": {
+      "name": "Search Result",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1177:13365": {
+      "name": "Main Menu Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1177:13400": {
+      "name": "Main Menu Item / With Icon",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1240:13497": {
+      "name": "Menu Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1266:13479": {
+      "name": "Mega Menu Special Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1268:13437": {
+      "name": "Category Column Header",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1276:13604": {
+      "name": "Menu Special Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1486:21600": {
+      "name": "Cart Item / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "681:3816": {
+      "name": "Wishlist Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "717:4476": {
+      "name": "Cart Item",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1633:41243": {
+      "name": "Carousel Controls",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1682:64571": {
+      "name": "Rating star buttons",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1814:32022": {
+      "name": "Breadcrumb Trail / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1849:73822": {
+      "name": "Bank Transfer Option",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1849:73842": {
+      "name": "Cash on Delivery Option",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1849:73922": {
+      "name": "Card Payment Option",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1849:74645": {
+      "name": "Home Delivery Option",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1849:74702": {
+      "name": "Parcel Locker Delivery Option",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1881:75144": {
+      "name": "Coupon Code Checkbox",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1881:75550": {
+      "name": "Checkout Note",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1881:75748": {
+      "name": "Create Account Checkbox",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1966:35119": {
+      "name": "Shipping Info",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2064:49263": {
+      "name": "Email Optin Form",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1881:76090": {
+      "name": "Billing Adress Checkbox",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2207:38360": {
+      "name": "Newsletter Block",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2244:44552": {
+      "name": "Footer Newsletter Block",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "146:10354": {
+      "name": "Header / Mobile",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1505:21833": {
+      "name": "Header / Desktop",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "1218:12972": {
+      "name": "Section Header",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "2502:45728": {
+      "name": "Frame 4612",
+      "tag": "frame",
+      "source": "design.xml"
+    },
+    "59:769": {
+      "name": "Rating Star",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "303:9094": {
+      "name": "Scroll Bar",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "944:10450": {
+      "name": "Simple Elipse",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "78:2297": {
+      "name": "Blog Post Card",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "70:562": {
+      "name": "Feature Item",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "78:2414": {
+      "name": "Forum Post Card",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "236:2417": {
+      "name": "Product Review Headline",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "236:2416": {
+      "name": "Single Product Review",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "236:2852": {
+      "name": "Payment Methods and Cards",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "399:2240": {
+      "name": "Price Filter",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "441:2370": {
+      "name": "Icon and Text",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "504:5285": {
+      "name": "See All Card",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "843:10232": {
+      "name": "Contact Information",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "926:11085": {
+      "name": "Filter Button",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "926:11086": {
+      "name": "Sort Button",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "928:12188": {
+      "name": "Product Card/Filter Results - Divider",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "944:10261": {
+      "name": "Cart Image Group",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "965:10641": {
+      "name": "Address Form",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "954:12038": {
+      "name": "Leave Review Card",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "954:12178": {
+      "name": "Leave Review Header",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "965:11244": {
+      "name": "Saved Payment Method",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "970:11758": {
+      "name": "Credit Card Input",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1050:14489": {
+      "name": "Payment Icons Block",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1075:12613": {
+      "name": "Data List",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "2025:34831": {
+      "name": "Cart Item/Recently Viewed",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "999:11303": {
+      "name": "Checkout Line Item",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "2201:40090": {
+      "name": "Checkout Line Item - Desktop",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "928:12423": {
+      "name": "Product Grid / Bestsellers",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "928:12436": {
+      "name": "Section Header / Bestsellers",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1648:42033": {
+      "name": "Purchase Benefits and Expert Block",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1648:42196": {
+      "name": "Expert Review Block",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1648:42197": {
+      "name": "Brand Information Block",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1648:42150": {
+      "name": "Expert Profile",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1682:64494": {
+      "name": "Reward Credit Balance",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "2183:47410": {
+      "name": "Toast",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "121:1363": {
+      "name": "Footer / Mobile",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1441:19177": {
+      "name": "Footer / Desktop",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "901:8970": {
+      "name": "Blog Post Carousel / Mobile",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "901:9112": {
+      "name": "Forum Post Carousel",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "901:7597": {
+      "name": "Product Carousel / Mobile",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1470:23468": {
+      "name": "Blog Post Carousel / Desktop",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1470:23467": {
+      "name": "Forum Post Carousel / Desktop",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "1452:19956": {
+      "name": "Product Carousel / Desktop",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "637:3177": {
+      "name": "Category Card Grid / Mobile",
+      "tag": "symbol",
+      "source": "design.xml"
+    },
+    "2254:41507": {
+      "name": "General Handoff Notes",
+      "tag": "frame",
+      "source": "development.xml"
+    },
+    "2254:41509": {
+      "name": "handoff_document",
+      "tag": "frame",
+      "source": "development.xml"
+    },
+    "1810:31785": {
+      "name": "Developoment - To Do",
+      "tag": "frame",
+      "source": "development.xml"
+    },
+    "1627:33837": {
+      "name": "Ideas for improvements",
+      "tag": "section",
+      "source": "strategy.xml"
+    },
+    "1627:33839": {
+      "name": "Workload Delegation",
+      "tag": "section",
+      "source": "strategy.xml"
+    },
+    "1:1036": {
+      "name": "Sitemap",
+      "tag": "frame",
+      "source": "wireframes.xml"
+    },
+    "2322:41426": {
+      "name": "Processing Order - Credit Card / Digital Wallets",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2458:1279": {
+      "name": "Processing Order - Credit Card / Digtal Wallets - Admin",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2458:43908": {
+      "name": "Product Reviews Approval",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2446:43864": {
+      "name": "Customer Note",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2424:43299": {
+      "name": "Order Competed",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2421:43111": {
+      "name": "Processing Order - Cash On Delivery",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2417:42562": {
+      "name": "Order On-Hold",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2421:42927": {
+      "name": "Processing Order - Bank Transfer",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2426:43492": {
+      "name": "Order Cancelled",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2429:43906": {
+      "name": "Refunded Order",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2436:547": {
+      "name": "New Account",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2436:43268": {
+      "name": "Reset Password",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2436:43365": {
+      "name": "Email Address Confirmation - User Account",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2436:43454": {
+      "name": "Email Address Confirmation - Newsletter",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2436:43540": {
+      "name": "Call For Product Review",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2436:43732": {
+      "name": "Product Review Confirmation",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2426:43687": {
+      "name": "Order On-Hold - Reminder",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2462:1389": {
+      "name": "Email Footer",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2458:1522": {
+      "name": "Order Cancelled - Admin",
+      "tag": "frame",
+      "source": "emails.xml"
+    },
+    "2494:44377": {
+      "name": "Support Files",
+      "tag": "section",
+      "source": "emails.xml"
+    },
+    "2477:1622": {
+      "name": "Email Header",
+      "tag": "symbol",
+      "source": "emails.xml"
+    },
+    "2465:44132": {
+      "name": "Addresses",
+      "tag": "symbol",
+      "source": "emails.xml"
+    },
+    "2465:44226": {
+      "name": "Bank Transfer Info",
+      "tag": "symbol",
+      "source": "emails.xml"
+    },
+    "2467:1490": {
+      "name": "Customer Support",
+      "tag": "symbol",
+      "source": "emails.xml"
+    },
+    "2478:1658": {
+      "name": "Order note",
+      "tag": "symbol",
+      "source": "emails.xml"
+    }
+  }
+}

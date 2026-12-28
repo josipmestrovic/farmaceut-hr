@@ -14,17 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 
-	public const META_CIJENA     = '_farmaceut_bazna_cijena';
-	public const META_DATUM      = '_farmaceut_bazna_datum';
-	public const META_OSNOVA     = '_farmaceut_bazna_osnova';
-	public const META_POTVRDENO  = '_farmaceut_bazna_potvrdeno';
-	public const META_IZVOR      = '_farmaceut_bazna_izvor';
-	public const META_REVIZIJA   = '_farmaceut_bazna_revizija';
+	public const META_CIJENA    = '_farmaceut_bazna_cijena';
+	public const META_DATUM     = '_farmaceut_bazna_datum';
+	public const META_OSNOVA    = '_farmaceut_bazna_osnova';
+	public const META_POTVRDENO = '_farmaceut_bazna_potvrdeno';
+	public const META_IZVOR     = '_farmaceut_bazna_izvor';
+	public const META_REVIZIJA  = '_farmaceut_bazna_revizija';
 
-	public const OSNOVA_2025          = 'osnova_2025';
-	public const OSNOVA_2026          = 'osnova_2026';
-	public const OSNOVA_PRVA_PONUDA   = 'prva_ponuda';
-	public const OSNOVA_AKCIJA        = 'akcija_referenca';
+	public const OSNOVA_2025        = 'osnova_2025';
+	public const OSNOVA_2026        = 'osnova_2026';
+	public const OSNOVA_PRVA_PONUDA = 'prva_ponuda';
+	public const OSNOVA_AKCIJA      = 'akcija_referenca';
 
 	public const DATUM_2025 = '2025-05-02';
 	public const DATUM_2026 = '2026-09-10';
@@ -141,11 +141,11 @@ class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 		}
 
 		return array(
-			'cijena'     => $cijena,
-			'datum'      => $datum,
-			'osnova'     => $osnova,
-			'potvrdeno'  => 'yes' === $proizvod->get_meta( self::META_POTVRDENO, true ),
-			'izvor'      => (string) $proizvod->get_meta( self::META_IZVOR, true ),
+			'cijena'    => $cijena,
+			'datum'     => $datum,
+			'osnova'    => $osnova,
+			'potvrdeno' => 'yes' === $proizvod->get_meta( self::META_POTVRDENO, true ),
+			'izvor'     => (string) $proizvod->get_meta( self::META_IZVOR, true ),
 		);
 	}
 
@@ -172,7 +172,7 @@ class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 			return new WP_Error( 'neispravna_osnova', __( 'Neispravna osnova bazne cijene.', 'farmaceut-cjenik' ) );
 		}
 
-		$stari = self::dohvati( $proizvod );
+		$stari     = self::dohvati( $proizvod );
 		$potvrdeno = ! empty( $podaci['potvrdeno'] ) && ( true === $podaci['potvrdeno'] || 'yes' === $podaci['potvrdeno'] );
 
 		if ( $stari && $stari['potvrdeno'] && ( $stari['cijena'] !== $cijena || $stari['datum'] !== $datum || $stari['osnova'] !== $osnova ) ) {
@@ -188,11 +188,16 @@ class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 		$proizvod->update_meta_data( self::META_IZVOR, sanitize_text_field( (string) ( $podaci['izvor'] ?? '' ) ) );
 
 		if ( $stari && ( $stari['cijena'] !== $cijena || $stari['datum'] !== $datum || $stari['osnova'] !== $osnova ) ) {
-			self::dodaj_reviziju( $proizvod, $stari, array(
-				'cijena' => $cijena,
-				'datum'  => $datum,
-				'osnova' => $osnova,
-			), $razlog );
+			self::dodaj_reviziju(
+				$proizvod,
+				$stari,
+				array(
+					'cijena' => $cijena,
+					'datum'  => $datum,
+					'osnova' => $osnova,
+				),
+				$razlog
+			);
 		}
 
 		$proizvod->save();
@@ -215,11 +220,11 @@ class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 			$lista = array();
 		}
 		$lista[] = array(
-			'prije'  => $prije,
-			'poslije'=> $poslije,
-			'kada'   => gmdate( 'c' ),
-			'akter'  => get_current_user_id(),
-			'razlog' => sanitize_text_field( $razlog ),
+			'prije'   => $prije,
+			'poslije' => $poslije,
+			'kada'    => gmdate( 'c' ),
+			'akter'   => get_current_user_id(),
+			'razlog'  => sanitize_text_field( $razlog ),
 		);
 		if ( count( $lista ) > 20 ) {
 			$lista = array_slice( $lista, -20 );
@@ -290,7 +295,7 @@ class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 			if ( ! $p ) {
 				continue;
 			}
-			$c = (float) $p['cijena'];
+			$c   = (float) $p['cijena'];
 			$min = null === $min ? $c : min( $min, $c );
 			$max = null === $max ? $c : max( $max, $c );
 		}
@@ -323,11 +328,11 @@ class Farmaceut_Cjenik_Bazna_Cijena_Servis {
 	 * @return array<string,int>
 	 */
 	public static function statistika(): array {
-		$ukupno = 0;
-		$potvrdeno = 0;
-		$nedostaje = 0;
+		$ukupno      = 0;
+		$potvrdeno   = 0;
+		$nedostaje   = 0;
 		$nepotvrdeno = 0;
-		$neispravno = 0;
+		$neispravno  = 0;
 
 		$ids = self::ids_sellable();
 		foreach ( $ids as $id ) {

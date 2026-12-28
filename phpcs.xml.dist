@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<ruleset name="Farmaceut">
+	<description>WordPress standardi za temu farmaceut i plugin farmaceut-cjenik.</description>
+
+	<file>wp-content/themes/farmaceut</file>
+	<file>wp-content/plugins/farmaceut-cjenik</file>
+
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="sp"/>
+
+	<config name="minimum_supported_wp_version" value="6.0"/>
+	<config name="testVersion" value="8.2-"/>
+
+	<rule ref="WordPress-Extra"/>
+	<rule ref="WordPress.Security"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="farmaceut"/>
+				<element value="farmaceut-cjenik"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="farmaceut"/>
+				<element value="farmaceut_"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- WooCommerce capabilities. Nisu tipfeleri. -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="manage_woocommerce"/>
+				<element value="edit_product"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Datoteke namjerno koriste prefiks klasa-, ne class-. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>wp-content/plugins/farmaceut-cjenik/includes/klasa-*.php</exclude-pattern>
+	</rule>
+</ruleset>

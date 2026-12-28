@@ -87,12 +87,12 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 
 		woocommerce_wp_text_input(
 			array(
-				'id'                => $name( 'bazna_cijena' ),
-				'name'              => $name( 'bazna_cijena' ),
-				'label'             => __( 'Bazna cijena (€)', 'farmaceut-cjenik' ),
-				'value'             => $cijena,
-				'data_type'         => 'price',
-				'wrapper_class'     => '' === $sufiks ? '' : 'form-row form-row-first',
+				'id'            => $name( 'bazna_cijena' ),
+				'name'          => $name( 'bazna_cijena' ),
+				'label'         => __( 'Bazna cijena (€)', 'farmaceut-cjenik' ),
+				'value'         => $cijena,
+				'data_type'     => 'price',
+				'wrapper_class' => '' === $sufiks ? '' : 'form-row form-row-first',
 			)
 		);
 		woocommerce_wp_text_input(
@@ -111,7 +111,7 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 				'id'            => $name( 'bazna_osnova' ),
 				'name'          => $name( 'bazna_osnova' ),
 				'label'         => __( 'Osnova bazne cijene', 'farmaceut-cjenik' ),
-				'value'         => $osnova ?: Farmaceut_Cjenik_Bazna_Cijena_Servis::OSNOVA_2025,
+				'value'         => $osnova ? $osnova : Farmaceut_Cjenik_Bazna_Cijena_Servis::OSNOVA_2025,
 				'options'       => Farmaceut_Cjenik_Bazna_Cijena_Servis::labele_osnova(),
 				'wrapper_class' => '' === $sufiks ? '' : 'form-row form-row-full',
 			)
@@ -158,7 +158,7 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 				'id'            => $name( 'neto_jedinica' ),
 				'name'          => $name( 'neto_jedinica' ),
 				'label'         => __( 'Jedinica mjere', 'farmaceut-cjenik' ),
-				'value'         => $neto_j ?: 'g',
+				'value'         => $neto_j ? $neto_j : 'g',
 				'options'       => $jed_opcije,
 				'wrapper_class' => '' === $sufiks ? '' : 'form-row form-row-last',
 			)
@@ -231,7 +231,12 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 			return;
 		}
 
-		$cijene = isset( $_POST['variable_farmaceut_bazna_cijena'][ $loop ] ) ? wp_unslash( $_POST['variable_farmaceut_bazna_cijena'][ $loop ] ) : ''; // phpcs:ignore
+		$nonce = isset( $_POST['security'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['security'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'save-variations' ) ) {
+			return;
+		}
+
+		$cijene = isset( $_POST['variable_farmaceut_bazna_cijena'][ $loop ] ) ? wp_unslash( $_POST['variable_farmaceut_bazna_cijena'][ $loop ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( '' !== $cijene ) {
 			$razlog = isset( $_POST['variable_farmaceut_bazna_razlog'][ $loop ] )
 				? sanitize_text_field( wp_unslash( $_POST['variable_farmaceut_bazna_razlog'][ $loop ] ) )
@@ -307,6 +312,7 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 			<h1><?php esc_html_e( 'Farmaceut cjenik', 'farmaceut-cjenik' ); ?></h1>
 			<?php if ( is_array( $uvoz ) ) : ?>
 				<div class="notice notice-info">
+					<?php /* translators: %d: number of successfully imported rows. */ ?>
 					<p><?php echo esc_html( sprintf( __( 'Uvoz: uspješno %d redaka.', 'farmaceut-cjenik' ), (int) ( $uvoz['ok'] ?? 0 ) ) ); ?></p>
 					<?php if ( ! empty( $uvoz['greske'] ) ) : ?>
 						<ul>
@@ -323,10 +329,15 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 
 			<h2><?php esc_html_e( 'Completeness baznih cijena', 'farmaceut-cjenik' ); ?></h2>
 			<ul>
+				<?php /* translators: %d: number of sellable SKUs. */ ?>
 				<li><?php echo esc_html( sprintf( __( 'Ukupno sellable SKU: %d', 'farmaceut-cjenik' ), $stat['ukupno'] ) ); ?></li>
+				<?php /* translators: %d: number of confirmed base prices. */ ?>
 				<li><?php echo esc_html( sprintf( __( 'Potvrđeno: %d', 'farmaceut-cjenik' ), $stat['potvrdeno'] ) ); ?></li>
+				<?php /* translators: %d: number of unconfirmed base prices. */ ?>
 				<li><?php echo esc_html( sprintf( __( 'Nepotvrđeno: %d', 'farmaceut-cjenik' ), $stat['nepotvrdeno'] ) ); ?></li>
+				<?php /* translators: %d: number of missing base prices. */ ?>
 				<li><?php echo esc_html( sprintf( __( 'Nedostaje: %d', 'farmaceut-cjenik' ), $stat['nedostaje'] ) ); ?></li>
+				<?php /* translators: %d: number of invalid base prices. */ ?>
 				<li><?php echo esc_html( sprintf( __( 'Neispravno: %d', 'farmaceut-cjenik' ), $stat['neispravno'] ) ); ?></li>
 			</ul>
 
@@ -336,9 +347,12 @@ class Farmaceut_Cjenik_Bazna_Cijena_Admin {
 					<a href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( $url ); ?></a>
 				</p>
 				<ul>
-					<li><?php echo esc_html( sprintf( __( 'Zadnja uspješna generacija: %s', 'farmaceut-cjenik' ), $meta['vrijeme'] ?: '—' ) ); ?></li>
-					<li><?php echo esc_html( sprintf( __( 'Broj redaka: %s', 'farmaceut-cjenik' ), $meta['redovi'] !== '' ? (string) $meta['redovi'] : '—' ) ); ?></li>
-					<li><?php echo esc_html( sprintf( __( 'Status: %s', 'farmaceut-cjenik' ), $meta['status'] ?: '—' ) ); ?></li>
+					<?php /* translators: %s: date and time of the last successful price list generation. */ ?>
+					<li><?php echo esc_html( sprintf( __( 'Zadnja uspješna generacija: %s', 'farmaceut-cjenik' ), $meta['vrijeme'] ? $meta['vrijeme'] : '—' ) ); ?></li>
+					<?php /* translators: %s: number of rows in the current price list. */ ?>
+					<li><?php echo esc_html( sprintf( __( 'Broj redaka: %s', 'farmaceut-cjenik' ), '' !== $meta['redovi'] ? (string) $meta['redovi'] : '—' ) ); ?></li>
+					<?php /* translators: %s: status of the current price list. */ ?>
+					<li><?php echo esc_html( sprintf( __( 'Status: %s', 'farmaceut-cjenik' ), $meta['status'] ? $meta['status'] : '—' ) ); ?></li>
 					<?php if ( ! empty( $meta['greska'] ) ) : ?>
 						<li style="color:#b32d2e;"><?php echo esc_html( $meta['greska'] ); ?></li>
 					<?php endif; ?>

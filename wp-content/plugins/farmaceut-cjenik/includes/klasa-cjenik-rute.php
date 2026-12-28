@@ -126,8 +126,8 @@ class Farmaceut_Cjenik_Cjenik_Rute {
 		status_header( 200 );
 		nocache_headers();
 		header( 'Content-Type: text/html; charset=UTF-8' );
-		$meta   = Farmaceut_Cjenik_Cjenik_Objava::meta_status();
-		$arhiva = Farmaceut_Cjenik_Cjenik_Objava::popis_arhive();
+		$meta         = Farmaceut_Cjenik_Cjenik_Objava::meta_status();
+		$arhiva       = Farmaceut_Cjenik_Cjenik_Objava::popis_arhive();
 		$trenutni_url = home_url( '/cjenici/roba.csv' );
 		?><!DOCTYPE html>
 <html lang="hr">
@@ -137,18 +137,19 @@ class Farmaceut_Cjenik_Cjenik_Rute {
 	<title><?php echo esc_html__( 'Cjenici', 'farmaceut-cjenik' ); ?></title>
 	<style>
 		body{font-family:system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#222}
-		a{color:#0b5} ul{padding-left:1.2rem}
+		a{color:#0b5;overflow-wrap:anywhere} ul{padding-left:1.2rem}
 	</style>
 </head>
 <body>
 	<h1><?php echo esc_html__( 'Cjenici', 'farmaceut-cjenik' ); ?></h1>
 	<p><?php echo esc_html__( 'Važeći cjenik robe (CSV, strojno čitljiv):', 'farmaceut-cjenik' ); ?></p>
 	<p><a href="<?php echo esc_url( $trenutni_url ); ?>"><?php echo esc_html( $trenutni_url ); ?></a></p>
-	<?php if ( ! empty( $meta['vrijeme'] ) ) : ?>
+		<?php if ( ! empty( $meta['vrijeme'] ) ) : ?>
+			<?php /* translators: %s: date and time of the current price list publication. */ ?>
 		<p><?php echo esc_html( sprintf( __( 'Zadnja objava: %s', 'farmaceut-cjenik' ), $meta['vrijeme'] ) ); ?></p>
 	<?php endif; ?>
 	<h2><?php echo esc_html__( 'Arhiva', 'farmaceut-cjenik' ); ?></h2>
-	<?php if ( ! $arhiva ) : ?>
+		<?php if ( ! $arhiva ) : ?>
 		<p><?php echo esc_html__( 'Nema arhiviranih verzija.', 'farmaceut-cjenik' ); ?></p>
 	<?php else : ?>
 		<ul>

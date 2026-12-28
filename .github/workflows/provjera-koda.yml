@@ -62,6 +62,26 @@ jobs:
       - name: Instaliraj Composer ovisnosti
         run: composer install --no-interaction --prefer-dist --no-progress
 
+      - name: Postavi Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instaliraj Node alate za lint
+        run: npm ci --no-fund --no-audit
+
+      - name: PHPCS
+        run: composer lint
+
+      - name: PHPStan
+        run: composer analyse
+
+      - name: Stylelint
+        run: composer lint-css
+
+      - name: ESLint
+        run: composer lint-js
+
       - name: Provjeri PHP sintaksu teme i vlastitih pluginova
         run: |
           set -euo pipefail

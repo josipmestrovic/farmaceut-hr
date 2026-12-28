@@ -9,7 +9,6 @@ cd "$REPO_ROOT"
 
 composer install --no-interaction --prefer-dist --no-progress
 
-cd "$REPO_ROOT/alati/screenshot"
 if [ -f package-lock.json ]; then
 	npm ci --no-fund --no-audit
 else

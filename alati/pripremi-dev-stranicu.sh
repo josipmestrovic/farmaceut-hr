@@ -142,6 +142,9 @@ postavi_opciju woocommerce_task_list_hidden yes
 wp_dev option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null || true
 postavi_opciju blog_public 0
 
+# Na razvojnoj stranici uključi Omnibus da se vidi prekrižena najniža cijena.
+wp_dev eval '$s = get_option( "farmaceut_cjenik_postavke", array() ); if ( ! is_array( $s ) ) { $s = array(); } $s["omnibus_aktivan"] = "1"; update_option( "farmaceut_cjenik_postavke", $s );' >/dev/null
+
 # Početna ostaje jednostavna WordPress stranica. Izgled trgovine dolazi kasnije.
 POCETNA_ID=$(wp_dev post list --post_type=page --name=pocetna --field=ID --format=ids)
 if [ -z "$POCETNA_ID" ]; then

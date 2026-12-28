@@ -7,7 +7,7 @@ ALATI_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=zajednicko.sh
 source "$ALATI_DIR/zajednicko.sh"
 
-if [ ! -d "$ALATI_DIR/screenshot/node_modules/playwright" ]; then
+if [ ! -d "$REPO_ROOT/node_modules/playwright" ]; then
 	echo "Playwright nije instaliran. Pokreni: bash alati/cloud-instalacija.sh" >&2
 	exit 1
 fi
@@ -18,5 +18,5 @@ if ! curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
 fi
 
 mkdir -p "$FARMACEUT_SHOT_DIR"
-cd "$ALATI_DIR/screenshot"
-node ./snimi-pocetnu.mjs
+cd "$REPO_ROOT"
+node "$ALATI_DIR/screenshot/snimi-pocetnu.mjs"

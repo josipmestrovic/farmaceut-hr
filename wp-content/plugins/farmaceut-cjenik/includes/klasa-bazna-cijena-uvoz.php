@@ -108,6 +108,7 @@ class Farmaceut_Cjenik_Bazna_Cijena_Uvoz {
 			);
 		}
 
+		/** @var array<string,int> $videni_sku */
 		$videni_sku = array();
 		$broj       = 1;
 		foreach ( $linije as $linija ) {
@@ -191,21 +192,23 @@ class Farmaceut_Cjenik_Bazna_Cijena_Uvoz {
 	/**
 	 * @param array         $red         Row.
 	 * @param bool          $dry_run     Dry run.
-	 * @param array<string,int> $videni_sku Seen SKUs.
+	 * @param array<array-key,int> $videni_sku Seen SKUs.
 	 * @return string|WP_Error
 	 */
 	public static function obradi_red( array $red, bool $dry_run, array &$videni_sku ) {
 		$proizvod = null;
-		if ( $red['product_id'] !== '' ) {
+		if ( '' !== $red['product_id'] ) {
 			$proizvod = wc_get_product( absint( $red['product_id'] ) );
-		} elseif ( $red['sku'] !== '' ) {
+		} elseif ( '' !== $red['sku'] ) {
 			$sku = $red['sku'];
 			if ( isset( $videni_sku[ $sku ] ) ) {
+				/* translators: %s: duplicate SKU found in the import file. */
 				return new WP_Error( 'duplikat_sku', sprintf( __( 'Duplicirani SKU u datoteci: %s', 'farmaceut-cjenik' ), $sku ) );
 			}
 			$videni_sku[ $sku ] = 1;
-			$id = wc_get_product_id_by_sku( $sku );
+			$id                 = wc_get_product_id_by_sku( $sku );
 			if ( ! $id ) {
+				/* translators: %s: SKU that was not found. */
 				return new WP_Error( 'nepoznat_sku', sprintf( __( 'Nepoznat SKU: %s', 'farmaceut-cjenik' ), $sku ) );
 			}
 			$proizvod = wc_get_product( $id );
@@ -218,11 +221,11 @@ class Farmaceut_Cjenik_Bazna_Cijena_Uvoz {
 			return new WP_Error( 'varijabilni', __( 'Uvoz na parent variable nije dopušten — koristi ID/SKU varijacije.', 'farmaceut-cjenik' ) );
 		}
 
-		$osnova = $red['bazna_osnova'] !== '' ? $red['bazna_osnova'] : Farmaceut_Cjenik_Bazna_Cijena_Servis::OSNOVA_2025;
+		$osnova = '' !== $red['bazna_osnova'] ? $red['bazna_osnova'] : Farmaceut_Cjenik_Bazna_Cijena_Servis::OSNOVA_2025;
 		$datum  = $red['bazna_datum'];
 		if ( '' === $datum ) {
 			$predlozeni = Farmaceut_Cjenik_Bazna_Cijena_Servis::predlozeni_datum_za_osnovu( $osnova );
-			$datum      = $predlozeni ?: '';
+			$datum      = $predlozeni ? $predlozeni : '';
 		}
 
 		$poruka = sprintf(
@@ -258,13 +261,13 @@ class Farmaceut_Cjenik_Bazna_Cijena_Uvoz {
 			return $rez;
 		}
 
-		if ( $red['neto_kolicina'] !== '' ) {
+		if ( '' !== $red['neto_kolicina'] ) {
 			$proizvod = wc_get_product( $proizvod->get_id() );
 			if ( $proizvod ) {
 				Farmaceut_Cjenik_Jedinicna_Cijena::spremi(
 					$proizvod,
 					$red['neto_kolicina'],
-					$red['neto_jedinica'] !== '' ? $red['neto_jedinica'] : 'g'
+					'' !== $red['neto_jedinica'] ? $red['neto_jedinica'] : 'g'
 				);
 			}
 		}

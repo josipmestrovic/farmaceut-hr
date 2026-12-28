@@ -1,0 +1,99 @@
+# AGENTS.md — Farmaceut.hr webshop
+
+Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatka.
+
+## Kako radimo
+
+- Vlasnik projekta je Josip Meštrović. Josip ne piše zadatke izravno agentu u repou. On razgovara s **farmabotom** (njegov Grok Bot asistent), a farmabot prosljeđuje zadatke ovom cloud agentu, prati rad, provjerava rezultat i javlja Josipu.
+- Zadaci stižu kao poruke od farmabota. Radi samo ono što zadatak traži; ne započinji sam korake iz roadmapa ili druge zadatke.
+- Za svaki zadatak: grana + jedan PR, jasan naslov na hrvatskom, CI mora ostati zelen. Merge radi Josip (ili farmabot ako mu Josip to izričito dopusti).
+- Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer). Uključi: što je napravljeno, kako provjeriti, rezultate testova, snimke zaslona i link na PR.
+- Ako nešto nije jasno ili je odluka na Josipu, napiši to u izvještaju kao otvoreno pitanje umjesto da pogađaš.
+
+## Agent i model
+
+- Cloud agent (Grok Build) radi na modelu **Grok 4.7**, kontekst **500k**, reasoning effort **xhigh**, **bez fast moda**. Ne mijenjati bez Josipove odluke.
+- Za posebno teške ili složene zadatke (arhitektura, nejasni bugovi, velike odluke) farmabot dodatno koristi **Grok Heavy** (grok.com, Heavy način) i o tome uvijek prvo obavijesti Josipa. Zaključke iz Heavyja farmabot prosljeđuje agentu kao dio zadatka.
+
+## Izvor istine za dizajn
+
+- **Figma je glavni izvor istine**, ispred roadmapa (`untracked-docs/road map/farmaceut/`) i ispred analize. Kad se roadmap i Figma ne slažu, vrijedi Figma.
+- Figma datoteka: „Farmaceut - Shop”, key `ltZ6rvmG0z2bUh4gHAb6QG` (https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop). Stranica Design `0:1`, handoff bilješke `2254:41507`. Prototip ignorirati; vrijede dizajn i anotacije.
+- Figma je spojena preko službenog Figma MCP servera. Prije svakog prebacivanja dizajna u kod obavezno pročitaj skill `.cursor/skills/figma-design-to-code/SKILL.md`.
+- Desktop sadržaj max 1280 px (frame 1440 s marginama 80 px), mobilni bočni razmak 16 px, breakpointi <768, 768–1023, ≥1024. Dodirne površine min 44×44.
+
+## Dizajn iz Figme: obavezna pravila
+
+Figma datoteka je napravljena dobro: ima varijable (tokene), tekstualne stilove i komponente. Kod mora pratiti tu strukturu.
+
+### Mobilna i desktop verzija — u detalj
+
+- Svaki ekran u Figmi postoji u **dvije verzije: mobilna (375 px) i desktop (1440 px)**. Obje se moraju implementirati i ispoštovati **u detalj**: raspored, razmaci, veličine i težine fonta, boje, radijusi, sjene, ikone, redoslijed elemenata, prikazani/skriveni elementi.
+- Prije rada na ekranu dohvati preko Figma MCP-a i mobilni i desktop frame (tablica ekrana je u `docs/figma-pregled.md`, odjeljak Ekrani) te `get_design_context` + snimku za oba.
+- Kanonski pregled Figme je `docs/figma-pregled.md`: sadržaj, duboke poveznice, bilješke i stupac implementacije. Popis čvorova regenerira `python3 alati/figma-pregled.py izvezi <mapa-s-MCP-XML>` pa `napravi` i `provjeri`. Bilješke u skripti su ručne. Figma token ne ide u repo.
+- Mobilni izgled vrijedi za <768 px, desktop za ≥1024 px. Tablet (768–1023) nije nacrtan: složi razuman prijelaz bez vodoravnog scrolla i bez preklapanja.
+- Anotacije uz ekrane (ponašanje, stanja, popupovi) su dio specifikacije i moraju se poštovati.
+
+### Bez hardkodiranih stilova
+
+- **Zabranjeno je hardkodirati stilove.** U CSS-u komponenti i stranica nema sirovih hex/rgb boja, sirovih px vrijednosti za razmake, veličine fonta, radijuse ni font-family. Sve ide kroz **CSS custom properties (tokene)**.
+- Tokeni se generiraju 1:1 iz Figma varijabli i stilova i žive na jednom mjestu (npr. `assets/css/tokeni.css`). Samo ta datoteka smije sadržavati sirove vrijednosti.
+  - Primitive boje: palete Green Dark (150–1000, default 600 `#27847a`), Green Light, Yellow, Orange, Red, Blue, Gray (100–1000, black, white), npr. `--boja-green-dark-600`.
+  - Semantičke boje teksta: Headings (Gray 1000), Paragraphs (Gray 900), Input Placeholder (Gray 600), Supporting (Gray 700), Muted (Gray 500).
+  - Razmaci (Figma Scale): 0, 2, 4, 8, 12, 16, 24, 32, 48, 64, 80 (desktop margina), 96.
+  - Radijusi: sm 4, md 8, lg 12, xl 16, xxl 24, full 999.
+  - Tekstualni stilovi: Mobile H1–H5 (24/22/20/18/16 SemiBold, lh 120 %), Mobile P/PS/PXS (16/14/12, Regular i Medium, lh 140 %), Desktop H1–H5 (34/28/26/22/18 SemiBold). Font Google Sans Flex.
+  - Sjene i blur iz dizajna također kao tokeni.
+- Nazivi tokena prate nazive iz Figme da se mogu uspoređivati. Ako dizajn koristi vrijednost koje nema u tokenima, ne izmišljaj novu sirovu vrijednost: uzmi najbliži token ili je navedi u izvještaju kao otvoreno pitanje.
+- Ovo pravilo provodi Stylelint (npr. zabrana hex boja i strogo `var()` za boje, razmake, fontove i radijuse izvan datoteke tokena). Ne isključuj to pravilo.
+
+### Komponente
+
+- Figma komponente (Button, Chip, Label, Icon Button, Input Field, Product Card, Header / Mobile i Desktop, Footer, Cart Item, Wishlist Item, Checkout opcije, Toast, popupovi…) implementiraju se kao **višekratne komponente teme** (PHP template parts + CSS po komponenti) s istim varijantama i stanjima kao u Figmi (npr. Button: Primary / Accent / Outline / Link × Default / Hover / Disabled).
+- Ekrani se slažu od tih komponenti; ne kopiraj isti markup ili stil na više mjesta.
+- Prije izrade nove komponente provjeri postoji li već u temi.
+
+## Odluke vlasnika (vrijede dok Josip ne kaže drugačije)
+
+- Prag niske zalihe je **5**.
+- **Lista želja je MVP**, ne Faza 2.
+- Rasterske slike iz Figme izvoze se i spremaju kao **WebP**.
+- Font: **Google Sans Flex** (Google Fonts, OFL 1.1), self-hostan kao `.woff2` u temi.
+- Ikone: **Untitled UI**, kao SVG datoteke (farmabot ih izvozi iz Figme i predaje agentu).
+- Cijene u hrvatskom formatu, npr. `23,46 €`; hrvatska množina.
+
+## Testovi i provjere
+
+- Prije PR-a moraju proći: `bash alati/pokreni-provjere.sh` (`php -l`, `composer lint`, `composer analyse`, `composer lint-css`, `composer lint-js`, `composer test-instalacija` i `composer test`) i Playwright pregled `bash alati/pokreni-pregled-stranica.sh` ili `composer test-pregled` (vidi `docs/razvojno-okruzenje.md`).
+- Playwright provjerava svaku važnu stranicu na širinama **360** (najmanja podržana), **768** i **1280** px (na 1440 px samo snimka za usporedbu s Figmom): stranica se otvara, nema PHP/JS grešaka, nema vodoravnog scrolla, cijene i Omnibus su ispravni.
+- Svaki novi ekran ili komponentu dodaj u popis stranica u `alati/screenshot/konfiguracija.mjs`.
+- Za vizualni rad usporedi snimke dev stranice (360 i 1440 px) sa snimkom iz Figme i priloži ih u izvještaj.
+
+## Kad je PR gotov
+
+PR je gotov i spreman za merge tek kad je **sve** ispunjeno:
+
+- **Svi komentari Bugbota su riješeni** (popravljeni ili obrazloženo odbačeni u odgovoru na komentar) i Bugbot je ponovno prošao bez novih nalaza.
+- Prolaze **sve** provjere u CI-ju: lint (PHPCS, PHPStan, Stylelint, ESLint), `composer test` i Playwright.
+- Nema konflikata s `main`.
+- U izvještaju su snimke mobilne i desktop verzije usporedno s Figmom.
+
+Dok ovo nije ispunjeno, nastavi popravljati; ne prijavljuj PR kao gotov.
+
+## Referentni stari repo (inspiracija)
+
+Privatni repo [josipmestrovic/farmaceut-webshop](https://github.com/josipmestrovic/farmaceut-webshop) je stari, napušteni prvi pokušaj webshopa. Umjesto njega napravljen je ovaj novi repo `farmaceut-hr`. Zadnji push u stari repo je 17. 9. 2026.
+
+Taj repo služi samo kao inspiracija, posebno za nagradne bodove i search. Figma i pravila iz ovog dokumenta (tokeni, bez hardkodiranih stilova, testovi) imaju prednost. Kod se prilagođava i ne kopira slijepo. Ništa iz starog repoa se sada ne implementira.
+
+Provjereno samo čitanjem, bez izmjena u starom repou:
+
+- Nagrade: `wp-content/plugins/farmaceut-rewards/`. Knjiga kredita je u `includes/modules/ledger.php`. Kredit se zarađuje odobrenom recenzijom kupljenog proizvoda (`review-rewards.php`, zadano 1 €, jednom po proizvodu), a ne samom kupnjom. Na klasičnoj blagajni kupac može iskoristiti kredit (`checkout.php`, zadano najviše 10 € po narudžbi, a za naplatu mora ostati barem 1 €). U Moj račun postoji stavka Nagrade na `/moj-racun/nagrade/` (`includes/modules/my-account.php`): stanje, pravila i povijest. Postavke su u WooCommerce → Postavke → Nagrade. Opis je u `docs/product-design/06-account-auth-rewards.md`.
+- Search: `wp-content/plugins/farmaceut-core/includes/modules/search.php`. REST `GET farmaceut/v1/search?q=` traži po naslovu proizvoda i po indeksu sastojaka, od 2 znaka, i vraća do 8 proizvoda. Sučelje je u staroj temi: `wp-content/themes/farmaceut-theme/assets/js/header.js`. Kvaliteta nije provjerena; prije preuzimanja ideja treba je provjeriti.
+- Korisni pregledi: `docs/product-design/00-feature-tracker.md`, moduli u `wp-content/plugins/farmaceut-core/includes/modules/`, plugin `wp-content/plugins/farmaceut-auth/`, dokumenti `docs/user-registration-flow/auth/`.
+
+## Ne raditi
+
+- Ne stavljati tajne, tokene ni lozinke u repo.
+- Ne mijenjati Figma datoteku osim ako zadatak to izričito traži.
+- Ne koristiti mape `dist`, `build`, `out` za trajne datoteke.

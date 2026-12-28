@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Farmaceut_Cjenik_Omnibus {
 
-	public const META_POVIJEST   = '_farmaceut_povijest_cijena';
-	public const META_REFERENCA  = '_farmaceut_omnibus_referenca';
+	public const META_POVIJEST     = '_farmaceut_povijest_cijena';
+	public const META_REFERENCA    = '_farmaceut_omnibus_referenca';
 	public const META_REFERENCA_OD = '_farmaceut_omnibus_od';
 
 	/**
@@ -105,8 +105,8 @@ class Farmaceut_Cjenik_Omnibus {
 			$lista = array();
 		}
 
-		$sada   = time();
-		$zapis  = array(
+		$sada  = time();
+		$zapis = array(
 			'c' => wc_format_decimal( $cijena, wc_get_price_decimals() ),
 			't' => $sada,
 		);
@@ -160,7 +160,7 @@ class Farmaceut_Cjenik_Omnibus {
 			if ( $t < $od_ts || $t > $do_ts ) {
 				continue;
 			}
-			$c = (float) $red['c'];
+			$c   = (float) $red['c'];
 			$min = null === $min ? $c : min( $min, $c );
 		}
 

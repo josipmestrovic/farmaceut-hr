@@ -6,11 +6,13 @@
 !/.gitattributes
 
 !/README.md
+!/AGENTS.md
 
 # Cloud okruženje i alati za lokalni razvoj
 !/.cursor/
 !/alati/
 /alati/screenshot/node_modules/
+/playwright-snimke/
 
 # Dokumentacija projekta
 !/docs/
@@ -21,7 +23,15 @@
 # Composer (samo testne ovisnosti)
 !/composer.json
 !/composer.lock
+!/phpcs.xml.dist
+!/phpstan.neon.dist
+!/package.json
+!/package-lock.json
+!/stylelint.config.js
+!/eslint.config.js
+!/docs/figma-pregled.md
 !/phpunit.xml.dist
+/node_modules/
 !/tests/
 !/bin/
 
