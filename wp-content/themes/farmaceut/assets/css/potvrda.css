@@ -1,0 +1,281 @@
+.potvrda {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-400);
+	width: 100%;
+	max-width: var(--sadrzaj-najvise);
+	margin: 0 auto;
+	padding: var(--razmak-400) var(--razmak-250);
+}
+
+.potvrda__zaglavlje {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--razmak-250);
+	text-align: center;
+}
+
+.potvrda__naslov {
+	margin: 0;
+	color: var(--boja-tekst-headings);
+	font-family: var(--tekst-mobile-h1-family);
+	font-size: var(--tekst-mobile-h1-size);
+	font-weight: var(--tekst-mobile-h1-weight);
+	line-height: var(--tekst-mobile-h1-line-height);
+}
+
+.potvrda__naslov--uspjeh {
+	color: var(--boja-green-dark-700);
+}
+
+.potvrda__naslov--greska {
+	color: var(--boja-red-700);
+}
+
+.potvrda__ceka {
+	color: var(--boja-orange-600);
+}
+
+.potvrda__uvod,
+.potvrda__kartica p,
+.potvrda__pomoc p,
+.potvrda__newsletter p {
+	margin: 0;
+	color: var(--boja-tekst-paragraphs);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	font-weight: var(--tekst-mobile-p-regular-weight);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+}
+
+.potvrda__poruka {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	width: 100%;
+	max-width: var(--dodano-sirina);
+	padding: var(--razmak-300) var(--razmak-250);
+	border-radius: var(--radius-md);
+	text-align: center;
+}
+
+.potvrda__poruka--uspjeh {
+	background: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-dark-150));
+}
+
+.potvrda__poruka--uplata {
+	background: linear-gradient(to right, var(--boja-gray-0), var(--boja-yellow-150));
+}
+
+.potvrda__sitno {
+	margin: 0;
+	color: var(--boja-tekst-supporting);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
+}
+
+.potvrda__ponovo {
+	width: 100%;
+	max-width: var(--dodano-sirina);
+}
+
+.potvrda__mreza,
+.potvrda__stupac,
+.potvrda__pomoc,
+.potvrda__dno,
+.potvrda__tijelo {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-400);
+}
+
+.potvrda__blok,
+.potvrda__kartica,
+.potvrda__pomoc > div,
+.potvrda__newsletter {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+}
+
+.potvrda__blok-naslov,
+.potvrda__newsletter-naslov {
+	display: flex;
+	align-items: center;
+	gap: var(--razmak-150);
+	margin: 0;
+	color: var(--boja-tekst-paragraphs);
+	font-family: var(--tekst-mobile-p-medium-family);
+	font-size: var(--tekst-mobile-p-medium-size);
+	font-weight: var(--tekst-mobile-p-medium-weight);
+	line-height: var(--tekst-mobile-p-medium-line-height);
+}
+
+.potvrda__newsletter-naslov {
+	color: var(--boja-red-700);
+	font-family: var(--tekst-mobile-h4-family);
+	font-size: var(--tekst-mobile-h4-size);
+	font-weight: var(--tekst-mobile-h4-weight);
+	line-height: var(--tekst-mobile-h4-line-height);
+}
+
+.potvrda__kartica {
+	padding: var(--razmak-300) var(--razmak-200);
+	border-radius: var(--radius-md);
+	background: linear-gradient(to right, var(--boja-gray-0), var(--boja-gray-125));
+}
+
+.potvrda__kartica span {
+	color: var(--boja-tekst-supporting);
+}
+
+.potvrda__red {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-150);
+	min-height: var(--dodir-44);
+}
+
+.potvrda__kopiraj,
+.potvrda__newsletter-gumb,
+.potvrda__preuzmi {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--razmak-100);
+	min-width: var(--dodir-44);
+	min-height: var(--dodir-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--boja-tekst-supporting);
+	cursor: pointer;
+}
+
+.potvrda__ili {
+	display: flex;
+	align-items: center;
+	gap: var(--razmak-200);
+	margin: 0;
+	color: var(--boja-tekst-supporting);
+}
+
+.potvrda__ili::before,
+.potvrda__ili::after {
+	content: "";
+	flex: 1;
+	height: var(--rub-1);
+	background: var(--boja-gray-150);
+}
+
+.potvrda__barkod-natpis {
+	margin: 0;
+	text-align: center;
+}
+
+.potvrda__barkod {
+	display: flex;
+	justify-content: center;
+	padding: var(--razmak-250);
+	background: var(--boja-gray-white);
+}
+
+.potvrda__barkod svg {
+	width: 100%;
+	height: auto;
+}
+
+.potvrda__newsletter {
+	order: -1;
+	padding: var(--razmak-250) var(--razmak-200);
+	border-radius: var(--radius-md);
+	background: linear-gradient(to right, var(--boja-gray-0), var(--boja-yellow-150));
+}
+
+.potvrda__newsletter-forma {
+	display: flex;
+	align-items: center;
+	gap: var(--razmak-100);
+}
+
+.potvrda__newsletter-forma .polje__unos {
+	flex: 1;
+}
+
+.potvrda__newsletter .potvrda__greska {
+	color: var(--boja-red-700);
+}
+
+.potvrda__newsletter .potvrda__sitno {
+	color: var(--boja-tekst-supporting);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
+}
+
+.potvrda__pomoc .gumb--link {
+	justify-content: flex-start;
+	gap: var(--razmak-100);
+}
+
+@media (width >= 1024px) {
+	.potvrda__naslov {
+		font-family: var(--tekst-desktop-h1-family);
+		font-size: var(--tekst-desktop-h1-size);
+		font-weight: var(--tekst-desktop-h1-weight);
+		line-height: var(--tekst-desktop-h1-line-height);
+	}
+
+	.potvrda__poruka,
+	.potvrda__ponovo {
+		max-width: var(--blagajna-sirina);
+	}
+
+	.potvrda__mreza,
+	.potvrda__pomoc,
+	.potvrda__dno {
+		flex-flow: row wrap;
+		justify-content: center;
+		align-items: flex-start;
+	}
+
+	.potvrda--uspjeh .potvrda__stupac,
+	.potvrda--neuspjeh .potvrda__stupac {
+		flex-direction: row;
+		width: auto;
+	}
+
+	.potvrda__mreza > .potvrda__blok,
+	.potvrda__pomoc > *,
+	.potvrda__stupac > *,
+	.potvrda__newsletter {
+		flex-shrink: 0;
+		width: var(--dodano-sirina);
+	}
+
+	.potvrda__ponovo {
+		max-width: var(--dodano-sirina);
+	}
+
+	.potvrda__dno {
+		gap: var(--razmak-400);
+	}
+
+	.potvrda__newsletter {
+		order: 0;
+	}
+
+	.potvrda--neuspjeh .potvrda__tijelo {
+		flex-direction: row;
+		justify-content: center;
+		align-items: flex-start;
+	}
+
+	.potvrda--neuspjeh .potvrda__pomoc {
+		flex-direction: column;
+		width: var(--dodano-sirina);
+	}
+}

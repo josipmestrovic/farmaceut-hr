@@ -388,6 +388,20 @@ if ( $farmaceut_dev_zona ) {
 	}
 }
 
+update_option(
+	'woocommerce_bacs_accounts',
+	array(
+		array(
+			'account_name'   => 'Farmaceut d.o.o.',
+			'account_number' => '',
+			'bank_name'      => '',
+			'sort_code'      => '',
+			'iban'           => 'HR1234567890123456789',
+			'bic'            => '',
+		),
+	)
+);
+
 foreach ( array( 'cod', 'bacs' ) as $farmaceut_dev_placanje ) {
 	$farmaceut_dev_opcija = get_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', array() );
 	if ( ! is_array( $farmaceut_dev_opcija ) ) {

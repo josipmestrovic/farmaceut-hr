@@ -208,11 +208,11 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 					<a href="#adresa-za-dostavu"><?php esc_html_e( 'adresa za dostavu', 'farmaceut' ); ?></a>.
 				</p>
 				<label class="blagajna-kvacica">
-					<input type="checkbox" name="farmaceut_izmijeni_naplatu" value="1" data-blagajna-izmijeni-naplatu>
+					<input type="checkbox" name="farmaceut_izmijeni_naplatu" value="1" data-blagajna-izmijeni-naplatu <?php checked( function_exists( 'farmaceut_potvrda_druga_naplata' ) && farmaceut_potvrda_druga_naplata() ); ?>>
 					<span><?php esc_html_e( 'Izmijeni adresu za naplatu', 'farmaceut' ); ?></span>
 				</label>
-				<input type="hidden" name="farmaceut_ista_naplata" value="1" data-blagajna-ista>
-				<div class="blagajna-naplata-polja" data-blagajna-naplata hidden>
+				<input type="hidden" name="farmaceut_ista_naplata" value="<?php echo ( function_exists( 'farmaceut_potvrda_druga_naplata' ) && farmaceut_potvrda_druga_naplata() ) ? '' : '1'; ?>" data-blagajna-ista>
+				<div class="blagajna-naplata-polja" data-blagajna-naplata <?php echo ( function_exists( 'farmaceut_potvrda_druga_naplata' ) && farmaceut_potvrda_druga_naplata() ) ? '' : 'hidden'; ?>>
 					<div class="blagajna-red">
 						<?php
 						farmaceut_blagajna_polje(
@@ -392,10 +392,10 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 					<span><?php esc_html_e( 'Šalji mi novosti i popuste putem e-maila', 'farmaceut' ); ?></span>
 				</label>
 				<label class="blagajna-kvacica">
-					<input type="checkbox" data-blagajna-napomena-kvacica>
+					<input type="checkbox" data-blagajna-napomena-kvacica <?php checked( '' !== farmaceut_blagajna_vrijednost( 'order_comments' ) ); ?>>
 					<span><?php esc_html_e( 'Želiš ostaviti napomenu?', 'farmaceut' ); ?></span>
 				</label>
-				<div data-blagajna-napomena hidden>
+				<div data-blagajna-napomena <?php echo '' !== farmaceut_blagajna_vrijednost( 'order_comments' ) ? '' : 'hidden'; ?>>
 					<?php
 					farmaceut_blagajna_polje(
 						'order_comments',
