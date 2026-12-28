@@ -8,8 +8,9 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 - Zadaci stižu kao poruke od farmabota. Radi samo ono što zadatak traži; ne započinji sam korake iz roadmapa ili druge zadatke.
 - Za svaki zadatak: grana + jedan PR, jasan naslov na hrvatskom, CI mora ostati zelen. Merge radi farmabot (Josip mu je to dopustio) čim je PR gotov prema sekciji 'Kad je PR gotov'; agent sam nikad ne mergea.
 - Josip najčešće radi s mobitela, glasovnim razgovorom s farmabotom, dok mu je računalo ugašeno. Ništa u radu ne smije ovisiti o Josipovom računalu ni o lokalnom Local WP siteu. Sve se pokreće i testira u okruženju agenta i u CI-ju. Nikad ne traži od Josipa da nešto pokrene lokalno.
-- Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer), kratko i čitljivo na mobitelu. Prvo 2–3 rečenice sažetka: što je gotovo, prolazi li sve, što čeka odluku. Zatim detalji: što je napravljeno, rezultati testova i link na PR.
-- Uvijek priloži snimke zaslona: mobile 360 i desktop 1440, uz Figma snimku. Josip rezultat vidi samo preko tih snimki. Dev stranica agenta nije dostupna izvana.
+- Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer), kratko i čitljivo na mobitelu. Josipu ide samo kratak sažetak: 2–3 rečenice što je gotovo, prolazi li sve i što čeka odluku. Zatim, za farmabota, detalji: što je napravljeno, rezultati testova i link na PR.
+- Josip tijekom rada rezultate ne gleda, jer radi glasom s mobitela. Vizualnu kontrolu radi farmabot: uspoređuje snimke dev stranice sa snimkama iz Figme preko Figma MCP-a, posebno mobilnu verziju. Zato snimke na 360 i 1440 px uz odgovarajuću Figma snimku i dalje priloži u izvještaj, ali za farmabota, ne za Josipa. Dev stranica agenta nije dostupna izvana.
+- Na kraju radnog sessiona Josip sam deploya na staging server i tamo sve pregleda. Agent ne deploya ništa na staging ni na produkciju.
 - Ako nešto nije jasno ili je odluka na Josipu, napiši to kao kratko da/ne pitanje ili izbor od 2–3 opcije, da se može odgovoriti glasom. Ne pogađaj.
 
 ## Agent i model
@@ -23,6 +24,16 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 - Figma datoteka: „Farmaceut - Shop”, key `ltZ6rvmG0z2bUh4gHAb6QG` (https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop). Stranica Design `0:1`, handoff bilješke `2254:41507`. Prototip ignorirati; vrijede dizajn i anotacije.
 - Figma je spojena preko službenog Figma MCP servera. Prije svakog prebacivanja dizajna u kod obavezno pročitaj skill `.cursor/skills/figma-design-to-code/SKILL.md`.
 - Desktop sadržaj max 1280 px (frame 1440 s marginama 80 px), mobilni bočni razmak 16 px, breakpointi <768, 768–1023, ≥1024. Dodirne površine min 44×44.
+
+## Figma dokumentacija i komentari: obavezno
+
+Figma dokumentacija je namjerno napisana jako detaljno. To su handoff bilješke na stranici Development (General Handoff Notes `2254:41507`, handoff_document `2254:41509`), anotacije i komentari uz ekrane i komponente, stranica Strategy and Improvements te opisi komponenti i varijanti.
+
+- **Sve** se mora pročitati i uzeti u obzir prije svakog zadatka na tom ekranu ili komponenti: ponašanje, stanja (hover, disabled, error, prazno, učitavanje), popupovi, tekstovi i iznimke. Ne preskači nijednu bilješku ni komentar.
+- Ako je bilješka nejasna ili se kosi s nečim drugim, navedi to u izvještaju kao pitanje i nemoj pogađati.
+- U izvještaju za svaki ekran ukratko navedi koje si bilješke i komentare primijenio.
+
+Ako se ovo poštuje, finalni proizvod će odgovarati dizajnu.
 
 ## Dizajn iz Figme: obavezna pravila
 
@@ -84,9 +95,9 @@ Dok ovo nije ispunjeno, nastavi popravljati; ne prijavljuj PR kao gotov.
 
 ## Referentni stari repo (inspiracija)
 
-Privatni repo [josipmestrovic/farmaceut-webshop](https://github.com/josipmestrovic/farmaceut-webshop) je stari, napušteni prvi pokušaj webshopa. Umjesto njega napravljen je ovaj novi repo `farmaceut-hr`. Zadnji push u stari repo je 17. 9. 2026.
+Privatni repo [josipmestrovic/farmaceut-webshop](https://github.com/josipmestrovic/farmaceut-webshop) je stari, napušteni prvi pokušaj webshopa. To nije živi kod. Umjesto njega napravljen je ovaj novi repo `farmaceut-hr`. Zadnji push u stari repo je 17. 9. 2026.
 
-Taj repo služi samo kao inspiracija, posebno za nagradne bodove i search. Figma i pravila iz ovog dokumenta (tokeni, bez hardkodiranih stilova, testovi) imaju prednost. Kod se prilagođava i ne kopira slijepo. Ništa iz starog repoa se sada ne implementira.
+Taj repo služi samo kao inspiracija, posebno za nagradne bodove (`wp-content/plugins/farmaceut-rewards`) i search. Figma i pravila iz ovog dokumenta (tokeni, bez hardkodiranih stilova, testovi) imaju prednost. Kod se prilagođava i ne kopira slijepo. Ništa iz starog repoa se sada ne implementira.
 
 Provjereno samo čitanjem, bez izmjena u starom repou:
 
@@ -98,4 +109,5 @@ Provjereno samo čitanjem, bez izmjena u starom repou:
 
 - Ne stavljati tajne, tokene ni lozinke u repo.
 - Ne mijenjati Figma datoteku osim ako zadatak to izričito traži.
+- Ne deployati na staging ni na produkciju.
 - Ne koristiti mape `dist`, `build`, `out` za trajne datoteke.
