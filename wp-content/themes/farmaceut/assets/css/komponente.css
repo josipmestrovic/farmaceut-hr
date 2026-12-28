@@ -159,6 +159,10 @@
 	border-color: var(--boja-red-600);
 }
 
+.polje__okvir:has(img) select {
+	appearance: none;
+}
+
 .polje__unos:focus,
 .polje select:focus,
 .polje textarea:focus {
@@ -270,6 +274,10 @@
 }
 
 body.modal-otvoren {
+	position: fixed;
+	left: 0;
+	right: 0;
+	width: 100%;
 	overflow: hidden;
 }
 
@@ -376,4 +384,9 @@ body.modal-otvoren {
 	.modal__sadrzaj {
 		padding: var(--razmak-300);
 	}
+}
+
+body.modal-otvoren .toast-spremnik {
+	top: var(--razmak-250);
+	bottom: auto;
 }

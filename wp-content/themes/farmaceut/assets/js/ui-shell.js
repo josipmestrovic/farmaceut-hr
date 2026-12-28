@@ -4,15 +4,56 @@
  */
 (function () {
 	var zadnjiFokus = null;
+	var zakljucaniScroll = 0;
 
 	function modal() {
 		return document.getElementById('farmaceut-modal');
+	}
+
+	function modalOtvoren() {
+		var korijen = modal();
+		return Boolean(korijen && !korijen.hidden);
 	}
 
 	function fokusabilni(korijen) {
 		return Array.prototype.slice.call(
 			korijen.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
 		);
+	}
+
+	function toastGumbi() {
+		return Array.prototype.slice.call(document.querySelectorAll('#farmaceut-toast-spremnik .toast__zatvori'));
+	}
+
+	function fokusDijaloga() {
+		var korijen = modal();
+		if (!korijen) {
+			return [];
+		}
+		return fokusabilni(korijen).concat(toastGumbi());
+	}
+
+	function zakljucajStranicu() {
+		zakljucaniScroll = window.scrollY || window.pageYOffset || 0;
+		document.body.style.top = '-' + zakljucaniScroll + 'px';
+		document.body.classList.add('modal-otvoren');
+	}
+
+	function otkljucajStranicu() {
+		document.body.classList.remove('modal-otvoren');
+		document.body.style.top = '';
+		window.scrollTo(0, zakljucaniScroll);
+	}
+
+	function fokusirajModal() {
+		var korijen = modal();
+		if (!korijen) {
+			return;
+		}
+		var cilj = zadnjiFokus && korijen.contains(zadnjiFokus) ? zadnjiFokus : fokusabilni(korijen)[0];
+		if (cilj && typeof cilj.focus === 'function') {
+			cilj.focus();
+		}
 	}
 
 	function otvoriModal() {
@@ -23,7 +64,7 @@
 		zadnjiFokus = document.activeElement;
 		korijen.hidden = false;
 		korijen.classList.add('modal--otvoren');
-		document.body.classList.add('modal-otvoren');
+		zakljucajStranicu();
 		var prvi = fokusabilni(korijen)[0];
 		if (prvi) {
 			prvi.focus();
@@ -37,7 +78,7 @@
 		}
 		korijen.classList.remove('modal--otvoren');
 		korijen.hidden = true;
-		document.body.classList.remove('modal-otvoren');
+		otkljucajStranicu();
 		if (zadnjiFokus && typeof zadnjiFokus.focus === 'function') {
 			zadnjiFokus.focus();
 		}
@@ -47,6 +88,10 @@
 		var gumb = susjed ? susjed.querySelector('.toast__zatvori') : null;
 		if (gumb) {
 			gumb.focus();
+			return;
+		}
+		if (modalOtvoren()) {
+			fokusirajModal();
 			return;
 		}
 		if (okidac && typeof okidac.focus === 'function') {
@@ -113,6 +158,21 @@
 		}
 	});
 
+	document.addEventListener('focusin', function (dogadaj) {
+		var korijen = modal();
+		if (!korijen || korijen.hidden) {
+			return;
+		}
+		var cilj = dogadaj.target;
+		if (!(cilj instanceof Element)) {
+			return;
+		}
+		if (korijen.contains(cilj) || cilj.closest('#farmaceut-toast-spremnik')) {
+			return;
+		}
+		fokusirajModal();
+	});
+
 	document.addEventListener('keydown', function (dogadaj) {
 		var korijen = modal();
 		if (!korijen || korijen.hidden) {
@@ -125,18 +185,23 @@
 		if (dogadaj.key !== 'Tab') {
 			return;
 		}
-		var stavke = fokusabilni(korijen);
+		var stavke = fokusDijaloga();
 		if (!stavke.length) {
 			return;
 		}
-		var prvi = stavke[0];
-		var zadnji = stavke[stavke.length - 1];
-		if (dogadaj.shiftKey && document.activeElement === prvi) {
-			dogadaj.preventDefault();
-			zadnji.focus();
-		} else if (!dogadaj.shiftKey && document.activeElement === zadnji) {
-			dogadaj.preventDefault();
-			prvi.focus();
+		dogadaj.preventDefault();
+		var indeks = stavke.indexOf(document.activeElement);
+		if (indeks === -1) {
+			stavke[0].focus();
+			return;
 		}
+		var sljedeci = dogadaj.shiftKey ? indeks - 1 : indeks + 1;
+		if (sljedeci < 0) {
+			sljedeci = stavke.length - 1;
+		}
+		if (sljedeci >= stavke.length) {
+			sljedeci = 0;
+		}
+		stavke[sljedeci].focus();
 	});
 })();
