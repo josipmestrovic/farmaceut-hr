@@ -75,6 +75,8 @@ class Test_Naslovnica_Farmaceut extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'data-home-hero', $html );
 		$this->assertStringContainsString( '1/5', $html );
 		$this->assertStringContainsString( 'Vidi ponudu', $html );
+		$this->assertStringContainsString( 'popusta na prirodnu kozmetiku', $html );
+		$this->assertStringNotContainsString( 'kozmeziku', $html );
 		$this->assertStringContainsString( 'Najprodavanije', $html );
 		$this->assertStringContainsString( 'Na akciji', $html );
 		$this->assertStringContainsString( 'Popularne pretrage', $html );
@@ -95,6 +97,8 @@ class Test_Naslovnica_Farmaceut extends WP_UnitTestCase {
 		$slajdovi = farmaceut_home_slajdovi();
 		$this->assertCount( 5, $slajdovi );
 		$this->assertSame( 'Vidi ponudu', $slajdovi[0]['cta'] );
+		$this->assertSame( '50% popusta na prirodnu kozmetiku', $slajdovi[0]['naslov'] );
+		$this->assertStringContainsString( 'orderby=popularity', $slajdovi[0]['url'] );
 	}
 
 	/**

@@ -126,6 +126,15 @@ jobs:
       - name: Pripremi stranicu i pokreni pregled
         run: bash alati/ci-pregled-stranica.sh
 
+      - name: Spremi log PHP poslužitelja
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p playwright-snimke
+          if [ -f /tmp/farmaceut-dev-server.log ]; then
+            cp /tmp/farmaceut-dev-server.log playwright-snimke/php-posluzitelj.log
+          fi
+
       - name: Vizualna usporedba s Figmom
         continue-on-error: true
         run: |

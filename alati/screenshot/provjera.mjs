@@ -4,12 +4,15 @@
  */
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
+import { spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { sirine, snimkaFigma, stranice } from './konfiguracija.mjs';
 
 const baza = (process.env.FARMACEUT_DEV_URL || 'http://127.0.0.1:8080').replace(/\/$/, '');
 const izlaz = process.env.FARMACEUT_PREGLED_DIR || '/opt/cursor/artifacts/pregled-stranica';
+const osigurajSkripta = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'osiguraj-dev-posluzitelj.sh');
 const phpGreska = /(Fatal error|Parse error|Warning:|Notice:|Deprecated:)/;
 const cijenaHr = /\d+,\d{2}\s*€/;
 
@@ -35,6 +38,7 @@ async function otvori(page, url) {
       if (!/ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst) || pokusaj === 5) {
         throw err;
       }
+      osigurajPosluzitelj();
       await new Promise((resolve) => {
         setTimeout(resolve, 500);
       });
@@ -53,20 +57,18 @@ function samoPrekidVeze(konzola) {
   return konzola.length > 0 && konzola.every((tekst) => /ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst));
 }
 
-async function cekajPosluzitelj() {
-  for (let i = 0; i < 20; i += 1) {
-    try {
-      const odgovor = await fetch(`${baza}/`);
-      if (odgovor.ok) {
-        return;
-      }
-    } catch {
-      // Poslužitelj se još diže.
-    }
-    await new Promise((resolve) => {
-      setTimeout(resolve, 250);
-    });
+function osigurajPosluzitelj() {
+  const rezultat = spawnSync('bash', [osigurajSkripta], {
+    stdio: 'inherit',
+    env: process.env,
+  });
+  if (rezultat.status !== 0) {
+    throw new Error(`Razvojni poslužitelj ne odgovara na ${baza}/`);
   }
+}
+
+async function cekajPosluzitelj() {
+  osigurajPosluzitelj();
 }
 
 async function provjeriStranicu(page, stranica, sirina, konzola) {
@@ -213,6 +215,7 @@ try {
       const prije = greske.length;
       try {
         for (let pokusaj = 1; pokusaj <= 3; pokusaj += 1) {
+          osigurajPosluzitelj();
           if (pokusaj > 1) {
             await kontekst.close();
             kontekst = await preglednik.newContext({
@@ -249,6 +252,7 @@ try {
     });
     const page = await kontekst.newPage();
     try {
+      osigurajPosluzitelj();
       if (stranica.kosarica) {
         await dodajUKosaricu(page);
       }

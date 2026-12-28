@@ -31,5 +31,7 @@ Ovaj popis pomaže reviewu. Ne zamjenjuje Figma, tokene ni testove.
 
 - Playwright pregled treba živu razvojnu stranicu. Ako `php -S` ili router padne, test ne smije visjeti ni lažno proći.
 - `php -S` s jednim procesom pada pod naletom zahtjeva. Razvojni poslužitelj koristi `PHP_CLI_SERVER_WORKERS`.
+- Master proces s radnicima može pasti, a radnici tada i dalje drže port. Restart mora ugasiti sve procese na tom portu i pričekati da stranica opet odgovori.
+- Ponovni pokušaj u Playwrightu nije dovoljan ako poslužitelj ostane mrtav. Prije stranice i prije ponavljanja treba provjeriti i po potrebi dignuti poslužitelj.
 - Provjeri da stranica odgovara prije pregleda, da nema PHP grešaka u HTML-u i da router servira temu, plugin i početnu.
 - Ne pokreći pregled protiv produkcije ili staginga.

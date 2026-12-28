@@ -8,6 +8,14 @@ ALATI_DIR=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=zajednicko.sh
 source "$ALATI_DIR/zajednicko.sh"
 
+spremi_log_posluzitelja() {
+	local cilj=${FARMACEUT_PREGLED_DIR:-$FARMACEUT_SHOT_DIR}
+	mkdir -p "$cilj"
+	if [ -f "$FARMACEUT_DEV_SERVER_LOG" ]; then
+		cp "$FARMACEUT_DEV_SERVER_LOG" "$cilj/php-posluzitelj.log"
+	fi
+}
+
 pokreni_mysql
 bash "$ALATI_DIR/pripremi-dev-stranicu.sh"
 osiguraj_dev_posluzitelj
@@ -18,20 +26,23 @@ zaustavi_watchdog() {
 	if [ -n "$WATCHDOG_PID" ]; then
 		kill "$WATCHDOG_PID" >/dev/null 2>&1 || true
 	fi
+	spremi_log_posluzitelja
 }
 trap zaustavi_watchdog EXIT
 
 (
+	neuspjesi=0
 	while true; do
-		if [ -f "$FARMACEUT_DEV_SERVER_PID" ]; then
-			pid=$(cat "$FARMACEUT_DEV_SERVER_PID")
-			if ! kill -0 "$pid" >/dev/null 2>&1; then
-				echo "PHP poslužitelj je stao, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
-				pokreni_dev_posluzitelj
+		if dev_posluzitelj_zdrav; then
+			neuspjesi=0
+		else
+			neuspjesi=$((neuspjesi + 1))
+			# Jedan spori odgovor nije pad. Dva zaredom znače da poslužitelj treba dignuti.
+			if [ "$neuspjesi" -ge 2 ]; then
+				echo "PHP poslužitelj ne odgovara, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
+				osiguraj_dev_posluzitelj || echo "PHP poslužitelj se nije uspio ponovno dignuti." >>"$FARMACEUT_DEV_SERVER_LOG"
+				neuspjesi=0
 			fi
-		elif ! curl -fsS -o /dev/null "$FARMACEUT_DEV_URL/"; then
-			echo "PHP poslužitelj ne odgovara, ponovno ga pokrećem." >>"$FARMACEUT_DEV_SERVER_LOG"
-			pokreni_dev_posluzitelj
 		fi
 		sleep 1
 	done

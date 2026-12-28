@@ -77,6 +77,7 @@ require_once get_template_directory() . '/inc/zaglavlje.php';
 require_once get_template_directory() . '/inc/cijene-prikaz.php';
 require_once get_template_directory() . '/inc/kartica-proizvoda.php';
 require_once get_template_directory() . '/inc/homepage-podaci.php';
+require_once get_template_directory() . '/inc/katalog.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.

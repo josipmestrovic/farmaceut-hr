@@ -35,9 +35,9 @@ function farmaceut_home_zadani_slajdovi(): array {
 
 	for ( $i = 0; $i < $limit; $i++ ) {
 		$slajdovi[] = array(
-			'naslov'         => __( '50% popusta na prirodnu kozmeziku', 'farmaceut' ),
+			'naslov'         => __( '50% popusta na prirodnu kozmetiku', 'farmaceut' ),
 			'istaknuto'      => '50%',
-			'ostatak'        => __( 'popusta na prirodnu kozmeziku', 'farmaceut' ),
+			'ostatak'        => __( 'popusta na prirodnu kozmetiku', 'farmaceut' ),
 			'cta'            => __( 'Vidi ponudu', 'farmaceut' ),
 			'url'            => $ponuda,
 			'slika_mobile'   => 'hero-mobile.webp',
@@ -192,6 +192,7 @@ add_action( 'before_delete_post', 'farmaceut_home_obrisi_kes' );
 
 /**
  * URL najprodavanijih. Namjenska stranica još nije izrađena.
+ * Hero gumb zasad vodi ovdje. Kad postoji stranica ponude, hero ide tamo.
  */
 function farmaceut_home_url_najprodavanije(): string {
 	return add_query_arg( 'orderby', 'popularity', farmaceut_url_trgovine() );
