@@ -90,6 +90,15 @@ Skripta briše ranije uzorke (SKU počinje s `FARM-DEV-`) i ponovno ih stvara:
 - jednostavni proizvodi: na zalihi, na akciji, bez zalihe, niska zaliha
 - varijabilni proizvodi: Omega-3 i Multivitamin (ovaj drugi na akciji)
 
+Isti uzorci mogu se automatski staviti na staging, bez ručnog unosa:
+
+1. GitHub → Actions
+2. **Staging - testni proizvodi**
+3. **Run workflow**
+4. `dodaj` ili `ukloni`
+
+`dodaj` ponovno stvara proizvode sa SKU `FARM-DEV-…`. `ukloni` briše samo te proizvode, njihove seed slike i seed kupone. Workflow radi samo s grane `main` i samo na staging putanji. Ne mijenja WooCommerce postavke staginga i ne dira produkciju.
+
 ## Snimke zaslona
 
 ```bash

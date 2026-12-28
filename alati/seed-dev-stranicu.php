@@ -1,9 +1,18 @@
 <?php
 /**
- * Uzorci za lokalnu razvojnu stranicu.
- * Pokreće se s: wp eval-file alati/seed-dev-stranicu.php
+ * Uzorci proizvoda za razvojnu stranicu i staging.
  *
- * Briše ranije seedane proizvode (SKU počinje s FARM-DEV-) i ponovno ih stvara.
+ * Pokreće se s:
+ *   wp eval-file alati/seed-dev-stranicu.php
+ *   wp eval-file alati/seed-dev-stranicu.php dodaj
+ *   wp eval-file alati/seed-dev-stranicu.php ukloni
+ *   wp eval-file alati/seed-dev-stranicu.php dodaj staging
+ *
+ * Briše ranije seedane proizvode (SKU počinje s FARM-DEV-) i, u načinu dodaj,
+ * ponovno ih stvara. Način ukloni briše samo taj seed sadržaj.
+ *
+ * Staging (drugi argument staging) ne mijenja WooCommerce postavke, stranice,
+ * postojeće brendove ni prave proizvode. Produkcijski host se uvijek odbija.
  *
  * @package Farmaceut
  */
@@ -13,13 +22,141 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
 }
 
-if ( ! class_exists( 'WooCommerce' ) ) {
-	fwrite( STDERR, "WooCommerce nije aktivan.\n" );
+if ( ! defined( 'FARMACEUT_DEV_SKU_PREFIKS' ) ) {
+	define( 'FARMACEUT_DEV_SKU_PREFIKS', 'FARM-DEV-' );
+}
+
+/**
+ * Prekini seed s porukom.
+ *
+ * @param string $poruka Error message.
+ */
+function farmaceut_dev_prekini( string $poruka ): void {
+	fwrite( STDERR, $poruka . "\n" );
 	exit( 1 );
 }
 
 /**
- * Pronađi ili stvori kategoriju proizvoda.
+ * SKU pripada seed sadržaju.
+ *
+ * @param string $sku Product SKU.
+ */
+function farmaceut_dev_sku_pripada_seedu( string $sku ): bool {
+	return '' !== $sku && 0 === strpos( $sku, FARMACEUT_DEV_SKU_PREFIKS );
+}
+
+/**
+ * Host iz URL-a, mala slova.
+ *
+ * @param string $url Site URL.
+ */
+function farmaceut_dev_host_iz_urla( string $url ): string {
+	$host = wp_parse_url( $url, PHP_URL_HOST );
+	return is_string( $host ) ? strtolower( $host ) : '';
+}
+
+/**
+ * Hostovi trenutne stranice.
+ *
+ * @return string[]
+ */
+function farmaceut_dev_hostovi_stranice(): array {
+	$hostovi = array();
+	foreach ( array( home_url(), site_url() ) as $url ) {
+		$host = farmaceut_dev_host_iz_urla( (string) $url );
+		if ( '' !== $host ) {
+			$hostovi[] = $host;
+		}
+	}
+
+	return array_values( array_unique( $hostovi ) );
+}
+
+/**
+ * Produkcijski host trgovine.
+ *
+ * @param string $host Hostname.
+ */
+function farmaceut_dev_host_je_produkcija( string $host ): bool {
+	return in_array( strtolower( $host ), array( 'farmaceut.hr', 'www.farmaceut.hr' ), true );
+}
+
+/**
+ * Staging host.
+ *
+ * @param string $host Hostname.
+ */
+function farmaceut_dev_host_je_staging( string $host ): bool {
+	return 'staging.farmaceut.hr' === strtolower( $host );
+}
+
+/**
+ * Lokalni razvojni host.
+ *
+ * @param string $host Hostname.
+ */
+function farmaceut_dev_host_je_lokalan( string $host ): bool {
+	return in_array( strtolower( $host ), array( 'localhost', '127.0.0.1' ), true );
+}
+
+/**
+ * Provjeri smije li se seed pokrenuti u zadanoj okolini.
+ *
+ * @param string $okolina Empty, lokalno or staging.
+ * @return string Empty on success, otherwise error message.
+ */
+function farmaceut_dev_provjeri_okolinu( string $okolina ): string {
+	$hostovi = farmaceut_dev_hostovi_stranice();
+	if ( ! $hostovi ) {
+		return 'Zaštita: nije moguće pročitati host stranice.';
+	}
+
+	foreach ( $hostovi as $host ) {
+		if ( farmaceut_dev_host_je_produkcija( $host ) ) {
+			return 'Zaštita: seed se ne smije pokretati na produkciji.';
+		}
+	}
+
+	if ( 'staging' === $okolina ) {
+		foreach ( $hostovi as $host ) {
+			if ( ! farmaceut_dev_host_je_staging( $host ) ) {
+				return 'Zaštita: staging seed zahtijeva host staging.farmaceut.hr.';
+			}
+		}
+		return '';
+	}
+
+	if ( '' !== $okolina && 'lokalno' !== $okolina ) {
+		return 'Nepoznata okolina seeda.';
+	}
+
+	return '';
+}
+
+/**
+ * Smiju li se mijenjati lokalne WooCommerce postavke.
+ *
+ * @param string $okolina Requested environment.
+ */
+function farmaceut_dev_smije_lokalne_postavke( string $okolina ): bool {
+	if ( 'staging' === $okolina ) {
+		return false;
+	}
+
+	foreach ( farmaceut_dev_hostovi_stranice() as $host ) {
+		if ( farmaceut_dev_host_je_staging( $host ) || farmaceut_dev_host_je_produkcija( $host ) ) {
+			return false;
+		}
+		if ( ! farmaceut_dev_host_je_lokalan( $host ) ) {
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/**
+ * Pronađi ili stvori kategoriju proizvoda. Postojeću ne mijenja.
  *
  * @param string $naziv Category name.
  * @param string $slug  Category slug.
@@ -39,8 +176,7 @@ function farmaceut_dev_kategorija( string $naziv, string $slug ): int {
 		)
 	);
 	if ( is_wp_error( $rezultat ) ) {
-		fwrite( STDERR, $rezultat->get_error_message() . "\n" );
-		exit( 1 );
+		farmaceut_dev_prekini( $rezultat->get_error_message() );
 	}
 
 	return (int) $rezultat['term_id'];
@@ -64,96 +200,264 @@ function farmaceut_dev_podaci_cjene( WC_Product $proizvod, string $bazna, string
 	$proizvod->update_meta_data( '_farmaceut_neto_jedinica', $jedinica );
 }
 
-// Ukloni raniji seed da skripta bude ponovljiva.
-$stari = wc_get_products(
-	array(
-		'limit'  => -1,
-		'return' => 'objects',
-		'status' => array( 'publish', 'draft', 'private', 'pending', 'future', 'trash' ),
-	)
-);
-foreach ( $stari as $proizvod ) {
-	$sku = (string) $proizvod->get_sku();
-	if ( 0 === strpos( $sku, 'FARM-DEV-' ) ) {
-		$proizvod->delete( true );
-	}
+/**
+ * ID-evi proizvoda i varijacija čiji SKU počinje s FARM-DEV-.
+ *
+ * @return int[]
+ */
+function farmaceut_dev_pronadji_seed_sku_ids(): array {
+	global $wpdb;
+
+	$like = $wpdb->esc_like( FARMACEUT_DEV_SKU_PREFIKS ) . '%';
+	$ids  = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT pm.post_id
+			FROM {$wpdb->postmeta} pm
+			INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+			WHERE pm.meta_key = '_sku'
+			AND pm.meta_value LIKE %s
+			AND p.post_type IN ('product', 'product_variation')",
+			$like
+		)
+	);
+
+	return array_map( 'intval', $ids ? $ids : array() );
 }
 
-$kat_vitamini = farmaceut_dev_kategorija( 'Vitamini', 'vitamini' );
-$kat_minerali = farmaceut_dev_kategorija( 'Minerali', 'minerali' );
-$kat_imunitet = farmaceut_dev_kategorija( 'Imunitet', 'imunitet' );
-$kat_probava  = farmaceut_dev_kategorija( 'Probava', 'probava' );
+/**
+ * Obriši samo seed proizvode, njihove seed slike i seed kupone.
+ *
+ * @return array{proizvodi:int,varijacije:int,slike:int,kuponi:int}
+ */
+function farmaceut_dev_ukloni(): array {
+	$roditelji  = array();
+	$varijacije = array();
 
-// Jednostavan proizvod na zalihi.
-$c = new WC_Product_Simple();
-$c->set_name( 'Vitamin C 1000 mg' );
-$c->set_sku( 'FARM-DEV-VITC' );
-$c->set_status( 'publish' );
-$c->set_catalog_visibility( 'visible' );
-$c->set_regular_price( '12.90' );
-$c->set_manage_stock( true );
-$c->set_stock_quantity( 24 );
-$c->set_stock_status( 'instock' );
-$c->set_category_ids( array( $kat_vitamini, $kat_imunitet ) );
-$c->set_featured( true );
-$c->set_short_description( 'Jednostavan proizvod na zalihi.' );
-farmaceut_dev_podaci_cjene( $c, '12.90', '60', 'kom' );
-$c->save();
+	foreach ( farmaceut_dev_pronadji_seed_sku_ids() as $id ) {
+		$proizvod = wc_get_product( $id );
+		if ( ! $proizvod ) {
+			continue;
+		}
+		if ( ! farmaceut_dev_sku_pripada_seedu( (string) $proizvod->get_sku() ) ) {
+			continue;
+		}
+		if ( $proizvod->is_type( 'variation' ) ) {
+			$varijacije[] = $proizvod;
+		} else {
+			$roditelji[] = $proizvod;
+		}
+	}
 
-// Jednostavan proizvod na akciji.
-$c = new WC_Product_Simple();
-$c->set_name( 'Magnezij citrat' );
-$c->set_sku( 'FARM-DEV-MAG' );
-$c->set_status( 'publish' );
-$c->set_catalog_visibility( 'visible' );
-$c->set_regular_price( '18.50' );
-$c->set_sale_price( '14.80' );
-$c->set_manage_stock( true );
-$c->set_stock_quantity( 12 );
-$c->set_stock_status( 'instock' );
-$c->set_category_ids( array( $kat_minerali ) );
-$c->set_short_description( 'Proizvod na akciji.' );
-farmaceut_dev_podaci_cjene( $c, '18.50', '80', 'g' );
-$c->save();
+	$roditelj_ids        = array();
+	$uklonjeno_proizvoda = 0;
+	$uklonjeno_varijacija = 0;
 
-// Nema na zalihi.
-$c = new WC_Product_Simple();
-$c->set_name( 'Cink 15 mg' );
-$c->set_sku( 'FARM-DEV-CINK' );
-$c->set_status( 'publish' );
-$c->set_catalog_visibility( 'visible' );
-$c->set_regular_price( '9.40' );
-$c->set_manage_stock( true );
-$c->set_stock_quantity( 0 );
-$c->set_stock_status( 'outofstock' );
-$c->set_category_ids( array( $kat_imunitet ) );
-$c->set_short_description( 'Proizvod bez zalihe.' );
-farmaceut_dev_podaci_cjene( $c, '9.40', '60', 'kom' );
-$c->save();
+	foreach ( $roditelji as $roditelj ) {
+		$roditelj_ids[] = $roditelj->get_id();
+	}
 
-// Niska zaliha (prag 5, odluka vlasnika za kasniji rad).
-$c = new WC_Product_Simple();
-$c->set_name( 'Probiotik' );
-$c->set_sku( 'FARM-DEV-PROBIO' );
-$c->set_status( 'publish' );
-$c->set_catalog_visibility( 'visible' );
-$c->set_regular_price( '21.00' );
-$c->set_manage_stock( true );
-$c->set_stock_quantity( 3 );
-$c->set_stock_status( 'instock' );
-$c->set_category_ids( array( $kat_probava ) );
-$c->set_short_description( 'Niska zaliha, 3 komada.' );
-farmaceut_dev_podaci_cjene( $c, '21.00', '30', 'kom' );
-$c->save();
-wp_set_object_terms( $c->get_id(), 'novo', 'product_tag' );
+	foreach ( $varijacije as $varijacija ) {
+		if ( in_array( $varijacija->get_parent_id(), $roditelj_ids, true ) ) {
+			continue;
+		}
+		$svjeza = wc_get_product( $varijacija->get_id() );
+		if ( ! $svjeza || ! farmaceut_dev_sku_pripada_seedu( (string) $svjeza->get_sku() ) ) {
+			continue;
+		}
+		$svjeza->delete( true );
+		++$uklonjeno_varijacija;
+	}
+
+	foreach ( $roditelji as $roditelj ) {
+		$svjezi = wc_get_product( $roditelj->get_id() );
+		if ( ! $svjezi || ! farmaceut_dev_sku_pripada_seedu( (string) $svjezi->get_sku() ) ) {
+			continue;
+		}
+		if ( $svjezi->is_type( 'variable' ) ) {
+			$uklonjeno_varijacija += count( $svjezi->get_children() );
+		}
+		$svjezi->delete( true );
+		++$uklonjeno_proizvoda;
+	}
+
+	return array(
+		'proizvodi'   => $uklonjeno_proizvoda,
+		'varijacije'  => $uklonjeno_varijacija,
+		'slike'       => farmaceut_dev_ukloni_slike(),
+		'kuponi'      => farmaceut_dev_ukloni_kupone(),
+	);
+}
+
+/**
+ * Koristi li neki preostali proizvod ovu sliku.
+ *
+ * @param int $slika_id Attachment ID.
+ */
+function farmaceut_dev_slika_se_koristi( int $slika_id ): bool {
+	global $wpdb;
+
+	$vrijednost = (string) $slika_id;
+	$kao_thumb  = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = '_thumbnail_id' AND meta_value = %s LIMIT 1",
+			$vrijednost
+		)
+	);
+	if ( $kao_thumb ) {
+		return true;
+	}
+
+	$u_galeriji = $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT post_id FROM {$wpdb->postmeta}
+			WHERE meta_key = '_product_image_gallery'
+			AND (
+				meta_value = %s
+				OR meta_value LIKE %s
+				OR meta_value LIKE %s
+				OR meta_value LIKE %s
+			)
+			LIMIT 1",
+			$vrijednost,
+			$wpdb->esc_like( $vrijednost . ',' ) . '%',
+			'%' . $wpdb->esc_like( ',' . $vrijednost ),
+			'%' . $wpdb->esc_like( ',' . $vrijednost . ',' ) . '%'
+		)
+	);
+
+	return (bool) $u_galeriji;
+}
+
+/**
+ * Obriši seed slike koje više nijedan proizvod ne koristi.
+ *
+ * @return int
+ */
+function farmaceut_dev_ukloni_slike(): int {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'posts_per_page' => -1,
+			'meta_key'       => '_farmaceut_dev_slika',
+			'fields'         => 'ids',
+		)
+	);
+
+	$obrisano = 0;
+	foreach ( $ids as $id ) {
+		$id = (int) $id;
+		if ( farmaceut_dev_slika_se_koristi( $id ) ) {
+			continue;
+		}
+		if ( wp_delete_attachment( $id, true ) ) {
+			++$obrisano;
+		}
+	}
+
+	return $obrisano;
+}
+
+/**
+ * Obriši kupone koje je seed označio. Prave kupone ne dira.
+ *
+ * @return int
+ */
+function farmaceut_dev_ukloni_kupone(): int {
+	$ids = get_posts(
+		array(
+			'post_type'      => 'shop_coupon',
+			'post_status'    => array( 'publish', 'draft', 'pending', 'private', 'trash' ),
+			'posts_per_page' => -1,
+			'meta_key'       => '_farmaceut_dev_kupon',
+			'meta_value'     => 'yes',
+			'fields'         => 'ids',
+		)
+	);
+
+	$obrisano = 0;
+	foreach ( $ids as $id ) {
+		if ( wp_delete_post( (int) $id, true ) ) {
+			++$obrisano;
+		}
+	}
+
+	return $obrisano;
+}
+
+/**
+ * Mapa s WebP slikama za seed.
+ */
+function farmaceut_dev_mapa_slika(): string {
+	$iz_okoline = getenv( 'FARMACEUT_SEED_SLIKE_DIR' );
+	if ( is_string( $iz_okoline ) && '' !== $iz_okoline && is_dir( $iz_okoline ) ) {
+		return rtrim( $iz_okoline, '/\\' );
+	}
+
+	return get_template_directory() . '/assets/slike';
+}
+
+/**
+ * Spremi sliku kao privitak i vrati ID.
+ *
+ * @param string $datoteka File name.
+ * @param string $naslov   Attachment title.
+ * @return int
+ */
+function farmaceut_dev_slika( string $datoteka, string $naslov ): int {
+	$izvor = farmaceut_dev_mapa_slika() . '/' . $datoteka;
+	if ( ! file_exists( $izvor ) ) {
+		$izvor = get_template_directory() . '/assets/slike/' . $datoteka;
+	}
+	if ( ! file_exists( $izvor ) ) {
+		return 0;
+	}
+
+	$postoji = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'posts_per_page' => 1,
+			'meta_key'       => '_farmaceut_dev_slika',
+			'meta_value'     => $datoteka,
+			'fields'         => 'ids',
+		)
+	);
+	if ( $postoji ) {
+		return (int) $postoji[0];
+	}
+
+	$upload = wp_upload_bits( $datoteka, null, (string) file_get_contents( $izvor ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( ! empty( $upload['error'] ) ) {
+		return 0;
+	}
+
+	$id = wp_insert_attachment(
+		array(
+			'post_title'     => $naslov,
+			'post_mime_type' => wp_check_filetype( $datoteka )['type'] ?? 'image/webp',
+			'post_status'    => 'inherit',
+		),
+		$upload['file']
+	);
+	if ( ! $id || is_wp_error( $id ) ) {
+		return 0;
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
+	update_post_meta( $id, '_farmaceut_dev_slika', $datoteka );
+
+	return (int) $id;
+}
 
 /**
  * Stvori varijabilni proizvod s dvije veličine.
  *
- * @param string $naziv     Name.
- * @param string $sku       Parent SKU.
+ * @param string $naziv      Name.
+ * @param string $sku        Parent SKU.
  * @param int[]  $kategorije Category IDs.
- * @param bool   $akcija    Whether variations are on sale.
+ * @param bool   $akcija     Whether variations are on sale.
  */
 function farmaceut_dev_varijabilni( string $naziv, string $sku, array $kategorije, bool $akcija ): void {
 	$atribut = new WC_Product_Attribute();
@@ -210,17 +514,15 @@ function farmaceut_dev_varijabilni( string $naziv, string $sku, array $kategorij
 	WC_Product_Variable::sync( $roditelj_id );
 }
 
-farmaceut_dev_varijabilni( 'Omega-3', 'FARM-DEV-OMEGA', array( $kat_probava ), false );
-farmaceut_dev_varijabilni( 'Multivitamin', 'FARM-DEV-MULTI', array( $kat_vitamini ), true );
-
 /**
  * Dodijeli brend ako taksonomija postoji.
  *
- * @param string $sku   Product SKU.
- * @param string $naziv Brand name.
- * @param string $slug  Brand slug.
+ * @param string $sku            Product SKU.
+ * @param string $naziv          Brand name.
+ * @param string $slug           Brand slug.
+ * @param bool   $azuriraj_opis  Whether existing brand text may be updated.
  */
-function farmaceut_dev_brend( string $sku, string $naziv, string $slug ): void {
+function farmaceut_dev_brend( string $sku, string $naziv, string $slug, bool $azuriraj_opis ): void {
 	if ( ! taxonomy_exists( 'product_brand' ) ) {
 		return;
 	}
@@ -230,185 +532,295 @@ function farmaceut_dev_brend( string $sku, string $naziv, string $slug ): void {
 		return;
 	}
 
-	$pojam = get_term_by( 'slug', $slug, 'product_brand' );
+	$pojam     = get_term_by( 'slug', $slug, 'product_brand' );
+	$novi_brend = false;
 	if ( ! $pojam ) {
 		$stvoren = wp_insert_term( $naziv, 'product_brand', array( 'slug' => $slug ) );
 		if ( is_wp_error( $stvoren ) ) {
 			return;
 		}
+		$novi_brend = true;
+		$pojam      = get_term_by( 'slug', $slug, 'product_brand' );
 	}
 
 	wp_set_object_terms( $id, $slug, 'product_brand' );
-}
 
-farmaceut_dev_brend( 'FARM-DEV-VITC', 'Solgar', 'solgar' );
-farmaceut_dev_brend( 'FARM-DEV-MAG', 'Dietpharm', 'dietpharm' );
-farmaceut_dev_brend( 'FARM-DEV-CINK', 'Solgar', 'solgar' );
-farmaceut_dev_brend( 'FARM-DEV-PROBIO', 'Dietpharm', 'dietpharm' );
-farmaceut_dev_brend( 'FARM-DEV-OMEGA', 'Solgar', 'solgar' );
-farmaceut_dev_brend( 'FARM-DEV-MULTI', 'Dietpharm', 'dietpharm' );
-
-/**
- * Spremi sliku iz teme kao privitak i vrati ID.
- *
- * @param string $datoteka File name under theme assets/slike.
- * @param string $naslov   Attachment title.
- * @return int
- */
-function farmaceut_dev_slika( string $datoteka, string $naslov ): int {
-	$izvor = get_template_directory() . '/assets/slike/' . $datoteka;
-	if ( ! file_exists( $izvor ) ) {
-		return 0;
+	if ( ! $pojam || is_wp_error( $pojam ) ) {
+		return;
 	}
 
-	$postoji = get_posts(
+	if ( ! $azuriraj_opis && ! $novi_brend ) {
+		return;
+	}
+
+	$opis = 'solgar' === $slug ? 'Solgar proizvodi dodatke prehrani.' : 'Dietpharm proizvodi dodatke prehrani.';
+	wp_update_term(
+		$pojam->term_id,
+		'product_brand',
 		array(
-			'post_type'      => 'attachment',
-			'post_status'    => 'inherit',
-			'posts_per_page' => 1,
-			'meta_key'       => '_farmaceut_dev_slika',
-			'meta_value'     => $datoteka,
-			'fields'         => 'ids',
+			'description' => $opis,
 		)
 	);
-	if ( $postoji ) {
-		return (int) $postoji[0];
-	}
-
-	$upload = wp_upload_bits( $datoteka, null, (string) file_get_contents( $izvor ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
-	if ( ! empty( $upload['error'] ) ) {
-		return 0;
-	}
-
-	$id = wp_insert_attachment(
-		array(
-			'post_title'     => $naslov,
-			'post_mime_type' => wp_check_filetype( $datoteka )['type'] ?? 'image/webp',
-			'post_status'    => 'inherit',
-		),
-		$upload['file']
-	);
-	if ( ! $id || is_wp_error( $id ) ) {
-		return 0;
-	}
-
-	require_once ABSPATH . 'wp-admin/includes/image.php';
-	wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
-	update_post_meta( $id, '_farmaceut_dev_slika', $datoteka );
-
-	return (int) $id;
+	update_term_meta( $pojam->term_id, 'farmaceut_brend_web', 'https://www.farmaceut.hr/' );
 }
 
-$farmaceut_dev_glavna = farmaceut_dev_slika( 'hero-solgar.webp', 'Dev slika proizvoda' );
-$farmaceut_dev_druga  = farmaceut_dev_slika( 'brend-now-foods.webp', 'Dev slika galerije' );
+/**
+ * Lokalne WooCommerce postavke za razvojnu stranicu. Staging ovo ne zove.
+ */
+function farmaceut_dev_lokalne_postavke(): void {
+	$farmaceut_dev_zona = WC_Shipping_Zones::get_zone( 0 );
+	if ( $farmaceut_dev_zona ) {
+		$farmaceut_dev_ima_besplatnu = false;
+		foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
+			if ( $farmaceut_dev_metoda instanceof WC_Shipping_Free_Shipping ) {
+				$farmaceut_dev_ima_besplatnu = true;
+				break;
+			}
+		}
+		if ( ! $farmaceut_dev_ima_besplatnu ) {
+			$farmaceut_dev_instanca = $farmaceut_dev_zona->add_shipping_method( 'free_shipping' );
+			update_option(
+				'woocommerce_free_shipping_' . $farmaceut_dev_instanca . '_settings',
+				array(
+					'title'            => 'Besplatna dostava',
+					'requires'         => 'min_amount',
+					'min_amount'       => '40',
+					'ignore_discounts' => 'no',
+				)
+			);
+		}
 
-foreach ( array( 'FARM-DEV-VITC', 'FARM-DEV-MAG', 'FARM-DEV-CINK', 'FARM-DEV-PROBIO', 'FARM-DEV-OMEGA', 'FARM-DEV-MULTI' ) as $farmaceut_dev_sku ) {
-	$farmaceut_dev_id = wc_get_product_id_by_sku( $farmaceut_dev_sku );
-	$farmaceut_dev_p  = $farmaceut_dev_id ? wc_get_product( $farmaceut_dev_id ) : null;
-	if ( ! $farmaceut_dev_p ) {
-		continue;
-	}
-	if ( $farmaceut_dev_glavna ) {
-		$farmaceut_dev_p->set_image_id( $farmaceut_dev_glavna );
-	}
-	if ( $farmaceut_dev_druga ) {
-		$farmaceut_dev_p->set_gallery_image_ids( array( $farmaceut_dev_druga ) );
-	}
-	$farmaceut_dev_p->set_description( 'Opis proizvoda za razvojnu stranicu.' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_kolicina_pakiranja', '60 kom' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_rok_trajanja', '02.2027' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_velicina_doze', '1 kapsula' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_ponavljanja_dnevno', '1 puta' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_trajanje_dana', '60 dana' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_upute', 'Uzimati jednu kapsulu dnevno.' );
-	$farmaceut_dev_p->update_meta_data( '_farmaceut_certifikati', 'Bez glutena, Bez sintetičkih boja' );
-	$farmaceut_dev_p->save();
-}
-
-foreach ( array(
-	'solgar'    => 'Solgar proizvodi dodatke prehrani.',
-	'dietpharm' => 'Dietpharm proizvodi dodatke prehrani.',
-) as $farmaceut_dev_slug => $farmaceut_dev_opis ) {
-	$farmaceut_dev_pojam = get_term_by( 'slug', $farmaceut_dev_slug, 'product_brand' );
-	if ( $farmaceut_dev_pojam && ! is_wp_error( $farmaceut_dev_pojam ) ) {
-		wp_update_term(
-			$farmaceut_dev_pojam->term_id,
-			'product_brand',
-			array(
-				'description' => $farmaceut_dev_opis,
-			)
+		$farmaceut_dev_naslovi = array();
+		foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
+			$farmaceut_dev_naslovi[] = $farmaceut_dev_metoda->get_title();
+		}
+		$farmaceut_dev_stope = array(
+			'GLS dostava na adresu' => '5.50',
+			'GLS paketomat'         => '2.50',
 		);
-		update_term_meta( $farmaceut_dev_pojam->term_id, 'farmaceut_brend_web', 'https://www.farmaceut.hr/' );
-	}
-}
-
-$farmaceut_dev_zona = WC_Shipping_Zones::get_zone( 0 );
-if ( $farmaceut_dev_zona ) {
-	$farmaceut_dev_ima_besplatnu = false;
-	foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
-		if ( $farmaceut_dev_metoda instanceof WC_Shipping_Free_Shipping ) {
-			$farmaceut_dev_ima_besplatnu = true;
-			break;
+		foreach ( $farmaceut_dev_stope as $farmaceut_dev_naslov => $farmaceut_dev_cijena ) {
+			if ( in_array( $farmaceut_dev_naslov, $farmaceut_dev_naslovi, true ) ) {
+				continue;
+			}
+			$farmaceut_dev_instanca = $farmaceut_dev_zona->add_shipping_method( 'flat_rate' );
+			update_option(
+				'woocommerce_flat_rate_' . $farmaceut_dev_instanca . '_settings',
+				array(
+					'title'      => $farmaceut_dev_naslov,
+					'tax_status' => 'taxable',
+					'cost'       => $farmaceut_dev_cijena,
+				)
+			);
 		}
 	}
-	if ( ! $farmaceut_dev_ima_besplatnu ) {
-		$farmaceut_dev_instanca = $farmaceut_dev_zona->add_shipping_method( 'free_shipping' );
-		update_option(
-			'woocommerce_free_shipping_' . $farmaceut_dev_instanca . '_settings',
-			array(
-				'title'            => 'Besplatna dostava',
-				'requires'         => 'min_amount',
-				'min_amount'       => '40',
-				'ignore_discounts' => 'no',
-			)
-		);
-	}
 
-	$farmaceut_dev_naslovi = array();
-	foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
-		$farmaceut_dev_naslovi[] = $farmaceut_dev_metoda->get_title();
+	foreach ( array( 'cod', 'bacs' ) as $farmaceut_dev_placanje ) {
+		$farmaceut_dev_opcija = get_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', array() );
+		if ( ! is_array( $farmaceut_dev_opcija ) ) {
+			$farmaceut_dev_opcija = array();
+		}
+		$farmaceut_dev_opcija['enabled'] = 'yes';
+		update_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', $farmaceut_dev_opcija );
 	}
-	$farmaceut_dev_stope = array(
-		'GLS dostava na adresu' => '5.50',
-		'GLS paketomat'         => '2.50',
-	);
-	foreach ( $farmaceut_dev_stope as $farmaceut_dev_naslov => $farmaceut_dev_cijena ) {
-		if ( in_array( $farmaceut_dev_naslov, $farmaceut_dev_naslovi, true ) ) {
+}
+
+/**
+ * Stvori seed proizvode. Prvo ukloni raniji seed.
+ *
+ * @param bool $lokalne_postavke Whether local WC settings may be changed.
+ * @return array{proizvodi:int,varijacije:int}
+ */
+function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
+	farmaceut_dev_ukloni();
+
+	$kat_vitamini = farmaceut_dev_kategorija( 'Vitamini', 'vitamini' );
+	$kat_minerali = farmaceut_dev_kategorija( 'Minerali', 'minerali' );
+	$kat_imunitet = farmaceut_dev_kategorija( 'Imunitet', 'imunitet' );
+	$kat_probava  = farmaceut_dev_kategorija( 'Probava', 'probava' );
+
+	$c = new WC_Product_Simple();
+	$c->set_name( 'Vitamin C 1000 mg' );
+	$c->set_sku( 'FARM-DEV-VITC' );
+	$c->set_status( 'publish' );
+	$c->set_catalog_visibility( 'visible' );
+	$c->set_regular_price( '12.90' );
+	$c->set_manage_stock( true );
+	$c->set_stock_quantity( 24 );
+	$c->set_stock_status( 'instock' );
+	$c->set_category_ids( array( $kat_vitamini, $kat_imunitet ) );
+	$c->set_featured( true );
+	$c->set_short_description( 'Jednostavan proizvod na zalihi.' );
+	farmaceut_dev_podaci_cjene( $c, '12.90', '60', 'kom' );
+	$c->save();
+
+	$c = new WC_Product_Simple();
+	$c->set_name( 'Magnezij citrat' );
+	$c->set_sku( 'FARM-DEV-MAG' );
+	$c->set_status( 'publish' );
+	$c->set_catalog_visibility( 'visible' );
+	$c->set_regular_price( '18.50' );
+	$c->set_sale_price( '14.80' );
+	$c->set_manage_stock( true );
+	$c->set_stock_quantity( 12 );
+	$c->set_stock_status( 'instock' );
+	$c->set_category_ids( array( $kat_minerali ) );
+	$c->set_short_description( 'Proizvod na akciji.' );
+	farmaceut_dev_podaci_cjene( $c, '18.50', '80', 'g' );
+	$c->save();
+
+	$c = new WC_Product_Simple();
+	$c->set_name( 'Cink 15 mg' );
+	$c->set_sku( 'FARM-DEV-CINK' );
+	$c->set_status( 'publish' );
+	$c->set_catalog_visibility( 'visible' );
+	$c->set_regular_price( '9.40' );
+	$c->set_manage_stock( true );
+	$c->set_stock_quantity( 0 );
+	$c->set_stock_status( 'outofstock' );
+	$c->set_category_ids( array( $kat_imunitet ) );
+	$c->set_short_description( 'Proizvod bez zalihe.' );
+	farmaceut_dev_podaci_cjene( $c, '9.40', '60', 'kom' );
+	$c->save();
+
+	$c = new WC_Product_Simple();
+	$c->set_name( 'Probiotik' );
+	$c->set_sku( 'FARM-DEV-PROBIO' );
+	$c->set_status( 'publish' );
+	$c->set_catalog_visibility( 'visible' );
+	$c->set_regular_price( '21.00' );
+	$c->set_manage_stock( true );
+	$c->set_stock_quantity( 3 );
+	$c->set_stock_status( 'instock' );
+	$c->set_category_ids( array( $kat_probava ) );
+	$c->set_short_description( 'Niska zaliha, 3 komada.' );
+	farmaceut_dev_podaci_cjene( $c, '21.00', '30', 'kom' );
+	$c->save();
+	wp_set_object_terms( $c->get_id(), 'novo', 'product_tag' );
+
+	farmaceut_dev_varijabilni( 'Omega-3', 'FARM-DEV-OMEGA', array( $kat_probava ), false );
+	farmaceut_dev_varijabilni( 'Multivitamin', 'FARM-DEV-MULTI', array( $kat_vitamini ), true );
+
+	farmaceut_dev_brend( 'FARM-DEV-VITC', 'Solgar', 'solgar', $lokalne_postavke );
+	farmaceut_dev_brend( 'FARM-DEV-MAG', 'Dietpharm', 'dietpharm', $lokalne_postavke );
+	farmaceut_dev_brend( 'FARM-DEV-CINK', 'Solgar', 'solgar', $lokalne_postavke );
+	farmaceut_dev_brend( 'FARM-DEV-PROBIO', 'Dietpharm', 'dietpharm', $lokalne_postavke );
+	farmaceut_dev_brend( 'FARM-DEV-OMEGA', 'Solgar', 'solgar', $lokalne_postavke );
+	farmaceut_dev_brend( 'FARM-DEV-MULTI', 'Dietpharm', 'dietpharm', $lokalne_postavke );
+
+	$farmaceut_dev_glavna = farmaceut_dev_slika( 'hero-solgar.webp', 'Dev slika proizvoda' );
+	$farmaceut_dev_druga  = farmaceut_dev_slika( 'brend-now-foods.webp', 'Dev slika galerije' );
+
+	foreach ( array( 'FARM-DEV-VITC', 'FARM-DEV-MAG', 'FARM-DEV-CINK', 'FARM-DEV-PROBIO', 'FARM-DEV-OMEGA', 'FARM-DEV-MULTI' ) as $farmaceut_dev_sku ) {
+		$farmaceut_dev_id = wc_get_product_id_by_sku( $farmaceut_dev_sku );
+		$farmaceut_dev_p  = $farmaceut_dev_id ? wc_get_product( $farmaceut_dev_id ) : null;
+		if ( ! $farmaceut_dev_p ) {
 			continue;
 		}
-		$farmaceut_dev_instanca = $farmaceut_dev_zona->add_shipping_method( 'flat_rate' );
-		update_option(
-			'woocommerce_flat_rate_' . $farmaceut_dev_instanca . '_settings',
-			array(
-				'title'      => $farmaceut_dev_naslov,
-				'tax_status' => 'taxable',
-				'cost'       => $farmaceut_dev_cijena,
-			)
+		if ( $farmaceut_dev_glavna ) {
+			$farmaceut_dev_p->set_image_id( $farmaceut_dev_glavna );
+		}
+		if ( $farmaceut_dev_druga ) {
+			$farmaceut_dev_p->set_gallery_image_ids( array( $farmaceut_dev_druga ) );
+		}
+		$farmaceut_dev_p->set_description( 'Opis proizvoda za razvojnu stranicu.' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_kolicina_pakiranja', '60 kom' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_rok_trajanja', '02.2027' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_velicina_doze', '1 kapsula' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_ponavljanja_dnevno', '1 puta' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_trajanje_dana', '60 dana' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_upute', 'Uzimati jednu kapsulu dnevno.' );
+		$farmaceut_dev_p->update_meta_data( '_farmaceut_certifikati', 'Bez glutena, Bez sintetičkih boja' );
+		$farmaceut_dev_p->save();
+	}
+
+	if ( $lokalne_postavke ) {
+		farmaceut_dev_lokalne_postavke();
+	}
+
+	$proizvodi  = 0;
+	$varijacije = 0;
+	foreach ( farmaceut_dev_pronadji_seed_sku_ids() as $id ) {
+		$proizvod = wc_get_product( $id );
+		if ( ! $proizvod || ! farmaceut_dev_sku_pripada_seedu( (string) $proizvod->get_sku() ) ) {
+			continue;
+		}
+		if ( $proizvod->is_type( 'variation' ) ) {
+			++$varijacije;
+		} else {
+			++$proizvodi;
+		}
+	}
+
+	return array(
+		'proizvodi'  => $proizvodi,
+		'varijacije' => $varijacije,
+	);
+}
+
+/**
+ * Pokreni seed i vrati poruku za log.
+ *
+ * @param string $nacin   dodaj or ukloni.
+ * @param string $okolina Empty, lokalno or staging.
+ * @return array{ok:bool,poruka:string}
+ */
+function farmaceut_dev_pokreni( string $nacin, string $okolina ): array {
+	$greska = farmaceut_dev_provjeri_okolinu( $okolina );
+	if ( '' !== $greska ) {
+		return array(
+			'ok'     => false,
+			'poruka' => $greska,
 		);
 	}
-}
 
-update_option(
-	'woocommerce_bacs_accounts',
-	array(
-		array(
-			'account_name'   => 'Farmaceut d.o.o.',
-			'account_number' => '',
-			'bank_name'      => '',
-			'sort_code'      => '',
-			'iban'           => 'HR1234567890123456789',
-			'bic'            => '',
-		),
-	)
-);
-
-foreach ( array( 'cod', 'bacs' ) as $farmaceut_dev_placanje ) {
-	$farmaceut_dev_opcija = get_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', array() );
-	if ( ! is_array( $farmaceut_dev_opcija ) ) {
-		$farmaceut_dev_opcija = array();
+	if ( 'ukloni' === $nacin ) {
+		$broj = farmaceut_dev_ukloni();
+		return array(
+			'ok'     => true,
+			'poruka' => sprintf(
+				'Uklonjeno proizvoda: %d. Uklonjeno varijacija: %d. Uklonjeno slika: %d. Uklonjeno kupona: %d.',
+				$broj['proizvodi'],
+				$broj['varijacije'],
+				$broj['slike'],
+				$broj['kuponi']
+			),
+		);
 	}
-	$farmaceut_dev_opcija['enabled'] = 'yes';
-	update_option( 'woocommerce_' . $farmaceut_dev_placanje . '_settings', $farmaceut_dev_opcija );
+
+	if ( 'dodaj' !== $nacin ) {
+		return array(
+			'ok'     => false,
+			'poruka' => 'Nepoznat način seeda. Koristi dodaj ili ukloni.',
+		);
+	}
+
+	$broj = farmaceut_dev_dodaj( farmaceut_dev_smije_lokalne_postavke( $okolina ) );
+
+	return array(
+		'ok'     => true,
+		'poruka' => sprintf(
+			'Dodano proizvoda: %d. Dodano varijacija: %d.',
+			$broj['proizvodi'],
+			$broj['varijacije']
+		),
+	);
 }
 
-echo "Seed je gotov: 4 kategorije, jednostavni i varijabilni proizvodi, akcija, bez zalihe i niska zaliha.\n";
+if ( defined( 'FARMACEUT_SEED_SAMO_UCITAJ' ) && FARMACEUT_SEED_SAMO_UCITAJ ) {
+	return;
+}
+
+if ( ! class_exists( 'WooCommerce' ) ) {
+	farmaceut_dev_prekini( 'WooCommerce nije aktivan.' );
+}
+
+$farmaceut_dev_args    = ( isset( $args ) && is_array( $args ) ) ? $args : array();
+$farmaceut_dev_nacin   = isset( $farmaceut_dev_args[0] ) && '' !== (string) $farmaceut_dev_args[0] ? (string) $farmaceut_dev_args[0] : 'dodaj';
+$farmaceut_dev_okolina = isset( $farmaceut_dev_args[1] ) ? (string) $farmaceut_dev_args[1] : '';
+$farmaceut_dev_ishod   = farmaceut_dev_pokreni( $farmaceut_dev_nacin, $farmaceut_dev_okolina );
+
+if ( ! $farmaceut_dev_ishod['ok'] ) {
+	farmaceut_dev_prekini( $farmaceut_dev_ishod['poruka'] );
+}
+
+echo $farmaceut_dev_ishod['poruka'] . "\n";

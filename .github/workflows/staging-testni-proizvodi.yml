@@ -1,0 +1,173 @@
+name: Staging - testni proizvodi
+
+on:
+  workflow_dispatch:
+    inputs:
+      nacin:
+        description: "dodaj = napuni testne proizvode, ukloni = obriši samo FARM-DEV- sadržaj"
+        required: true
+        type: choice
+        default: dodaj
+        options:
+          - dodaj
+          - ukloni
+
+permissions:
+  contents: read
+
+concurrency:
+  group: farmaceut-staging
+  cancel-in-progress: false
+
+jobs:
+  samo-main:
+    name: Provjeri da je grana main
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Odbij pokretanje izvan maina
+        run: |
+          echo "Ovaj workflow smije se pokrenuti samo s grane main."
+          exit 1
+
+  staging:
+    name: Testni proizvodi na stagingu
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v4
+
+      - name: Pripremi SSH
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.STAGING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/staging_key
+          chmod 600 ~/.ssh/staging_key
+
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Dodaj ili ukloni testne proizvode
+        env:
+          MODE: ${{ inputs.nacin }}
+          HOST: ${{ vars.STAGING_HOST }}
+          USERNAME: ${{ vars.STAGING_USER }}
+          PORT: ${{ vars.STAGING_PORT }}
+          TARGET: ${{ vars.STAGING_PATH }}
+        run: |
+          set -euo pipefail
+
+          EXPECTED="/home/u1624-l711kuy5f9ig/www/staging.farmaceut.hr/public_html"
+          SEED="alati/seed-dev-stranicu.php"
+          SLIKA_GLAVNA="wp-content/themes/farmaceut/assets/slike/hero-solgar.webp"
+          SLIKA_GALERIJA="wp-content/themes/farmaceut/assets/slike/brend-now-foods.webp"
+          REMOTE_TMP=""
+
+          pocisti() {
+            if [[ -n "${REMOTE_TMP}" ]]; then
+              "${SSH[@]}" "$USERNAME@$HOST" "rm -rf -- '$REMOTE_TMP'" || true
+            fi
+          }
+
+          if [[ "$TARGET" != "$EXPECTED" ]]; then
+            echo "Zaštita: staging putanja nije očekivana."
+            exit 1
+          fi
+
+          if [[ "$MODE" != "dodaj" && "$MODE" != "ukloni" ]]; then
+            echo "Nepoznat način rada."
+            exit 1
+          fi
+
+          if [[ ! -f "$SEED" ]]; then
+            echo "Zaštita: nedostaje seed skripta."
+            exit 1
+          fi
+
+          if [[ "$MODE" == "dodaj" && ( ! -f "$SLIKA_GLAVNA" || ! -f "$SLIKA_GALERIJA" ) ]]; then
+            echo "Zaštita: nedostaju WebP slike za seed."
+            exit 1
+          fi
+
+          SSH=(ssh
+            -i "$HOME/.ssh/staging_key"
+            -p "$PORT"
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+          )
+          SCP=(scp
+            -i "$HOME/.ssh/staging_key"
+            -P "$PORT"
+            -o IdentitiesOnly=yes
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+          )
+
+          trap pocisti EXIT
+
+          if ! "${SSH[@]}" "$USERNAME@$HOST" \
+            "test -f '$TARGET/wp-config.php' && test -d '$TARGET/wp-content'"; then
+            echo "Zaštita: staging WordPress nije pronađen."
+            exit 1
+          fi
+
+          REMOTE_WP=""
+          if "${SSH[@]}" "$USERNAME@$HOST" "command -v wp >/dev/null 2>&1"; then
+            REMOTE_WP="wp"
+          elif "${SSH[@]}" "$USERNAME@$HOST" "test -x /usr/local/bin/wp"; then
+            REMOTE_WP="/usr/local/bin/wp"
+          fi
+          if [[ -z "$REMOTE_WP" ]]; then
+            echo "Zaštita: WP-CLI (wp) nije dostupan na serveru."
+            exit 1
+          fi
+
+          REMOTE_HOME=$("${SSH[@]}" "$USERNAME@$HOST" "$REMOTE_WP --path='$TARGET' option get home")
+          REMOTE_SITE=$("${SSH[@]}" "$USERNAME@$HOST" "$REMOTE_WP --path='$TARGET' option get siteurl")
+          REMOTE_HOME=$(printf '%s' "$REMOTE_HOME" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+          REMOTE_SITE=$(printf '%s' "$REMOTE_SITE" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+
+          staging_url() {
+            [[ "$1" =~ ^https?://staging\.farmaceut\.hr(:[0-9]+)?(/.*)?$ ]]
+          }
+          produkcija_url() {
+            [[ "$1" =~ ^https?://(www\.)?farmaceut\.hr(:[0-9]+)?(/.*)?$ ]]
+          }
+
+          if produkcija_url "$REMOTE_HOME" || produkcija_url "$REMOTE_SITE"; then
+            echo "Zaštita: odbijam produkcijski host."
+            exit 1
+          fi
+
+          if ! staging_url "$REMOTE_HOME" || ! staging_url "$REMOTE_SITE"; then
+            echo "Zaštita: home/siteurl nije staging.farmaceut.hr."
+            exit 1
+          fi
+
+          REMOTE_TMP=$("${SSH[@]}" "$USERNAME@$HOST" "mktemp -d /tmp/farmaceut-seed.XXXXXX")
+          REMOTE_TMP=$(printf '%s' "$REMOTE_TMP" | tr -d '\r')
+          if [[ ! "$REMOTE_TMP" =~ ^/tmp/farmaceut-seed\.[A-Za-z0-9]+$ ]]; then
+            echo "Zaštita: privremena mapa na serveru nije očekivana."
+            if [[ "$REMOTE_TMP" =~ ^/tmp/farmaceut-seed\. ]]; then
+              "${SSH[@]}" "$USERNAME@$HOST" "rm -rf -- '$REMOTE_TMP'" || true
+            fi
+            REMOTE_TMP=""
+            exit 1
+          fi
+
+          "${SCP[@]}" "$SEED" "$USERNAME@$HOST:$REMOTE_TMP/seed-dev-stranicu.php"
+          if [[ "$MODE" == "dodaj" ]]; then
+            "${SCP[@]}" "$SLIKA_GLAVNA" "$SLIKA_GALERIJA" "$USERNAME@$HOST:$REMOTE_TMP/"
+          fi
+
+          echo "Način: $MODE"
+          "${SSH[@]}" "$USERNAME@$HOST" \
+            "FARMACEUT_SEED_SLIKE_DIR='$REMOTE_TMP' $REMOTE_WP --path='$TARGET' eval-file '$REMOTE_TMP/seed-dev-stranicu.php' '$MODE' staging"

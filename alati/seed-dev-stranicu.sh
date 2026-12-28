@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ponovno puni razvojnu stranicu uzorcima proizvoda.
+# Ponovno puni razvojnu stranicu uzorcima proizvoda (način dodaj).
 
 set -euo pipefail
 
