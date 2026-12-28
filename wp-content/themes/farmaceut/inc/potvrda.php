@@ -324,16 +324,22 @@ function farmaceut_potvrda_druga_naplata(): bool {
 }
 
 /**
- * Obriši podatke ponovnog pokušaja nakon nove narudžbe.
+ * Obriši podatke ponovnog pokušaja nakon završene blagajne.
+ *
+ * @param int $narudzba_id Order id from WooCommerce hooks.
  */
-function farmaceut_potvrda_ocisti_sesiju(): void {
+function farmaceut_potvrda_ocisti_sesiju( int $narudzba_id = 0 ): void {
+	unset( $narudzba_id );
 	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 		return;
 	}
 	WC()->session->set( 'farmaceut_napomena', '' );
 	WC()->session->set( 'farmaceut_druga_naplata', '' );
 }
-add_action( 'woocommerce_checkout_order_processed', 'farmaceut_potvrda_ocisti_sesiju' );
+add_action( 'woocommerce_thankyou', 'farmaceut_potvrda_ocisti_sesiju' );
+add_action( 'woocommerce_order_status_processing', 'farmaceut_potvrda_ocisti_sesiju' );
+add_action( 'woocommerce_order_status_completed', 'farmaceut_potvrda_ocisti_sesiju' );
+add_action( 'woocommerce_order_status_on-hold', 'farmaceut_potvrda_ocisti_sesiju' );
 add_action( 'template_redirect', 'farmaceut_potvrda_ponovi' );
 
 /**

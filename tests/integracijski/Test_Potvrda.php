@@ -240,4 +240,38 @@ class Test_Potvrda extends WP_UnitTestCase {
 		$narudzba->delete( true );
 		$kupon->delete( true );
 	}
+
+	/**
+	 * Neuspjelo plaćanje ne briše napomenu ni zasebnu naplatu prije ponovnog učitavanja blagajne.
+	 */
+	public function test_neuspjelo_placanje_zadrzava_napomenu_i_naplatu() {
+		$narudzba = $this->narudzba( 'cod', 'failed' );
+		$narudzba->set_billing_address_1( 'Ilica 1' );
+		$narudzba->set_shipping_address_1( 'Vukovarska 2' );
+		$narudzba->set_shipping_city( 'Zagreb' );
+		$narudzba->set_shipping_postcode( '10000' );
+		$narudzba->set_customer_note( 'Pozvoni dvaput' );
+		$narudzba->save();
+
+		$this->assertTrue( farmaceut_potvrda_vrati_kosaricu( $narudzba ) );
+		$this->assertSame( 'Pozvoni dvaput', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertTrue( farmaceut_potvrda_druga_naplata() );
+
+		$nova = $this->narudzba( 'cod', 'pending' );
+		do_action( 'woocommerce_checkout_order_processed', $nova->get_id(), array(), $nova );
+
+		$this->assertSame( 'Pozvoni dvaput', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertTrue( farmaceut_potvrda_druga_naplata() );
+
+		$nova->update_status( 'failed' );
+		$this->assertSame( 'Pozvoni dvaput', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertTrue( farmaceut_potvrda_druga_naplata() );
+
+		$nova->update_status( 'processing' );
+		$this->assertSame( '', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertFalse( farmaceut_potvrda_druga_naplata() );
+
+		$narudzba->delete( true );
+		$nova->delete( true );
+	}
 }
