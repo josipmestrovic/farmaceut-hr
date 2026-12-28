@@ -13,8 +13,28 @@ WPCLI_SHA256='9fa301a5a49818abc77f5a0c70656978487cefc53150c1abc3ac2562d733a161'
 
 export DEBIAN_FRONTEND=noninteractive
 
+php_ima_modul() {
+	php -r "exit(extension_loaded('${1}') ? 0 : 1);"
+}
+
+php_nedostaju_moduli() {
+	local modul
+	if ! command -v php >/dev/null 2>&1; then
+		return 0
+	fi
+	for modul in mysqli mbstring curl zip xml; do
+		if ! php_ima_modul "$modul"; then
+			return 0
+		fi
+	done
+	return 1
+}
+
 treba_apt=0
 if ! command -v php >/dev/null 2>&1 || ! php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 2 ? 0 : 1);'; then
+	treba_apt=1
+fi
+if php_nedostaju_moduli; then
 	treba_apt=1
 fi
 if ! command -v mysql >/dev/null 2>&1 || ! command -v mysqld >/dev/null 2>&1; then
@@ -96,7 +116,13 @@ SQL
 fi
 
 php -v | head -n 1
-php -m | grep -E '^(mysqli|mbstring|curl|zip)$'
+for modul in mysqli mbstring curl zip xml; do
+	if ! php_ima_modul "$modul"; then
+		echo "Nedostaje PHP modul: ${modul}" >&2
+		exit 1
+	fi
+	echo "PHP modul ${modul}: da"
+done
 composer --version
 wp --version
 mysql --protocol=tcp -h 127.0.0.1 -uroot -proot -N -e 'SELECT VERSION();'

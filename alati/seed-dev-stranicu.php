@@ -69,7 +69,7 @@ $stari = wc_get_products(
 	array(
 		'limit'  => -1,
 		'return' => 'objects',
-		'status' => array( 'publish', 'draft', 'private' ),
+		'status' => array( 'publish', 'draft', 'private', 'pending', 'future', 'trash' ),
 	)
 );
 foreach ( $stari as $proizvod ) {

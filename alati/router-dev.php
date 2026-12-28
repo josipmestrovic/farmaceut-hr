@@ -1,7 +1,8 @@
 <?php
 /**
  * Usmjerivač za PHP ugrađeni poslužitelj.
- * Postojeće datoteke poslužuje izravno, ostalo ide u WordPress.
+ * Postojeće datoteke i mape (npr. /wp-admin/) poslužuje izravno,
+ * ostalo ide u WordPress.
  *
  * @package Farmaceut
  */
@@ -12,8 +13,16 @@ if ( ! is_string( $putanja ) || '' === $putanja ) {
 	$putanja = '/';
 }
 
-$datoteka = $korijen . $putanja;
-if ( '/' !== $putanja && is_file( $datoteka ) ) {
+$korijen_stvarni = realpath( $korijen );
+$kandidat        = realpath( $korijen . rawurldecode( $putanja ) );
+
+if (
+	'/' !== $putanja
+	&& false !== $korijen_stvarni
+	&& false !== $kandidat
+	&& str_starts_with( $kandidat, $korijen_stvarni )
+	&& ( is_file( $kandidat ) || is_dir( $kandidat ) )
+) {
 	return false;
 }
 
