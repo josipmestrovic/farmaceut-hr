@@ -19,9 +19,10 @@ if ( ! $farmaceut_proizvod || ! $farmaceut_proizvod->is_purchasable() ) {
 $farmaceut_izvor     = $farmaceut_proizvod->is_type( 'variable' ) ? farmaceut_kartica_proizvod_cijene( $farmaceut_proizvod ) : $farmaceut_proizvod;
 $farmaceut_jedinicna = farmaceut_pdp_jedinicna_tekst( $farmaceut_izvor );
 $farmaceut_max       = farmaceut_pdp_max_kolicina( $farmaceut_izvor );
+$farmaceut_min       = farmaceut_pdp_min_kolicina( $farmaceut_izvor );
 $farmaceut_moze      = $farmaceut_proizvod->is_in_stock();
 ?>
-<div class="pdp-sticky" data-pdp-sticky hidden>
+<div class="pdp-sticky" data-pdp-sticky>
 	<div class="pdp-sticky__okvir">
 		<p class="pdp-sticky__cijena">
 			<span class="pdp-sticky__natpis pdp-sticky__natpis--mobile"><?php esc_html_e( 'Ukupno:', 'farmaceut' ); ?></span>
@@ -41,6 +42,7 @@ $farmaceut_moze      = $farmaceut_proizvod->is_in_stock();
 				'template-parts/pdp-kolicina',
 				null,
 				array(
+					'min' => $farmaceut_min,
 					'max' => $farmaceut_max,
 					'id'  => 'pdp-sticky',
 				)

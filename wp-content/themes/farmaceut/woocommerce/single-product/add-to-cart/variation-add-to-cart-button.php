@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 global $product;
 
 $farmaceut_max = farmaceut_pdp_max_kolicina( $product );
+$farmaceut_min = farmaceut_pdp_min_kolicina( $product );
 ?>
 <div class="woocommerce-variation-add-to-cart variations_button pdp-kupnja-akcije">
 	<?php do_action( 'woocommerce_before_add_to_cart_button' ); ?>
@@ -31,6 +32,7 @@ $farmaceut_max = farmaceut_pdp_max_kolicina( $product );
 		'template-parts/pdp-kolicina',
 		null,
 		array(
+			'min' => $farmaceut_min,
 			'max' => $farmaceut_max,
 			'id'  => 'pdp-glavna',
 		)

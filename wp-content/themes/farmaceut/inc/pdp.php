@@ -700,6 +700,17 @@ function farmaceut_pdp_max_kolicina( WC_Product $proizvod ): int {
 }
 
 /**
+ * Najmanja količina za kupnju.
+ *
+ * @param WC_Product $proizvod Product.
+ * @return int
+ */
+function farmaceut_pdp_min_kolicina( WC_Product $proizvod ): int {
+	$min = (int) $proizvod->get_min_purchase_quantity();
+	return max( 1, $min );
+}
+
+/**
  * Kratki tekst jedinične cijene, npr. 0,27 € / kom.
  *
  * @param WC_Product $proizvod Product.

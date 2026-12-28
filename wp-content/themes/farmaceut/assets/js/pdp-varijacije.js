@@ -11,17 +11,52 @@
 	var pickerOtvorio = null;
 	var salje = false;
 	var maxKolicina = 10;
+	var minKolicina = 1;
 	var varijacije = [];
+	var pocetniSticky = {
+		cijena: '',
+		jedinicna: '',
+		max: 10,
+		min: 1,
+		zalihaTekst: '',
+		zalihaNiska: false,
+	};
+
+	document.body.classList.add('pdp-js');
 
 	if (forma && forma.getAttribute('data-pdp-max')) {
 		maxKolicina = parseInt(forma.getAttribute('data-pdp-max'), 10) || 10;
 	}
+	if (forma && forma.getAttribute('data-pdp-min')) {
+		minKolicina = parseInt(forma.getAttribute('data-pdp-min'), 10) || 1;
+	}
 	if (forma && forma.getAttribute('data-product_variations')) {
 		try {
-			varijacije = JSON.parse(forma.getAttribute('data-product_variations')) || [];
+			var ucitane = JSON.parse(forma.getAttribute('data-product_variations'));
+			varijacije = Array.isArray(ucitane) ? ucitane : [];
 		} catch (greska) {
 			varijacije = [];
 		}
+	}
+
+	pocetniSticky.max = maxKolicina;
+	pocetniSticky.min = minKolicina;
+	pocetniSticky.cijena = document.querySelector('[data-pdp-sticky-cijena]') ? document.querySelector('[data-pdp-sticky-cijena]').innerHTML : '';
+	pocetniSticky.jedinicna = document.querySelector('[data-pdp-sticky-jedinicna]') ? document.querySelector('[data-pdp-sticky-jedinicna]').textContent : '';
+	var pocetnaPickerZaliha = document.querySelector('[data-pdp-picker-zaliha]');
+	if (pocetnaPickerZaliha) {
+		pocetniSticky.zalihaTekst = pocetnaPickerZaliha.textContent || '';
+		pocetniSticky.zalihaNiska = !pocetnaPickerZaliha.hidden;
+	}
+
+	function sakrijIzvorneKontrole() {
+		if (!forma) {
+			return;
+		}
+		forma.querySelectorAll('.pdp-varijacije-izvornik select, .pdp-varijacije-izvornik a, .pdp-kolicina-izvornik input').forEach(function (kontrola) {
+			kontrola.setAttribute('tabindex', '-1');
+			kontrola.setAttribute('aria-hidden', 'true');
+		});
 	}
 
 	function jeDesktop() {
@@ -29,15 +64,15 @@
 	}
 
 	function trenutnaKolicina() {
-		var broj = qty ? parseInt(qty.value, 10) : 1;
-		if (!broj || broj < 1) {
-			return 1;
+		var broj = qty ? parseInt(qty.value, 10) : minKolicina;
+		if (!broj || broj < minKolicina) {
+			return minKolicina;
 		}
 		return broj;
 	}
 
 	function postaviKolicinu(broj) {
-		var sljedeca = Math.max(1, Math.min(maxKolicina, broj));
+		var sljedeca = Math.max(minKolicina, Math.min(maxKolicina, broj));
 		if (qty) {
 			qty.value = String(sljedeca);
 			qty.dispatchEvent(new Event('change', { bubbles: true }));
@@ -63,7 +98,7 @@
 			return;
 		}
 		popis.innerHTML = '';
-		for (var i = 1; i <= maxKolicina; i += 1) {
+		for (var i = minKolicina; i <= maxKolicina; i += 1) {
 			var red = document.createElement('button');
 			red.type = 'button';
 			red.className = 'pdp-picker__red' + (i === odabrano ? ' pdp-picker__red--odabrano' : '');
@@ -99,10 +134,15 @@
 			var okvir = picker.querySelector('.pdp-picker__okvir');
 			var rect = gumb.getBoundingClientRect();
 			if (okvir) {
-				okvir.style.top = rect.bottom + 'px';
 				okvir.style.left = rect.left + 'px';
 				okvir.style.right = 'auto';
+				okvir.style.top = rect.bottom + 'px';
 				okvir.style.bottom = 'auto';
+				var visina = okvir.getBoundingClientRect().height;
+				if (rect.bottom + visina > window.innerHeight) {
+					okvir.style.top = 'auto';
+					okvir.style.bottom = (window.innerHeight - rect.top) + 'px';
+				}
 			}
 		} else {
 			document.body.classList.add('pdp-sloj-otvoren');
@@ -141,6 +181,16 @@
 	function opcijaDostupna(atribut, vrijednost) {
 		var kljuc = 'attribute_' + atribut;
 		var odabir = odabraniAtributi();
+		if (!varijacije.length) {
+			var select = forma ? forma.querySelector('select[name="' + kljuc + '"]') : null;
+			if (!select) {
+				return true;
+			}
+			var opcija = Array.prototype.find.call(select.options, function (stavka) {
+				return stavka.value === vrijednost;
+			});
+			return Boolean(opcija && !opcija.disabled);
+		}
 		return varijacije.some(function (varijacija) {
 			var atributi = varijacija.attributes || {};
 			var opcija = atributi[kljuc] || '';
@@ -306,8 +356,13 @@
 		if (razdjelnik) {
 			razdjelnik.hidden = !tekstJedinicne;
 		}
+		if (variation && variation.min_qty) {
+			minKolicina = parseInt(variation.min_qty, 10) || minKolicina;
+		}
 		if (variation && variation.farmaceut_pdp_max) {
 			maxKolicina = parseInt(variation.farmaceut_pdp_max, 10) || maxKolicina;
+		}
+		if (variation && (variation.min_qty || variation.farmaceut_pdp_max)) {
 			postaviKolicinu(trenutnaKolicina());
 		}
 		var pickerZaliha = document.querySelector('[data-pdp-picker-zaliha]');
@@ -317,20 +372,35 @@
 		}
 	}
 
+	function vratiPocetnoStanje() {
+		minKolicina = pocetniSticky.min;
+		maxKolicina = pocetniSticky.max;
+		postaviStickyCijenu({
+			farmaceut_pdp_cijena: pocetniSticky.cijena,
+			farmaceut_pdp_jedinicna: pocetniSticky.jedinicna,
+			farmaceut_pdp_max: pocetniSticky.max,
+			min_qty: pocetniSticky.min,
+			farmaceut_pdp_zaliha: {
+				stanje: pocetniSticky.zalihaNiska ? 'niska' : 'dostupno',
+				tekst: pocetniSticky.zalihaTekst,
+			},
+		});
+	}
+
 	function uskladiSticky() {
 		if (!sticky) {
 			return;
 		}
 		if (!jeDesktop()) {
-			sticky.hidden = false;
+			sticky.classList.add('pdp-sticky--vidljiv');
 			return;
 		}
 		var cilj = glavniGumb || document.querySelector('.pdp-ponuda');
 		if (!cilj) {
-			sticky.hidden = true;
+			sticky.classList.remove('pdp-sticky--vidljiv');
 			return;
 		}
-		sticky.hidden = cilj.getBoundingClientRect().bottom > 0;
+		sticky.classList.toggle('pdp-sticky--vidljiv', cilj.getBoundingClientRect().bottom <= 0);
 	}
 
 	document.querySelectorAll('[data-pdp-cip]').forEach(function (cip) {
@@ -358,7 +428,7 @@
 			}
 		}
 		if (opcija) {
-			postaviKolicinu(parseInt(opcija.getAttribute('data-pdp-picker-opcija'), 10) || 1);
+			postaviKolicinu(parseInt(opcija.getAttribute('data-pdp-picker-opcija'), 10) || minKolicina);
 			zatvoriPicker();
 		}
 		if (dogadaj.target.closest('[data-pdp-picker-zatvori]')) {
@@ -373,7 +443,7 @@
 		if (dogadaj.target.closest('[data-pdp-sticky-dodaj], [data-pdp-popup-dodaj]')) {
 			posalji();
 		}
-		if (picker && !picker.hidden && jeDesktop() && !dogadaj.target.closest('[data-pdp-picker]') && !dogadaj.target.closest('[data-pdp-kolicina-otvori]')) {
+		if (picker && !picker.hidden && jeDesktop() && !dogadaj.target.closest('.pdp-picker__okvir') && !dogadaj.target.closest('[data-pdp-kolicina-otvori]')) {
 			zatvoriPicker();
 		}
 	});
@@ -399,7 +469,7 @@
 			}
 		}
 		if (dogadaj.key === 'Enter' && document.activeElement && document.activeElement.hasAttribute('data-pdp-picker-opcija')) {
-			postaviKolicinu(parseInt(document.activeElement.getAttribute('data-pdp-picker-opcija'), 10) || 1);
+			postaviKolicinu(parseInt(document.activeElement.getAttribute('data-pdp-picker-opcija'), 10) || minKolicina);
 			zatvoriPicker();
 		}
 	});
@@ -423,6 +493,7 @@
 			osvjeziGumbe();
 		});
 		window.jQuery(forma).on('reset_data hide_variation', function () {
+			vratiPocetnoStanje();
 			osvjeziCipove();
 			osvjeziGumbe();
 		});
@@ -437,6 +508,7 @@
 		zatvoriPicker();
 	});
 
+	sakrijIzvorneKontrole();
 	postaviKolicinu(trenutnaKolicina());
 	osvjeziCipove();
 	osvjeziGumbe();

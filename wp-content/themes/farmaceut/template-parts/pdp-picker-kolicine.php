@@ -18,6 +18,7 @@ if ( ! $farmaceut_proizvod ) {
 
 $farmaceut_izvor  = $farmaceut_proizvod->is_type( 'variable' ) ? farmaceut_kartica_proizvod_cijene( $farmaceut_proizvod ) : $farmaceut_proizvod;
 $farmaceut_max    = farmaceut_pdp_max_kolicina( $farmaceut_izvor );
+$farmaceut_min    = farmaceut_pdp_min_kolicina( $farmaceut_izvor );
 $farmaceut_zaliha = farmaceut_pdp_zaliha( $farmaceut_izvor );
 $farmaceut_niska  = 'niska' === $farmaceut_zaliha['stanje'];
 ?>
@@ -31,8 +32,8 @@ $farmaceut_niska  = 'niska' === $farmaceut_zaliha['stanje'];
 			</button>
 		</div>
 		<div class="pdp-picker__popis" data-pdp-picker-popis role="listbox" aria-label="<?php esc_attr_e( 'Količina', 'farmaceut' ); ?>">
-			<?php for ( $farmaceut_i = 1; $farmaceut_i <= $farmaceut_max; $farmaceut_i++ ) : ?>
-				<button type="button" class="pdp-picker__red<?php echo 1 === $farmaceut_i ? ' pdp-picker__red--odabrano' : ''; ?>" role="option" data-pdp-picker-opcija="<?php echo esc_attr( (string) $farmaceut_i ); ?>" aria-selected="<?php echo 1 === $farmaceut_i ? 'true' : 'false'; ?>">
+			<?php for ( $farmaceut_i = $farmaceut_min; $farmaceut_i <= $farmaceut_max; $farmaceut_i++ ) : ?>
+				<button type="button" class="pdp-picker__red<?php echo $farmaceut_min === $farmaceut_i ? ' pdp-picker__red--odabrano' : ''; ?>" role="option" data-pdp-picker-opcija="<?php echo esc_attr( (string) $farmaceut_i ); ?>" aria-selected="<?php echo $farmaceut_min === $farmaceut_i ? 'true' : 'false'; ?>">
 					<span class="pdp-picker__radio" aria-hidden="true"></span>
 					<span><?php echo esc_html( (string) $farmaceut_i ); ?></span>
 				</button>

@@ -18,10 +18,11 @@ echo wc_get_stock_html( $product ); // phpcs:ignore WordPress.Security.EscapeOut
 
 if ( $product->is_in_stock() ) :
 	$farmaceut_max = farmaceut_pdp_max_kolicina( $product );
+	$farmaceut_min = farmaceut_pdp_min_kolicina( $product );
 	?>
 	<?php do_action( 'woocommerce_before_add_to_cart_form' ); ?>
 
-	<form class="cart" action="<?php echo esc_url( apply_filters( 'woocommerce_add_to_cart_form_action', $product->get_permalink() ) ); ?>" method="post" enctype="multipart/form-data" data-pdp-max="<?php echo esc_attr( (string) $farmaceut_max ); ?>">
+	<form class="cart" action="<?php echo esc_url( apply_filters( 'woocommerce_add_to_cart_form_action', $product->get_permalink() ) ); ?>" method="post" enctype="multipart/form-data" data-pdp-min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" data-pdp-max="<?php echo esc_attr( (string) $farmaceut_max ); ?>">
 		<?php do_action( 'woocommerce_before_add_to_cart_button' ); ?>
 		<?php do_action( 'woocommerce_before_add_to_cart_quantity' ); ?>
 		<div class="pdp-kupnja-akcije">
@@ -41,6 +42,7 @@ if ( $product->is_in_stock() ) :
 				'template-parts/pdp-kolicina',
 				null,
 				array(
+					'min' => $farmaceut_min,
 					'max' => $farmaceut_max,
 					'id'  => 'pdp-glavna',
 				)

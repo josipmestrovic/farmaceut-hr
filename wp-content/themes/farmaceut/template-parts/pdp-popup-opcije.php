@@ -20,6 +20,7 @@ $farmaceut_grupe  = farmaceut_pdp_opcije_varijacija( $farmaceut_proizvod );
 $farmaceut_izvor  = farmaceut_kartica_proizvod_cijene( $farmaceut_proizvod );
 $farmaceut_zaliha = farmaceut_pdp_zaliha( $farmaceut_proizvod );
 $farmaceut_max    = farmaceut_pdp_max_kolicina( $farmaceut_izvor );
+$farmaceut_min    = farmaceut_pdp_min_kolicina( $farmaceut_izvor );
 ?>
 <div class="pdp-opcije-popup" id="pdp-opcije-popup" data-pdp-opcije-popup hidden>
 	<div class="pdp-opcije-popup__sloj" data-pdp-opcije-zatvori></div>
@@ -55,6 +56,7 @@ $farmaceut_max    = farmaceut_pdp_max_kolicina( $farmaceut_izvor );
 					'template-parts/pdp-kolicina',
 					null,
 					array(
+						'min' => $farmaceut_min,
 						'max' => $farmaceut_max,
 						'id'  => 'pdp-popup',
 					)
