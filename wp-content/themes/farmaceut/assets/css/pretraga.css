@@ -326,12 +326,18 @@
 		margin-top: var(--razmak-250);
 	}
 
+	.pretraga-sloj {
+		pointer-events: none;
+	}
+
 	.pretraga-sloj__preklop {
 		background: transparent;
 		opacity: 1;
+		pointer-events: none;
 	}
 
 	.pretraga-sloj__okvir {
+		pointer-events: auto;
 		position: absolute;
 		top: var(--pretraga-vrh, var(--razmak-500));
 		left: var(--pretraga-lijevo, var(--razmak-de-margin));

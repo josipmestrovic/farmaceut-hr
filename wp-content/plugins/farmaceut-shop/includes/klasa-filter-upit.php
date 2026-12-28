@@ -143,7 +143,8 @@ class Farmaceut_Shop_Filter_Upit {
 		if ( ! empty( $filteri['cijena_raspon'] ) ) {
 			$args['cijena_raspon'] = array_values( $filteri['cijena_raspon'] );
 		}
-		if ( ! empty( $filteri['orderby'] ) && ! in_array( $filteri['orderby'], array( 'popularity', 'relevance' ), true ) ) {
+		$zadani = ( function_exists( 'is_search' ) && is_search() ) ? 'relevance' : 'popularity';
+		if ( ! empty( $filteri['orderby'] ) && $zadani !== $filteri['orderby'] ) {
 			$args['orderby'] = $filteri['orderby'];
 		}
 

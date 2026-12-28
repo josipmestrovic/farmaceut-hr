@@ -22,6 +22,7 @@
 	var zahtjev = 0;
 	var prekid = null;
 	var kasnjenje = null;
+	var upravoOtvoreno = false;
 
 	function jeDesktop() {
 		return window.matchMedia('(width >= 1024px)').matches;
@@ -121,6 +122,10 @@
 		}
 		zadnjiOkidac = okidac || zadnjiOkidac;
 		sloj.hidden = false;
+		upravoOtvoreno = true;
+		window.setTimeout(function () {
+			upravoOtvoreno = false;
+		}, 0);
 		document.body.classList.add('pretraga-otvorena');
 		postaviOkvir();
 		var pocetni = '';
@@ -143,7 +148,15 @@
 		}, 0);
 	}
 
+	function sinkronizirajPolja(vrijednost) {
+		overlayPolje.value = vrijednost;
+		Array.prototype.forEach.call(polja, function (polje) {
+			polje.value = vrijednost;
+		});
+	}
+
 	function zatvori() {
+		sinkronizirajPolja(overlayPolje.value);
 		sloj.hidden = true;
 		document.body.classList.remove('pretraga-otvorena');
 		if (zadnjiOkidac) {
@@ -274,6 +287,9 @@
 	});
 
 	overlayPolje.addEventListener('input', function () {
+		Array.prototype.forEach.call(polja, function (polje) {
+			polje.value = overlayPolje.value;
+		});
 		window.clearTimeout(kasnjenje);
 		kasnjenje = window.setTimeout(function () {
 			trazi(overlayPolje.value);
@@ -285,11 +301,23 @@
 	});
 
 	ocisti.addEventListener('click', function () {
-		overlayPolje.value = '';
+		sinkronizirajPolja('');
 		overlayPolje.focus();
 		pokaziFokus();
 		ocisti.hidden = true;
 	});
+
+	Array.prototype.forEach.call(sloj.querySelectorAll('.pretraga-popularne__cip'), function (veza) {
+		veza.addEventListener('click', function () {
+			zapamti(veza.textContent);
+		});
+	});
+
+	if (sve) {
+		sve.addEventListener('click', function () {
+			zapamti(overlayPolje.value || (zadnjiOkidac && zadnjiOkidac.value) || '');
+		});
+	}
 
 	sloj.querySelector('[data-pretraga-izbrisi-sve]').addEventListener('click', function () {
 		spremiNedavne([]);
@@ -304,6 +332,20 @@
 		if (dogadaj.key === 'Escape' && !sloj.hidden) {
 			zatvori();
 		}
+	});
+
+	document.addEventListener('click', function (dogadaj) {
+		if (sloj.hidden || !jeDesktop() || upravoOtvoreno) {
+			return;
+		}
+		var cilj = dogadaj.target;
+		if (!(cilj instanceof Element)) {
+			return;
+		}
+		if (sloj.contains(cilj) || cilj.closest('.zaglavlje-pretraga')) {
+			return;
+		}
+		zatvori();
 	});
 
 	window.addEventListener('resize', function () {

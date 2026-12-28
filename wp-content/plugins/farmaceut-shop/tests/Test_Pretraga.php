@@ -86,6 +86,20 @@ class Test_Pretraga extends WP_UnitTestCase {
 		$this->assertContains( $id, Farmaceut_Shop_Pretraga::ids_pojma( 'SKU-CAJ-99' ) );
 		$this->assertContains( $id, Farmaceut_Shop_Pretraga::ids_pojma( 'caj' ) );
 		$this->assertSame( 'caj', Farmaceut_Shop_Pretraga::bez_dijakritika( 'Čaj' ) );
+
+		$vise = $this->proizvod( 'Magnezij citrat 400 mg', 'SKU-MAG-400' );
+		$this->assertContains( $vise, Farmaceut_Shop_Pretraga::ids_pojma( 'citrat magnezij' ) );
+		$this->assertContains( $vise, Farmaceut_Shop_Pretraga::ids_pojma( 'magnezij 400' ) );
+	}
+
+	/**
+	 * Na pretrazi chip zadržava poredak Najprodavanije.
+	 */
+	public function test_chip_cuva_popularity_na_pretrazi() {
+		$this->go_to( home_url( '/?s=cink&post_type=product&orderby=popularity&na_zalihi=1' ) );
+		$filteri = Farmaceut_Shop_Filter_Upit::trenutni();
+		$args    = Farmaceut_Shop_Filter_Upit::query_args( $filteri );
+		$this->assertSame( 'popularity', $args['orderby'] );
 	}
 
 	/**

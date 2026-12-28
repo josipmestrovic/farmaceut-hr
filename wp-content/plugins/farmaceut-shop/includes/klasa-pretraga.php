@@ -315,6 +315,8 @@ class Farmaceut_Shop_Pretraga {
 	private static function rang( int $id, string $pojam ): ?int {
 		$trazeno = self::bez_dijakritika( $pojam );
 		$naziv   = self::bez_dijakritika( get_the_title( $id ) );
+		$opis    = self::bez_dijakritika( (string) get_post_field( 'post_excerpt', $id ) );
+		$sku     = self::bez_dijakritika( (string) get_post_meta( $id, '_sku', true ) );
 
 		if ( '' !== $naziv && str_starts_with( $naziv, $trazeno ) ) {
 			return 0;
@@ -325,13 +327,23 @@ class Farmaceut_Shop_Pretraga {
 		if ( self::sku_odgovara( $id, $pojam ) ) {
 			return 2;
 		}
-
-		$opis = self::bez_dijakritika( (string) get_post_field( 'post_excerpt', $id ) );
 		if ( '' !== $opis && str_contains( $opis, $trazeno ) ) {
 			return 3;
 		}
 
-		return null;
+		$rijeci = preg_split( '/\s+/', $trazeno, -1, PREG_SPLIT_NO_EMPTY );
+		if ( ! is_array( $rijeci ) || count( $rijeci ) < 2 ) {
+			return null;
+		}
+
+		$tekst = trim( $naziv . ' ' . $sku . ' ' . $opis );
+		foreach ( $rijeci as $rijec ) {
+			if ( ! str_contains( $tekst, $rijec ) && ! self::sku_odgovara( $id, $rijec ) ) {
+				return null;
+			}
+		}
+
+		return 4;
 	}
 
 	/**
