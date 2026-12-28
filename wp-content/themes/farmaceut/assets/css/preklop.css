@@ -5,7 +5,8 @@
 }
 
 .preklop[hidden],
-.preklop-toast[hidden] {
+.preklop-toast[hidden],
+.preklop [hidden] {
 	display: none;
 }
 
@@ -39,6 +40,10 @@
 	left: 0;
 	max-height: 90%;
 	border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.preklop--dijalog.preklop--uski .preklop__okvir {
+	max-width: var(--kosarica-dijalog);
 }
 
 .preklop__zaglavlje {

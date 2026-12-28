@@ -127,6 +127,13 @@
 
 <?php if ( function_exists( 'WC' ) ) : ?>
 	<?php get_template_part( 'template-parts/popup-dodano' ); ?>
+	<?php if ( function_exists( 'is_cart' ) && is_cart() ) : ?>
+		<?php get_template_part( 'template-parts/popup-ukloni-kosaricu' ); ?>
+		<?php get_template_part( 'template-parts/popup-kosarica-callout' ); ?>
+		<?php get_template_part( 'template-parts/popup-kosarica-detalji' ); ?>
+		<?php get_template_part( 'template-parts/popup-promo-kod' ); ?>
+		<?php get_template_part( 'template-parts/kosarica-picker' ); ?>
+	<?php endif; ?>
 <?php endif; ?>
 
 <?php get_template_part( 'template-parts/popup-zasto-racun' ); ?>

@@ -13,6 +13,7 @@ get_header();
 		<?php while ( have_posts() ) : ?>
 			<?php the_post(); ?>
 			<article <?php post_class(); ?> id="post-<?php the_ID(); ?>">
+				<?php if ( ! function_exists( 'is_cart' ) || ! is_cart() ) : ?>
 				<header class="unos__zaglavlje">
 					<?php
 					if ( is_singular() ) {
@@ -28,6 +29,7 @@ get_header();
 					}
 					?>
 				</header>
+				<?php endif; ?>
 
 				<div class="unos__sadrzaj">
 					<?php

@@ -350,6 +350,29 @@
 		if (opcijeGumb && !opcijeGumb.disabled) {
 			dogadaj.preventDefault();
 			otvoriOpcije(opcijeGumb);
+			if (opcijeGumb.hasAttribute('data-kosarica-promijeni')) {
+				var atributi = {};
+				try {
+					atributi = JSON.parse(opcijeGumb.getAttribute('data-kosarica-atributi') || '{}');
+				} catch (greskaAtributa) {
+					atributi = {};
+					void greskaAtributa;
+				}
+				opcije.setAttribute('data-kosarica-zamjena', opcijeGumb.getAttribute('data-kosarica-kljuc') || '');
+				opcijeStanje.odabir = atributi && typeof atributi === 'object' ? atributi : {};
+				opcijeStanje.kolicina = parseInt(opcijeGumb.getAttribute('data-kosarica-kolicina') || '1', 10);
+				var spremi = opcije.querySelector('[data-opcija-dodaj]');
+				if (spremi) {
+					spremi.textContent = 'Spremi izmjenu';
+				}
+				osvjeziOpcije();
+			} else if (opcije) {
+				opcije.removeAttribute('data-kosarica-zamjena');
+				var dodajNatpis = opcije.querySelector('[data-opcija-dodaj]');
+				if (dodajNatpis) {
+					dodajNatpis.textContent = 'Dodaj u košaricu';
+				}
+			}
 		}
 		var cip = dogadaj.target.closest('[data-opcija-cip]');
 		if (cip && !cip.disabled && opcijeStanje) {
@@ -371,6 +394,21 @@
 		if (dogadaj.target.closest('[data-opcija-dodaj]') && opcijeStanje) {
 			var odabrana = odabranaVarijacija();
 			if (!odabrana) {
+				return;
+			}
+			var zamjena = opcije ? opcije.getAttribute('data-kosarica-zamjena') : '';
+			if (zamjena) {
+				var detalj = {
+					kljuc: zamjena,
+					variation_id: String(odabrana.id),
+					kolicina: String(opcijeStanje.kolicina),
+				};
+				Object.keys(opcijeStanje.odabir).forEach(function (kljuc) {
+					detalj[kljuc] = opcijeStanje.odabir[kljuc];
+				});
+				document.dispatchEvent(new CustomEvent('farmaceut-kosarica-varijacija', { detail: detalj }));
+				zatvoriOpcije();
+				opcije.removeAttribute('data-kosarica-zamjena');
 				return;
 			}
 			var zahtjev = new URLSearchParams();
