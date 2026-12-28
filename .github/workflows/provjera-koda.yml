@@ -165,6 +165,7 @@ jobs:
         run: composer test
 
   kapija:
+    # Obavezni check u rulesetu Zaštita main. Ime se ne smije mijenjati.
     name: PHP lint i integracijski testovi
     needs: [promjene, testovi]
     if: always()

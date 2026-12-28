@@ -9,7 +9,8 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 - Za svaki zadatak: grana + jedan PR, jasan naslov na hrvatskom, CI mora ostati zelen. Merge radi farmabot (Josip mu je to dopustio) čim je PR gotov prema sekciji 'Kad je PR gotov'; agent sam nikad ne mergea.
 - Prije svakog pusha napravi lokalni self-review: rubni slučajevi, ugniježđeni selektori, tokeni, Figma vjernost. Zatim pokreni `bash alati/pokreni-provjere.sh`, audit tokena i Playwright kad PR dira stranicu.
 - Nakon pusha sam prati CI i Bugbot. Ne čekaj da ti netko javi da su završili. Kad oboje završe, popravi sve nalaze u jednoj seriji.
-- Kad repo dopušta auto-merge, na svom PR-u uključi nativni GitHub auto-merge s merge commitom (`gh pr merge --auto --merge`). Ne koristi squash ni rebase. Bugbot Autofix se ne uključuje.
+- Ne uključuj GitHub auto-merge i ne zovi `gh pr merge --auto`. Allow auto-merge nije uključen. Kad je PR spreman, farmabot ga mergea običnim merge commitom. Ne koristi squash ni rebase. Bugbot Autofix se ne uključuje.
+- Ruleset „Zaštita main” na `main` traži točno ova tri checka: `Cursor Bugbot`, `PHP lint i integracijski testovi`, `Playwright pregled razvojne stranice`. Ta imena su `name` gate jobova u workflowima. Ne mijenjaj ih. Docs-only PR i dalje mora dobiti ta dva gate checka.
 - Dok trenutni PR čeka CI i Bugbot, istraži sljedeći korak. Kod za sljedeći korak ne piši dok se trenutni PR ne mergea.
 - Josip radi hands-free i ništa ne klika. Ne traži njegovo dopuštenje po PR-u.
 - PR neka bude mali: jedan ekran ili jedna komponenta. Ne slaži više ekrana u isti PR.
@@ -130,7 +131,7 @@ Ciklus nakon pusha:
 2. Ne popravljaj CI u komadima dok Bugbot još radi. Čekaj da i CI i Bugbot završe.
 3. Kad oboje završe, popravi sve nalaze, pale CI provjere i sve Bugbot komentare, u jednom batchu i pushaj.
 4. Ponovi: prati, čekaj oba, popravi, sve dok sve ne prođe.
-5. Kad je sve zeleno, a Bugbot nema novih nalaza i nema konflikata, javi farmabotu da je PR spreman. Čim je PR merge-ready, farmabot ga odmah mergea **običnim merge commitom** (ne squash, ne rebase). Ako je auto-merge uključen, GitHub mergea sam čim obavezni checkovi i razgovori prođu. Agent nikad ne mergea ručno.
+5. Kad je sve zeleno, a Bugbot nema novih nalaza i nema konflikata, javi farmabotu da je PR spreman. Čim je PR merge-ready, farmabot ga odmah mergea **običnim merge commitom** (ne squash, ne rebase). Agent nikad ne mergea.
 
 ## Roadmap nakon mergea
 
@@ -138,7 +139,7 @@ Ciklus nakon pusha:
 - Nakon mergea, bez pitanja Josipa, kreće sljedeći korak roadmapa. Roadmap je u `untracked-docs/road map/farmaceut`: koraci 01–15 za MVP, plus lista želja. Svaki korak je zaseban mali PR iz svježeg `main`.
 - Figma ima prednost pred roadmapom. Kad se ne slažu, vrijedi Figma.
 - PR 01 (tokeni, font, gumbi i polja) je mergean. Ljuska modala i toasta nije u PR 01. Ide kao zaseban mali PR odmah uz korak 10 (mini-cart / dodano u košaricu), gdje se prvi put stvarno koristi.
-- Prije roadmap koraka 02 ide mali PR „Ubrzanje CI-ja i auto-merge”. Nakon što se on mergea, sljedeći korak je 02 header-badgeovi-account.
+- Prije roadmap koraka 02 ide mali PR „Ubrzanje CI-ja”. Nakon što se on mergea, sljedeći korak je 02 header-badgeovi-account.
 - Josip radi hands-free i ništa ne klika. Ne traži njegovo dopuštenje po PR-u.
 - Ostalo ostaje: Figma i Note anotacije su biblija, nema hardkodiranih stilova, Playwright na 360/768/1280, pad CI-ja ima prednost nad svime, agent ne mergea i ne deploya.
 

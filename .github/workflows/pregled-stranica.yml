@@ -153,6 +153,7 @@ jobs:
           if-no-files-found: warn
 
   kapija:
+    # Obavezni check u rulesetu Zaštita main. Ime se ne smije mijenjati.
     name: Playwright pregled razvojne stranice
     needs: [promjene, playwright]
     if: always()
