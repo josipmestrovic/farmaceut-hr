@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""Usporedi tokene teme s Figma varijablama i uhvati hardkodirane stilove.
+
+CI ne zove Figmu. Izvor je alati/figma-varijable.json, izvezen preko Figma MCP-a.
+Dok tokeni.css ne postoji, postojeći CSS ostaje privremeno izuzet, isto kao u Stylelintu.
+Kad tokeni.css postoji, svaka vrijednost mora odgovarati Figmi, a iznimka prestaje.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+KOREN = Path(__file__).resolve().parent.parent
+FIGMA_JSON = KOREN / "alati" / "figma-varijable.json"
+TOKENI = KOREN / "wp-content" / "themes" / "farmaceut" / "assets" / "css" / "tokeni.css"
+
+# Privremeno, dok korak tokena ne prebaci postojeći CSS. Usklađeno sa stylelint.config.js.
+PRIVREMENE_IZNIMKE = {
+    KOREN / "wp-content" / "themes" / "farmaceut" / "assets" / "css" / "glavni.css",
+    KOREN / "wp-content" / "themes" / "farmaceut" / "style.css",
+    KOREN / "wp-content" / "plugins" / "farmaceut-cjenik" / "assets" / "css" / "cjenik-frontend.css",
+}
+
+CSS_DATOTEKE = [
+    KOREN / "wp-content" / "themes" / "farmaceut",
+    KOREN / "wp-content" / "plugins" / "farmaceut-cjenik",
+]
+
+HEX = re.compile(r"#[0-9a-fA-F]{3,8}\b")
+FUNKCIJA_BOJE = re.compile(r"\b(?:rgb|rgba|hsl|hsla)\s*\(", re.I)
+SVOJSTVO = re.compile(
+    r"(?P<ime>color|background(?:-color)?|border(?:-(?:top|right|bottom|left))?(?:-color)?|"
+    r"fill|stroke|font-size|border-radius|gap|row-gap|column-gap|"
+    r"margin(?:-(?:top|right|bottom|left))?|padding(?:-(?:top|right|bottom|left))?)"
+    r"\s*:\s*(?P<vrijednost>[^;}{]+)",
+    re.I,
+)
+DOZVOLJENO = re.compile(
+    r"^(?:0|auto|inherit|initial|unset|currentColor|transparent|none|"
+    r"var\([^)]+\)|-?\d+(?:\.\d+)?%)$",
+    re.I,
+)
+
+
+def ucitaj_figmu() -> dict[str, str]:
+    podaci = json.loads(FIGMA_JSON.read_text(encoding="utf-8"))
+    varijable = podaci.get("varijable")
+    if not isinstance(varijable, dict) or not varijable:
+        raise SystemExit("alati/figma-varijable.json nema varijable.")
+    return {str(k): str(v) for k, v in varijable.items()}
+
+
+def css_ime(figma_naziv: str) -> str:
+    """Pretvori naziv Figma varijable u CSS custom property."""
+    naziv = figma_naziv.replace("  - default", "").strip()
+    naziv = naziv.replace("/", "-").replace(" ", "-")
+    naziv = re.sub(r"-+", "-", naziv).strip("-").lower()
+    if figma_naziv.startswith("Scale/"):
+        return "--razmak-" + naziv.removeprefix("scale-")
+    if figma_naziv.startswith("Border Radius/"):
+        return "--radius-" + naziv.removeprefix("border-radius-")
+    if figma_naziv.startswith("Font Colors/"):
+        return "--boja-tekst-" + naziv.removeprefix("font-colors-")
+    if figma_naziv.startswith(("Mobile/", "Desktop/")):
+        return "--tekst-" + naziv
+    return "--boja-" + naziv
+
+
+def ocekivana_vrijednost(figma_vrijednost: str) -> str | None:
+    if figma_vrijednost.startswith("#"):
+        return figma_vrijednost.lower()
+    if re.fullmatch(r"-?\d+(?:\.\d+)?", figma_vrijednost):
+        broj = figma_vrijednost
+        if broj.endswith(".0"):
+            broj = broj[:-2]
+        return "0" if broj == "0" else f"{broj}px"
+    velicina = re.search(r"size:\s*(\d+(?:\.\d+)?)", figma_vrijednost)
+    if figma_vrijednost.startswith("Font(") and velicina:
+        return f"{velicina.group(1)}px"
+    return None
+
+
+def procitaj_tokene(putanja: Path) -> dict[str, str]:
+    tekst = putanja.read_text(encoding="utf-8")
+    tokeni: dict[str, str] = {}
+    for ime, vrijednost in re.findall(r"(--[a-z0-9-]+)\s*:\s*([^;]+);", tekst, re.I):
+        tokeni[ime.lower()] = vrijednost.strip()
+    return tokeni
+
+
+def normaliziraj(vrijednost: str) -> str:
+    vrijednost = vrijednost.strip().lower()
+    if vrijednost.endswith("px"):
+        broj = vrijednost[:-2]
+        if broj.endswith(".0"):
+            broj = broj[:-2]
+        return "0" if broj == "0" else f"{broj}px"
+    return vrijednost
+
+
+def css_datoteke() -> list[Path]:
+    datoteke: list[Path] = []
+    for mapa in CSS_DATOTEKE:
+        if mapa.is_dir():
+            datoteke.extend(sorted(mapa.rglob("*.css")))
+    return datoteke
+
+
+def hardkodirano(putanja: Path) -> list[str]:
+    greske: list[str] = []
+    tekst = putanja.read_text(encoding="utf-8")
+    # Makni komentare da primjer u komentaru ne ruši audit.
+    tekst = re.sub(r"/\*.*?\*/", "", tekst, flags=re.S)
+    for broj, red in enumerate(tekst.splitlines(), start=1):
+        if HEX.search(red) or FUNKCIJA_BOJE.search(red):
+            greske.append(f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {red.strip()}")
+        for pogodak in SVOJSTVO.finditer(red):
+            vrijednost = pogodak.group("vrijednost").strip()
+            dijelovi = [dio for dio in re.split(r"\s+", vrijednost) if dio]
+            if dijelovi and all(DOZVOLJENO.match(dio) for dio in dijelovi):
+                continue
+            if "var(" in vrijednost and not HEX.search(vrijednost) and not re.search(r"\d+px", vrijednost):
+                continue
+            if re.search(r"\d+px|\d+rem|\d+em", vrijednost) or HEX.search(vrijednost):
+                greske.append(
+                    f"{putanja.relative_to(KOREN)}:{broj}: {pogodak.group('ime')} nije token: {vrijednost}"
+                )
+    return greske
+
+
+def main() -> int:
+    figma = ucitaj_figmu()
+    greske: list[str] = []
+    tokeni_postoje = TOKENI.is_file()
+
+    if tokeni_postoje:
+        tokeni = procitaj_tokene(TOKENI)
+        for naziv, vrijednost in figma.items():
+            ocekivano = ocekivana_vrijednost(vrijednost)
+            if ocekivano is None:
+                continue
+            ime = css_ime(naziv)
+            if ime not in tokeni:
+                greske.append(f"Nedostaje token {ime} za Figma varijablu {naziv}.")
+                continue
+            if normaliziraj(tokeni[ime]) != normaliziraj(ocekivano):
+                greske.append(
+                    f"{ime} je {tokeni[ime]}, a Figma {naziv} je {ocekivano}."
+                )
+    else:
+        print("tokeni.css još ne postoji. Usporedba vrijednosti čeka korak tokena.")
+
+    for putanja in css_datoteke():
+        if putanja == TOKENI:
+            continue
+        if not tokeni_postoje and putanja in PRIVREMENE_IZNIMKE:
+            continue
+        greske.extend(hardkodirano(putanja))
+
+    if greske:
+        print("Audit tokena nije prošao:")
+        for greska in greske:
+            print(f"- {greska}")
+        return 1
+
+    print(f"Audit tokena je prošao. Figma varijabli: {len(figma)}.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

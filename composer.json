@@ -30,7 +30,8 @@
 		"lint": "phpcs",
 		"analyse": "phpstan analyse --memory-limit=1G",
 		"lint-css": "./node_modules/.bin/stylelint \"wp-content/themes/farmaceut/**/*.css\" \"wp-content/plugins/farmaceut-cjenik/**/*.css\"",
-		"lint-js": "./node_modules/.bin/eslint wp-content/plugins/farmaceut-cjenik/assets/js alati/screenshot"
+		"lint-js": "./node_modules/.bin/eslint wp-content/plugins/farmaceut-cjenik/assets/js alati/screenshot alati/vizualna-usporedba",
+		"audit-tokena": "python3 alati/audit-tokena.py"
 	},
 	"scripts-descriptions": {
 		"test": "Pokreće PHPUnit integracijske testove",

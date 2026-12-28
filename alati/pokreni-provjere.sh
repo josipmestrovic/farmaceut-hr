@@ -40,6 +40,9 @@ composer lint-css
 echo "=== ESLint ==="
 composer lint-js
 
+echo "=== Audit tokena ==="
+python3 "$ALATI_DIR/audit-tokena.py"
+
 composer test-instalacija
 composer test
 echo "Sve provjere koda su prošle. Playwright pregled pokreni posebno."

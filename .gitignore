@@ -13,6 +13,8 @@
 !/alati/
 /alati/screenshot/node_modules/
 /playwright-snimke/
+/alati/vizualna-usporedba/izlaz/
+/alati/__pycache__/
 
 # Dokumentacija projekta
 !/docs/

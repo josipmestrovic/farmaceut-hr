@@ -7,6 +7,7 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 - Vlasnik projekta je Josip Meštrović. Josip ne piše zadatke izravno agentu u repou. On razgovara s **farmabotom** (njegov Grok Bot asistent), a farmabot prosljeđuje zadatke ovom cloud agentu, prati rad, provjerava rezultat i javlja Josipu.
 - Zadaci stižu kao poruke od farmabota. Radi samo ono što zadatak traži; ne započinji sam korake iz roadmapa ili druge zadatke.
 - Za svaki zadatak: grana + jedan PR, jasan naslov na hrvatskom, CI mora ostati zelen. Merge radi farmabot (Josip mu je to dopustio) čim je PR gotov prema sekciji 'Kad je PR gotov'; agent sam nikad ne mergea.
+- PR neka bude mali: jedan ekran ili jedna komponenta. Ne slaži više ekrana u isti PR.
 - Josip najčešće radi s mobitela, glasovnim razgovorom s farmabotom, dok mu je računalo ugašeno. Ništa u radu ne smije ovisiti o Josipovom računalu ni o lokalnom Local WP siteu. Sve se pokreće i testira u okruženju agenta i u CI-ju. Nikad ne traži od Josipa da nešto pokrene lokalno.
 - Završni izvještaj piši na **hrvatskom**, jednostavnim riječima (Josip nije programer), kratko i čitljivo na mobitelu. Josipu ide samo kratak sažetak: 2–3 rečenice što je gotovo, prolazi li sve i što čeka odluku. Zatim, za farmabota, detalji: što je napravljeno, rezultati testova i link na PR.
 - Josip tijekom rada rezultate ne gleda, jer radi glasom s mobitela. Vizualnu kontrolu radi farmabot: uspoređuje snimke dev stranice sa snimkama iz Figme preko Figma MCP-a, posebno mobilnu verziju. Zato snimke na 360 i 1440 px uz odgovarajuću Figma snimku i dalje priloži u izvještaj, ali za farmabota, ne za Josipa. Dev stranica agenta nije dostupna izvana.
@@ -37,7 +38,7 @@ Sve te anotacije su detaljne upute i drži ih se kao biblije.
 - Primijeni svaku anotaciju. Otvori i prouči priložene reference, npr. iHerb. Oznake `h1`, `h2` i ostale razine prenesi u HTML kao semantičke naslove.
 - **Sve** se mora pročitati i uzeti u obzir prije svakog zadatka na tom ekranu ili komponenti: ponašanje, stanja (hover, disabled, error, prazno, učitavanje), popupovi, tekstovi i iznimke. Ne preskači nijednu bilješku, anotaciju ni komentar.
 - Ako je bilješka nejasna ili se kosi s nečim drugim, navedi to u izvještaju kao pitanje i nemoj pogađati.
-- U izvještaju za svaki ekran navedi popis anotacija i kako je svaka primijenjena. Farmabot to provjerava.
+- U izvještaju za svaki ekran navedi checklistu anotacija: deep link, što kaže, i kako je primijenjena ili zašto nije. Isto ide u PR, po predlošku `.github/pull_request_template.md`. Farmabot to provjerava.
 - U `docs/figma-pregled.md` kod svakog ekrana piše ima li anotacije na mobilnom i na desktop frameu.
 
 Primjer s mobilne stranice Brendovi (`659:5380`):
@@ -90,7 +91,9 @@ Figma datoteka je napravljena dobro: ima varijable (tokene), tekstualne stilove 
 
 ## Testovi i provjere
 
-- Prije PR-a moraju proći: `bash alati/pokreni-provjere.sh` (`php -l`, `composer lint`, `composer analyse`, `composer lint-css`, `composer lint-js`, `composer test-instalacija` i `composer test`) i Playwright pregled `bash alati/pokreni-pregled-stranica.sh` ili `composer test-pregled` (vidi `docs/razvojno-okruzenje.md`).
+- Prije PR-a moraju proći: `bash alati/pokreni-provjere.sh` (`php -l`, `composer lint`, `composer analyse`, `composer lint-css`, `composer lint-js`, `python3 alati/audit-tokena.py`, `composer test-instalacija` i `composer test`) i Playwright pregled `bash alati/pokreni-pregled-stranica.sh` ili `composer test-pregled` (vidi `docs/razvojno-okruzenje.md`).
+- Audit tokena uspoređuje `tokeni.css` s `alati/figma-varijable.json` i pada na hardkodiranu boju, razmak ili radijus koji nije token. Dok `tokeni.css` ne postoji, postojeći CSS je privremeno izuzet, isto kao u Stylelintu.
+- Vizualna usporedba `bash alati/pokreni-vizualnu-usporedbu.sh` zasad ne blokira. Kako se uključi piše u `docs/vizualna-usporedba.md`.
 - Playwright provjerava svaku važnu stranicu na širinama **360** (najmanja podržana), **768** i **1280** px (na 1440 px samo snimka za usporedbu s Figmom): stranica se otvara, nema PHP/JS grešaka, nema vodoravnog scrolla, cijene i Omnibus su ispravni.
 - Svaki novi ekran ili komponentu dodaj u popis stranica u `alati/screenshot/konfiguracija.mjs`.
 - Za vizualni rad usporedi snimke dev stranice (360 i 1440 px) sa snimkom iz Figme i priloži ih u izvještaj.
@@ -107,9 +110,10 @@ Figma datoteka je napravljena dobro: ima varijable (tokene), tekstualne stilove 
 PR je gotov i spreman za merge tek kad je **sve** ispunjeno:
 
 - **Svi komentari Bugbota su riješeni** (popravljeni ili obrazloženo odbačeni u odgovoru na komentar) i Bugbot je ponovno prošao bez novih nalaza.
-- Prolaze **sve** provjere u CI-ju: lint (PHPCS, PHPStan, Stylelint, ESLint), `composer test` i Playwright.
+- Prolaze **sve** provjere u CI-ju: lint (PHPCS, PHPStan, Stylelint, ESLint), audit tokena, `composer test` i Playwright. Vizualna usporedba zasad ne blokira.
 - Nema konflikata s `main`.
 - U izvještaju su snimke mobilne i desktop verzije usporedno s Figmom.
+- U izvještaju i u PR-u je checklista anotacija po ekranu.
 
 Dok ovo nije ispunjeno, nastavi popravljati; ne prijavljuj PR kao gotov.
 
