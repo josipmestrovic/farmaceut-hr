@@ -1403,5 +1403,385 @@
       "tag": "symbol",
       "source": "emails.xml"
     }
+  },
+  "anotacije": {
+    "10:487": {
+      "ima": true,
+      "note": 20,
+      "naslov": 12,
+      "ostalo": 16
+    },
+    "1028:14246": {
+      "ima": true,
+      "note": 0,
+      "naslov": 0,
+      "ostalo": 2
+    },
+    "236:4053": {
+      "ima": true,
+      "note": 10,
+      "naslov": 3,
+      "ostalo": 3
+    },
+    "1332:14904": {
+      "ima": true,
+      "note": 4,
+      "naslov": 3,
+      "ostalo": 2
+    },
+    "928:11507": {
+      "ima": true,
+      "note": 2,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "1352:24955": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "1678:61839": {
+      "ima": true,
+      "note": 4,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "1678:61879": {
+      "ima": true,
+      "note": 2,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "659:5380": {
+      "ima": true,
+      "note": 4,
+      "naslov": 4,
+      "ostalo": 0
+    },
+    "1364:30068": {
+      "ima": true,
+      "note": 0,
+      "naslov": 4,
+      "ostalo": 0
+    },
+    "646:4001": {
+      "ima": true,
+      "note": 4,
+      "naslov": 5,
+      "ostalo": 2
+    },
+    "1352:27638": {
+      "ima": true,
+      "note": 0,
+      "naslov": 5,
+      "ostalo": 0
+    },
+    "2188:48992": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "2188:49037": {
+      "ima": true,
+      "note": 2,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "146:8809": {
+      "ima": true,
+      "note": 18,
+      "naslov": 15,
+      "ostalo": 18
+    },
+    "1289:14461": {
+      "ima": true,
+      "note": 0,
+      "naslov": 15,
+      "ostalo": 6
+    },
+    "669:6265": {
+      "ima": true,
+      "note": 4,
+      "naslov": 1,
+      "ostalo": 16
+    },
+    "1380:15516": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 1
+    },
+    "691:8492": {
+      "ima": true,
+      "note": 6,
+      "naslov": 1,
+      "ostalo": 10
+    },
+    "1380:15908": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 4
+    },
+    "715:6416": {
+      "ima": true,
+      "note": 31,
+      "naslov": 9,
+      "ostalo": 16
+    },
+    "1392:17122": {
+      "ima": true,
+      "note": 0,
+      "naslov": 10,
+      "ostalo": 7
+    },
+    "1908:76634": {
+      "ima": true,
+      "note": 4,
+      "naslov": 1,
+      "ostalo": 4
+    },
+    "1958:33958": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "2064:59322": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 2
+    },
+    "2064:59359": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "2349:41533": {
+      "ima": true,
+      "note": 2,
+      "naslov": 1,
+      "ostalo": 4
+    },
+    "2349:41568": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "797:9079": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 8
+    },
+    "1399:18893": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "797:10140": {
+      "ima": true,
+      "note": 6,
+      "naslov": 2,
+      "ostalo": 4
+    },
+    "1399:19665": {
+      "ima": true,
+      "note": 2,
+      "naslov": 4,
+      "ostalo": 0
+    },
+    "797:10756": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 12
+    },
+    "1409:16558": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "821:5650": {
+      "ima": true,
+      "note": 2,
+      "naslov": 5,
+      "ostalo": 4
+    },
+    "1414:17261": {
+      "ima": false,
+      "note": 0,
+      "naslov": 0,
+      "ostalo": 0
+    },
+    "828:6007": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 14
+    },
+    "1414:18433": {
+      "ima": true,
+      "note": 2,
+      "naslov": 4,
+      "ostalo": 0
+    },
+    "839:6102": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 8
+    },
+    "1414:19355": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "965:10731": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 4
+    },
+    "1414:19631": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "965:11050": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 12
+    },
+    "1424:18342": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "970:12202": {
+      "ima": true,
+      "note": 0,
+      "naslov": 2,
+      "ostalo": 6
+    },
+    "1424:18717": {
+      "ima": true,
+      "note": 0,
+      "naslov": 2,
+      "ostalo": 0
+    },
+    "839:7441": {
+      "ima": true,
+      "note": 0,
+      "naslov": 2,
+      "ostalo": 2
+    },
+    "1437:17658": {
+      "ima": true,
+      "note": 0,
+      "naslov": 2,
+      "ostalo": 0
+    },
+    "839:7774": {
+      "ima": true,
+      "note": 2,
+      "naslov": 0,
+      "ostalo": 0
+    },
+    "1526:25557": {
+      "ima": false,
+      "note": 0,
+      "naslov": 0,
+      "ostalo": 0
+    },
+    "843:8568": {
+      "ima": true,
+      "note": 0,
+      "naslov": 5,
+      "ostalo": 3
+    },
+    "1526:25902": {
+      "ima": true,
+      "note": 0,
+      "naslov": 5,
+      "ostalo": 0
+    },
+    "843:9711": {
+      "ima": true,
+      "note": 0,
+      "naslov": 7,
+      "ostalo": 10
+    },
+    "1526:26532": {
+      "ima": true,
+      "note": 0,
+      "naslov": 7,
+      "ostalo": 0
+    },
+    "843:10558": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 2
+    },
+    "1526:27187": {
+      "ima": true,
+      "note": 0,
+      "naslov": 1,
+      "ostalo": 0
+    },
+    "843:10974": {
+      "ima": true,
+      "note": 2,
+      "naslov": 3,
+      "ostalo": 2
+    },
+    "1537:27694": {
+      "ima": true,
+      "note": 0,
+      "naslov": 3,
+      "ostalo": 0
+    },
+    "2485:44280": {
+      "ima": false,
+      "note": 0,
+      "naslov": 0,
+      "ostalo": 0
+    },
+    "2188:48485": {
+      "ima": true,
+      "note": 1,
+      "naslov": 0,
+      "ostalo": 4
+    },
+    "2188:48773": {
+      "ima": true,
+      "note": 1,
+      "naslov": 0,
+      "ostalo": 2
+    },
+    "2216:39846": {
+      "ima": true,
+      "note": 1,
+      "naslov": 0,
+      "ostalo": 4
+    },
+    "2244:56859": {
+      "ima": true,
+      "note": 7,
+      "naslov": 0,
+      "ostalo": 2
+    }
   }
 }

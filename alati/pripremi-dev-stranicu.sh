@@ -138,7 +138,8 @@ postavi_opciju woocommerce_calc_taxes no
 postavi_opciju woocommerce_coming_soon no
 postavi_opciju woocommerce_store_pages_only no
 postavi_opciju woocommerce_demo_store no
-postavi_opciju woocommerce_task_list_hidden yes
+# WooCommerce 11 više ne sprema staru opciju. Skrivanje liste ide preko novog naziva.
+wp_dev option update woocommerce_task_list_hidden_lists '["setup","extended"]' --format=json >/dev/null || true
 wp_dev option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null || true
 postavi_opciju blog_public 0
 
@@ -158,6 +159,15 @@ if [ -z "$POCETNA_ID" ]; then
 fi
 postavi_opciju show_on_front page
 postavi_opciju page_on_front "$POCETNA_ID"
+
+# WooCommerce stranicama dodijeli predložak koji minimalna tema nema.
+# Vrati zadani predložak prije izmjene naslova, inače wp post update padne.
+for kljuc in woocommerce_shop_page_id woocommerce_cart_page_id woocommerce_checkout_page_id woocommerce_myaccount_page_id woocommerce_terms_page_id; do
+	STRANICA_ID=$(wp_dev option get "$kljuc" 2>/dev/null || true)
+	if [ -n "$STRANICA_ID" ] && [ "$STRANICA_ID" != "0" ]; then
+		wp_dev post meta update "$STRANICA_ID" _wp_page_template default >/dev/null
+	fi
+done
 
 TRGOVINA_ID=$(wp_dev option get woocommerce_shop_page_id)
 if [ -n "$TRGOVINA_ID" ] && [ "$TRGOVINA_ID" != "0" ]; then

@@ -27,11 +27,24 @@ Upute za svakog AI agenta koji radi na ovom repou. Pročitaj prije svakog zadatk
 
 ## Figma dokumentacija i komentari: obavezno
 
-Figma dokumentacija je namjerno napisana jako detaljno. To su handoff bilješke na stranici Development (General Handoff Notes `2254:41507`, handoff_document `2254:41509`), anotacije i komentari uz ekrane i komponente, stranica Strategy and Improvements te opisi komponenti i varijanti.
+Figma dokumentacija je namjerno napisana jako detaljno. To su handoff bilješke na stranici Development (General Handoff Notes `2254:41507`, handoff_document `2254:41509`), anotacije uz ekrane i komponente, stranica Strategy and Improvements te opisi komponenti i varijanti.
 
-- **Sve** se mora pročitati i uzeti u obzir prije svakog zadatka na tom ekranu ili komponenti: ponašanje, stanja (hover, disabled, error, prazno, učitavanje), popupovi, tekstovi i iznimke. Ne preskači nijednu bilješku ni komentar.
+Pod „komentari” Josip prvenstveno misli na **Note anotacije na samom platnu** uz ekrane, a ne samo na Figma comments. To su bijele kartice „Note” s naslovom i tekstom, spojene crtkanom linijom na element; označene pilule „Note” na elementima; oznake razine naslova (`h1`, `h2`…) i slične oznake uz frame. Te anotacije stoje **izvan** framea, na platnu.
+
+Sve te anotacije su detaljne upute i drži ih se kao biblije.
+
+- Prije rada na ekranu dohvati sve Note anotacije i oznake oko **oba** framea, mobilnog i desktop, preko Figma MCP-a. Koristi `get_metadata` ili snimku šireg područja oko framea, jer anotacije nisu unutar framea. Sam frame nije dovoljan.
+- Primijeni svaku anotaciju. Otvori i prouči priložene reference, npr. iHerb. Oznake `h1`, `h2` i ostale razine prenesi u HTML kao semantičke naslove.
+- **Sve** se mora pročitati i uzeti u obzir prije svakog zadatka na tom ekranu ili komponenti: ponašanje, stanja (hover, disabled, error, prazno, učitavanje), popupovi, tekstovi i iznimke. Ne preskači nijednu bilješku, anotaciju ni komentar.
 - Ako je bilješka nejasna ili se kosi s nečim drugim, navedi to u izvještaju kao pitanje i nemoj pogađati.
-- U izvještaju za svaki ekran ukratko navedi koje si bilješke i komentare primijenio.
+- U izvještaju za svaki ekran navedi popis anotacija i kako je svaka primijenjena. Farmabot to provjerava.
+- U `docs/figma-pregled.md` kod svakog ekrana piše ima li anotacije na mobilnom i na desktop frameu.
+
+Primjer s mobilne stranice Brendovi (`659:5380`):
+
+- Note uz polje „Pretraži brendove...” (`1779:43432`): „Replicate iHerb brand search. If there is room for improvement make sure to do it.” Uz to je link https://hr.iherb.com/catalog/brandsaz. Link treba otvoriti na mobilnoj veličini, jer je search vidljiv samo tamo.
+- Note (`1779:43589`): sekcije, prvo 0–9 pa A–Ž, i brendovi unutar svake sekcije sortirani su abecedno.
+- Oznaka `h1` (`1779:43550`) stoji uz naslov „Brendovi”. Oznaka `h2` (`1779:43551`) stoji uz „0-9”. Te oznake određuju semantičke naslove u HTML-u.
 
 Ako se ovo poštuje, finalni proizvod će odgovarati dizajnu.
 

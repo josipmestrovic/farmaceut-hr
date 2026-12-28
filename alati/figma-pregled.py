@@ -332,6 +332,101 @@ def node_name(inventory: dict, node_id: str) -> str:
     return node["name"]
 
 
+FRAME_RE = re.compile(
+    r'<(?:frame|instance) id="(?P<id>[^"]+)" name="(?P<name>[^"]*)" x="(?P<x>[^"]+)" y="(?P<y>[^"]+)" width="(?P<w>[^"]+)" height="(?P<h>[^"]+)"'
+)
+ANNOTATION_RE = re.compile(r"(Note|Heading|Button|Link|Landmark)")
+
+
+def screen_ids() -> list[str]:
+    ids: list[str] = []
+    for _, mobile, desktop, _ in SCREENS:
+        ids.extend([mobile, desktop])
+    ids.extend(node_id for node_id, _ in EXTRA_SCREENS)
+    return ids
+
+
+def annotation_flags(source: Path) -> dict[str, dict]:
+    design = source / "design.xml" if source.is_dir() else source
+    if not design.exists():
+        return {}
+    text = design.read_text(encoding="utf-8")
+    frames: dict[str, dict] = {}
+    annotations: list[dict] = []
+    for line in text.splitlines():
+        if not line.startswith("  <"):
+            continue
+        match = FRAME_RE.search(line)
+        if not match:
+            continue
+        item = {
+            "id": match.group("id"),
+            "name": match.group("name"),
+            "x": float(match.group("x")),
+            "y": float(match.group("y")),
+            "w": float(match.group("w")),
+            "h": float(match.group("h")),
+        }
+        if line.startswith("  <frame "):
+            frames[item["id"]] = item
+        elif line.startswith("  <instance ") and ANNOTATION_RE.search(item["name"]):
+            item["cx"] = item["x"] + item["w"] / 2
+            item["cy"] = item["y"] + item["h"] / 2
+            annotations.append(item)
+
+    def distance(frame: dict, point: dict) -> float:
+        dx = 0.0
+        if point["cx"] < frame["x"]:
+            dx = frame["x"] - point["cx"]
+        elif point["cx"] > frame["x"] + frame["w"]:
+            dx = point["cx"] - (frame["x"] + frame["w"])
+        dy = 0.0
+        if point["cy"] < frame["y"]:
+            dy = frame["y"] - point["cy"]
+        elif point["cy"] > frame["y"] + frame["h"]:
+            dy = point["cy"] - (frame["y"] + frame["h"])
+        return (dx * dx + dy * dy) ** 0.5
+
+    targets = [node_id for node_id in screen_ids() if node_id in frames]
+    counts = {node_id: {"note": 0, "naslov": 0, "ostalo": 0} for node_id in targets}
+    for annotation in annotations:
+        best = None
+        best_distance = 1e9
+        for node_id in targets:
+            current = distance(frames[node_id], annotation)
+            if current < best_distance:
+                best_distance = current
+                best = node_id
+        if best is None or best_distance > 480:
+            continue
+        if annotation["name"].startswith("Note"):
+            counts[best]["note"] += 1
+        elif annotation["name"].startswith("Heading"):
+            counts[best]["naslov"] += 1
+        else:
+            counts[best]["ostalo"] += 1
+
+    flags = {}
+    for node_id, count in counts.items():
+        total = count["note"] + count["naslov"] + count["ostalo"]
+        flags[node_id] = {
+            "ima": total > 0,
+            "note": count["note"],
+            "naslov": count["naslov"],
+            "ostalo": count["ostalo"],
+        }
+    return flags
+
+
+def annotation_label(inventory: dict, node_id: str) -> str:
+    flag = inventory.get("anotacije", {}).get(node_id)
+    if not flag:
+        return "nije provjereno"
+    if not flag.get("ima"):
+        return "ne"
+    return f"da (Note {flag.get('note', 0)}, naslovi {flag.get('naslov', 0)}, ostalo {flag.get('ostalo', 0)})"
+
+
 def export_inventory(source: Path) -> None:
     files = sorted(source.glob("*")) if source.is_dir() else [source]
     nodes: dict[str, dict] = {}
@@ -360,6 +455,7 @@ def export_inventory(source: Path) -> None:
         "checked": "2026-12-28",
         "tool": "Figma MCP get_metadata",
         "nodes": slim,
+        "anotacije": annotation_flags(source),
     }
     INVENTORY.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Zapisano {len(slim)} čvorova u {INVENTORY}")
@@ -424,22 +520,25 @@ def write_doc() -> None:
     add("")
     add("Svaki ekran ima mobilni frame (375 px) i desktop frame (1440 px). Oba se implementiraju u detalj. Mobilni i desktop stoje u istom retku.")
     add("")
-    add(row(["Ekran", "Mobilni", "Desktop", "Što je i gdje se koristi", "U repou"]))
-    add(row(["---", "---", "---", "---", "---"]))
+    add("Stupac **Anotacije** kaže ima li uz frame Note kartice, oznake naslova ili druge oznake na platnu. Anotacije stoje izvan framea. Prije rada na ekranu treba ih sve pročitati.")
+    add("")
+    add(row(["Ekran", "Mobilni", "Desktop", "Anotacije", "Što je i gdje se koristi", "U repou"]))
+    add(row(["---", "---", "---", "---", "---", "---"]))
     for title, mobile, desktop, note in SCREENS:
         mobile_name = node_name(inv, mobile)
         desktop_name = node_name(inv, desktop)
         mobile_cell = f"{md_link(mobile_name, mobile)} `{mobile}`"
         desktop_cell = f"{md_link(desktop_name, desktop)} `{desktop}`"
-        add(row([title, mobile_cell, desktop_cell, note, NIJE]))
+        annotations = f"mobilni: {annotation_label(inv, mobile)}; desktop: {annotation_label(inv, desktop)}"
+        add(row([title, mobile_cell, desktop_cell, annotations, note, NIJE]))
     add("")
     add("### Dodatni frameovi uz ekrane")
     add("")
-    add(row(["Naziv", "ID", "Poveznica", "Što je i gdje se koristi", "U repou"]))
-    add(row(["---", "---", "---", "---", "---"]))
+    add(row(["Naziv", "ID", "Poveznica", "Anotacije", "Što je i gdje se koristi", "U repou"]))
+    add(row(["---", "---", "---", "---", "---", "---"]))
     for node_id, note in EXTRA_SCREENS:
         name = node_name(inv, node_id)
-        add(row([name, f"`{node_id}`", md_link("otvori", node_id), note, NIJE]))
+        add(row([name, f"`{node_id}`", md_link("otvori", node_id), annotation_label(inv, node_id), note, NIJE]))
     add("")
 
     add("## Popupovi i preklopi")
