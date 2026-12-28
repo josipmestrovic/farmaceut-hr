@@ -57,10 +57,50 @@
 		}
 	}
 
-	function zatvoriToast() {
-		if (toast) {
-			toast.hidden = true;
+	function fokusUToastu() {
+		return Boolean(toast && toast.contains(document.activeElement));
+	}
+
+	function vratiFokusUPreklop() {
+		if (!otvoreni) {
+			return;
 		}
+		var prvi = fokusabilni(otvoreni)[0];
+		var okvir = otvoreni.querySelector('.preklop__okvir');
+		if (prvi) {
+			prvi.focus();
+		} else if (okvir) {
+			okvir.focus();
+		}
+	}
+
+	function zatvoriToast() {
+		if (!toast || toast.hidden) {
+			return;
+		}
+		var vratiti = fokusUToastu();
+		toast.hidden = true;
+		if (vratiti) {
+			vratiFokusUPreklop();
+		}
+	}
+
+	function dozvoljeniFokus() {
+		var stavke = otvoreni ? fokusabilni(otvoreni) : [];
+		if (toast && !toast.hidden) {
+			stavke = stavke.concat(fokusabilni(toast));
+		}
+		return stavke;
+	}
+
+	function unutarPreklopa(cvor) {
+		if (!cvor) {
+			return false;
+		}
+		if (otvoreni && otvoreni.contains(cvor)) {
+			return true;
+		}
+		return Boolean(toast && !toast.hidden && toast.contains(cvor));
 	}
 
 	function pokaziToast(poruka, greska) {
@@ -113,13 +153,18 @@
 		if (dogadaj.key !== 'Tab' || !otvoreni) {
 			return;
 		}
-		var stavke = fokusabilni(otvoreni);
+		var stavke = dozvoljeniFokus();
 		if (!stavke.length) {
 			dogadaj.preventDefault();
 			return;
 		}
 		var prvi = stavke[0];
 		var zadnji = stavke[stavke.length - 1];
+		if (!unutarPreklopa(document.activeElement)) {
+			dogadaj.preventDefault();
+			(dogadaj.shiftKey ? zadnji : prvi).focus();
+			return;
+		}
 		if (dogadaj.shiftKey && document.activeElement === prvi) {
 			dogadaj.preventDefault();
 			zadnji.focus();
@@ -127,6 +172,13 @@
 			dogadaj.preventDefault();
 			prvi.focus();
 		}
+	});
+
+	document.addEventListener('focusin', function (dogadaj) {
+		if (!otvoreni || unutarPreklopa(dogadaj.target)) {
+			return;
+		}
+		vratiFokusUPreklop();
 	});
 
 	window.farmaceutPreklop = {
