@@ -215,4 +215,7 @@
   --pozadina-akcija: linear-gradient(to left, var(--boja-red-700), var(--boja-red-400));
   --pozadina-najprodavanije: linear-gradient(to right, var(--boja-orange-400), var(--boja-orange-600));
   --sjena-padajuci: 2px 4px 2px 0 #00000040;
+  --admin-traka: 32px;
+  --admin-traka-uska: 46px;
+  --zaglavlje-pomak: 160px;
 }

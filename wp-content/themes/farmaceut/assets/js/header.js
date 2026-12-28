@@ -72,8 +72,13 @@
 	});
 
 	document.addEventListener('keydown', function (dogadaj) {
-		if (dogadaj.key === 'Escape') {
-			zatvoriSve(null);
+		if (dogadaj.key !== 'Escape') {
+			return;
+		}
+		var otvoreni = document.querySelector('[data-padajuci-gumb][aria-expanded="true"]');
+		zatvoriSve(null);
+		if (otvoreni) {
+			otvoreni.focus();
 		}
 	});
 

@@ -18,6 +18,14 @@
 	width: 100%;
 }
 
+.admin-bar .zaglavlje {
+	top: var(--admin-traka-uska);
+}
+
+#main {
+	scroll-margin-top: var(--zaglavlje-pomak);
+}
+
 .zaglavlje-traka {
 	display: flex;
 	gap: var(--razmak-150);
@@ -92,10 +100,17 @@
 	background: var(--boja-gray-white);
 }
 
+.zaglavlje-pretraga__gumb {
+	min-width: var(--dodir-44);
+	min-height: 0;
+	height: 100%;
+}
+
 .zaglavlje-pretraga__polje {
 	flex: 1 1 auto;
 	min-width: 0;
-	min-height: var(--dodir-44);
+	min-height: 0;
+	height: 100%;
 	padding: 0;
 	border: 0;
 	background: transparent;
@@ -153,6 +168,8 @@
 	display: flex;
 	gap: var(--razmak-150);
 	align-items: center;
+	min-width: var(--dodir-44);
+	min-height: var(--dodir-44);
 	color: var(--boja-podrska);
 	text-decoration: none;
 }
@@ -176,6 +193,9 @@
 }
 
 .zaglavlje-racun-kartice__stavka {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--dodir-44);
 	padding: 0 0 var(--razmak-100);
 	border: 0;
 	background: transparent;
@@ -235,6 +255,11 @@
 	background: var(--boja-gray-white);
 }
 
+.zaglavlje-izbornik[open] {
+	display: flex;
+	flex-direction: column;
+}
+
 .zaglavlje-izbornik::backdrop {
 	background: var(--boja-gray-1000);
 	opacity: 0.4;
@@ -284,6 +309,8 @@
 }
 
 .zaglavlje-izbornik__sadrzaj {
+	flex: 1 1 auto;
+	min-height: 0;
 	padding: var(--razmak-250);
 	overflow: auto;
 }
@@ -417,8 +444,8 @@
 	text-decoration: none;
 }
 
+.podnozje a.podnozje__podrska-link,
 .podnozje__provjera-tekst a,
-.podnozje__podrska-link,
 .podnozje__ecom-tekst {
 	color: var(--boja-blue-600);
 }
@@ -477,6 +504,7 @@
 	align-items: center;
 	height: var(--dodir-44);
 	padding: 0 var(--razmak-100) 0 var(--razmak-250);
+	overflow: hidden;
 	border: var(--rub-1) solid var(--boja-gray-300);
 	border-radius: var(--radius-full);
 	background: var(--boja-gray-white);
@@ -496,7 +524,7 @@
 	align-items: center;
 	justify-content: center;
 	width: var(--dodir-44);
-	height: var(--dodir-44);
+	height: var(--ikona-36);
 	border: 0;
 	border-radius: var(--radius-full);
 	background: var(--boja-red-700);
@@ -552,6 +580,12 @@
 
 	.zaglavlje--prijava .zaglavlje-jednostavno {
 		border-radius: 0;
+	}
+}
+
+@media (width >= 783px) {
+	.admin-bar .zaglavlje {
+		top: var(--admin-traka);
 	}
 }
 

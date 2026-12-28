@@ -26,24 +26,19 @@ $farmaceut_pocetna   = home_url( '/' );
 	</div>
 <?php endif; ?>
 
+<?php if ( is_front_page() && is_home() ) : ?>
+	<h1 class="screen-reader-text"><?php bloginfo( 'name' ); ?></h1>
+<?php endif; ?>
+
 <header class="zaglavlje zaglavlje--<?php echo esc_attr( $farmaceut_varijanta ); ?>" role="banner">
 
 	<?php if ( 'naplata' === $farmaceut_varijanta || 'prijava' === $farmaceut_varijanta ) : ?>
 		<div class="zaglavlje-jednostavno">
-			<a class="zaglavlje-natrag" href="<?php echo esc_url( 'naplata' === $farmaceut_varijanta ? farmaceut_url_kosarice() : $farmaceut_pocetna ); ?>">
+			<a class="zaglavlje-natrag" href="<?php echo esc_url( 'naplata' === $farmaceut_varijanta ? farmaceut_url_kosarice() : $farmaceut_pocetna ); ?>" aria-label="<?php echo esc_attr( 'naplata' === $farmaceut_varijanta ? __( 'Nazad na košaricu', 'farmaceut' ) : __( 'Idi nazad', 'farmaceut' ) ); ?>">
 				<span class="zaglavlje-ikona-gumb" aria-hidden="true">
 					<?php farmaceut_ikona( 'chevron-left.svg', 18, 18 ); ?>
 				</span>
-				<span class="zaglavlje-natrag__tekst">
-					<?php
-					if ( 'naplata' === $farmaceut_varijanta ) {
-						esc_html_e( 'Nazad na košaricu', 'farmaceut' );
-					} else {
-						esc_html_e( 'Idi nazad', 'farmaceut' );
-					}
-					?>
-				</span>
-				<span class="screen-reader-text">
+				<span class="zaglavlje-natrag__tekst" aria-hidden="true">
 					<?php
 					if ( 'naplata' === $farmaceut_varijanta ) {
 						esc_html_e( 'Nazad na košaricu', 'farmaceut' );
@@ -80,7 +75,7 @@ $farmaceut_pocetna   = home_url( '/' );
 		<?php if ( 'prijava' === $farmaceut_varijanta ) : ?>
 			<nav class="zaglavlje-racun-kartice" aria-label="<?php esc_attr_e( 'Prijava i registracija', 'farmaceut' ); ?>">
 				<a class="zaglavlje-racun-kartice__stavka zaglavlje-racun-kartice__stavka--aktivna" href="<?php echo esc_url( farmaceut_url_racuna() ); ?>"><?php esc_html_e( 'Prijava', 'farmaceut' ); ?></a>
-				<a class="zaglavlje-racun-kartice__stavka" href="<?php echo esc_url( add_query_arg( 'action', 'register', farmaceut_url_racuna() ) ); ?>"><?php esc_html_e( 'Registracija', 'farmaceut' ); ?></a>
+				<a class="zaglavlje-racun-kartice__stavka" href="<?php echo esc_url( farmaceut_url_registracije() ); ?>"><?php esc_html_e( 'Registracija', 'farmaceut' ); ?></a>
 				<button class="zaglavlje-racun-kartice__stavka" type="button" data-zasto-racun><?php esc_html_e( 'Zašto račun?', 'farmaceut' ); ?></button>
 			</nav>
 		<?php endif; ?>

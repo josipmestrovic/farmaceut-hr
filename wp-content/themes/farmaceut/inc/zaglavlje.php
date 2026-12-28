@@ -97,6 +97,28 @@ function farmaceut_url_racuna() {
 }
 
 /**
+ * URL registracije. Kad je registracija uključena, vodi na obrazac na stranici računa.
+ *
+ * @return string
+ */
+function farmaceut_url_registracije() {
+	$url = farmaceut_url_racuna();
+	if ( 'yes' === get_option( 'woocommerce_enable_myaccount_registration' ) ) {
+		return $url . '#registracija';
+	}
+
+	return $url;
+}
+
+/**
+ * Označava WooCommerce obrazac registracije sidrom iz zaglavlja.
+ */
+function farmaceut_sidro_registracije() {
+	echo '<span id="registracija"></span>';
+}
+add_action( 'woocommerce_register_form_start', 'farmaceut_sidro_registracije' );
+
+/**
  * URL trgovine.
  *
  * @return string
