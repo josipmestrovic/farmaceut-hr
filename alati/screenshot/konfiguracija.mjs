@@ -1,0 +1,25 @@
+/**
+ * Popis stranica i širina za Playwright pregled.
+ * Novi ekran dodaj u `stranice`. Nova širina ide u `sirine`.
+ */
+export const sirine = [
+  { naziv: '360', width: 360, height: 800 },
+  { naziv: '768', width: 768, height: 1024 },
+  { naziv: '1280', width: 1280, height: 800 },
+];
+
+/** Samo snimka za usporedbu s Figmom. Bez provjera. */
+export const snimkaFigma = { naziv: '1440', width: 1440, height: 900 };
+
+export const stranice = [
+  { id: 'pocetna', putanja: '/', cijena: false },
+  { id: 'trgovina', putanja: '/shop/', cijena: true, baznaNaKartici: true },
+  { id: 'proizvod-jednostavni', putanja: '/product/vitamin-c-1000-mg/', cijena: true, jedinicna: true },
+  { id: 'proizvod-akcija', putanja: '/product/magnezij-citrat/', cijena: true, omnibus: true, jedinicna: true },
+  { id: 'proizvod-varijabilni', putanja: '/product/omega-3/', cijena: true },
+  { id: 'kategorija', putanja: '/product-category/vitamini/', cijena: true, baznaNaKartici: true },
+  { id: 'kosarica', putanja: '/cart/', kosarica: true, cijena: true },
+  { id: 'naplata', putanja: '/checkout/', kosarica: true, cijena: true },
+  { id: 'racun', putanja: '/my-account/', cijena: false },
+  { id: 'cjenici', putanja: '/cjenici/', cijena: false },
+];

@@ -1,0 +1,86 @@
+name: Pregled stranica
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: farmaceut-pregled-stranica-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    name: Playwright pregled razvojne stranice
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: farmaceut_dev
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      FARMACEUT_DEV_DIR: /tmp/farmaceut-dev
+      FARMACEUT_DEV_URL: http://127.0.0.1:8080
+      FARMACEUT_SHOT_DIR: ${{ github.workspace }}/playwright-snimke
+      FARMACEUT_PREGLED_DIR: ${{ github.workspace }}/playwright-snimke
+
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v4
+
+      - name: Postavi PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mysqli, mbstring, xml, curl, zip, gd, intl
+          coverage: none
+
+      - name: Postavi Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Instaliraj WP-CLI
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/wp-cli/wp-cli/releases/download/v3.0.1/wp-cli-3.0.1.phar" -o /tmp/wp-cli.phar
+          echo "9fa301a5a49818abc77f5a0c70656978487cefc53150c1abc3ac2562d733a161  /tmp/wp-cli.phar" | sha256sum -c -
+          sudo install -m 0755 /tmp/wp-cli.phar /usr/local/bin/wp
+          php -v
+          wp --version
+          mysql --protocol=tcp -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE IF NOT EXISTS farmaceut_dev CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+      - name: Instaliraj Playwright
+        run: |
+          set -euo pipefail
+          npm ci --no-fund --no-audit
+          npx playwright install --with-deps chromium
+
+      - name: Pripremi stranicu i pokreni pregled
+        run: bash alati/ci-pregled-stranica.sh
+
+      - name: Spremi snimke i izvještaj
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-pregled-stranica
+          path: playwright-snimke
+          if-no-files-found: warn

@@ -56,13 +56,13 @@ class Farmaceut_Cjenik_Cjenik_Objava {
 		}
 		return array_merge(
 			array(
-				'vrijeme'   => '',
-				'redovi'    => '',
-				'hash'      => '',
-				'status'    => '',
-				'greska'    => '',
-				'datoteka'  => '',
-				'naziv'     => '',
+				'vrijeme'  => '',
+				'redovi'   => '',
+				'hash'     => '',
+				'status'   => '',
+				'greska'   => '',
+				'datoteka' => '',
+				'naziv'    => '',
 			),
 			$s
 		);
@@ -97,8 +97,8 @@ class Farmaceut_Cjenik_Cjenik_Objava {
 		try {
 			$rezultat = Farmaceut_Cjenik_Cjenik_Graditelj::generiraj();
 			if ( is_wp_error( $rezultat ) ) {
-				$data   = $rezultat->get_error_data();
-				$greske = is_array( $data ) && isset( $data['greske'] ) ? implode( '; ', $data['greske'] ) : $rezultat->get_error_message();
+				$data     = $rezultat->get_error_data();
+				$greske   = is_array( $data ) && isset( $data['greske'] ) ? implode( '; ', $data['greske'] ) : $rezultat->get_error_message();
 				$ima_file = ( self::putanja_trenutna() && file_exists( self::putanja_trenutna() ) );
 				self::spremi_status(
 					array(
@@ -182,7 +182,7 @@ class Farmaceut_Cjenik_Cjenik_Objava {
 	 */
 	private static function ocisti_arhivu( string $dir ): void {
 		$granica = time() - ( 30 * DAY_IN_SECONDS );
-		foreach ( glob( trailingslashit( $dir ) . '*.csv' ) ?: array() as $f ) {
+		foreach ( glob( trailingslashit( $dir ) . '*.csv' ) ? glob( trailingslashit( $dir ) . '*.csv' ) : array() as $f ) {
 			if ( basename( $f ) === 'roba.csv' ) {
 				continue;
 			}
@@ -203,7 +203,7 @@ class Farmaceut_Cjenik_Cjenik_Objava {
 			return array();
 		}
 		$lista = array();
-		foreach ( glob( trailingslashit( $dir ) . '*.csv' ) ?: array() as $f ) {
+		foreach ( glob( trailingslashit( $dir ) . '*.csv' ) ? glob( trailingslashit( $dir ) . '*.csv' ) : array() as $f ) {
 			$naziv = basename( $f );
 			if ( 'roba.csv' === $naziv ) {
 				continue;

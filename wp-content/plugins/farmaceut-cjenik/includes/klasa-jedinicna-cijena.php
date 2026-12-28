@@ -203,7 +203,7 @@ class Farmaceut_Cjenik_Jedinicna_Cijena {
 			'jedinica'  => '',
 			'jedinicna' => '',
 		);
-		$neto = self::dohvati( $proizvod );
+		$neto   = self::dohvati( $proizvod );
 		if ( ! $neto || self::je_izuzeto( (float) $neto['kolicina'], $neto['jedinica'] ) ) {
 			return $prazno;
 		}

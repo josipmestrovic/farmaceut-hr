@@ -41,9 +41,9 @@ class Farmaceut_Cjenik_Cjenik_Graditelj {
 	 * @return array{csv:string,redovi:int,greske:string[]}|WP_Error
 	 */
 	public static function generiraj() {
-		$redovi  = array();
-		$greske  = array();
-		$ids     = Farmaceut_Cjenik_Bazna_Cijena_Servis::ids_sellable();
+		$redovi = array();
+		$greske = array();
+		$ids    = Farmaceut_Cjenik_Bazna_Cijena_Servis::ids_sellable();
 
 		foreach ( $ids as $id ) {
 			$proizvod = wc_get_product( $id );
@@ -84,22 +84,22 @@ class Farmaceut_Cjenik_Cjenik_Graditelj {
 			return new WP_Error( 'nema_bazne', __( 'Nedostaje bazna cijena.', 'farmaceut-cjenik' ) );
 		}
 
-		$jed = Farmaceut_Cjenik_Jedinicna_Cijena::za_csv( $proizvod );
+		$jed   = Farmaceut_Cjenik_Jedinicna_Cijena::za_csv( $proizvod );
 		$marka = self::marka( $proizvod );
 		$ean   = self::ean( $proizvod );
 
 		return array(
-			'naziv'                     => self::naziv( $proizvod ),
-			'sifra'                     => (string) $proizvod->get_sku(),
-			'marka'                     => $marka,
-			'neto_kolicina'             => $jed['neto'],
-			'jedinica_mjere'            => $jed['jedinica'],
-			'maloprodajna_cijena'       => wc_format_decimal( (float) $proizvod->get_price(), wc_get_price_decimals() ),
-			'posebni_oblik_prodaje'     => $proizvod->is_on_sale() ? '1' : '0',
-			'cijena_za_jedinicu_mjere'  => $jed['jedinicna'],
-			'barkod'                    => $ean,
-			'ean'                       => $ean,
-			'bazna_cijena'              => $bazna['cijena'],
+			'naziv'                    => self::naziv( $proizvod ),
+			'sifra'                    => (string) $proizvod->get_sku(),
+			'marka'                    => $marka,
+			'neto_kolicina'            => $jed['neto'],
+			'jedinica_mjere'           => $jed['jedinica'],
+			'maloprodajna_cijena'      => wc_format_decimal( (float) $proizvod->get_price(), wc_get_price_decimals() ),
+			'posebni_oblik_prodaje'    => $proizvod->is_on_sale() ? '1' : '0',
+			'cijena_za_jedinicu_mjere' => $jed['jedinicna'],
+			'barkod'                   => $ean,
+			'ean'                      => $ean,
+			'bazna_cijena'             => $bazna['cijena'],
 		);
 	}
 
@@ -119,7 +119,7 @@ class Farmaceut_Cjenik_Cjenik_Graditelj {
 	 * @return string
 	 */
 	private static function marka( WC_Product $proizvod ): string {
-		$id = $proizvod->is_type( 'variation' ) ? $proizvod->get_parent_id() : $proizvod->get_id();
+		$id      = $proizvod->is_type( 'variation' ) ? $proizvod->get_parent_id() : $proizvod->get_id();
 		$pojmovi = get_the_terms( $id, 'product_brand' );
 		if ( is_array( $pojmovi ) && $pojmovi ) {
 			return $pojmovi[0]->name;
@@ -150,7 +150,7 @@ class Farmaceut_Cjenik_Cjenik_Graditelj {
 	 * @return string
 	 */
 	public static function u_csv_string( array $redovi ): string {
-		$fh = fopen( 'php://temp', 'r+' );
+		$fh = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- privremeni memorijski tok, nije datoteka na disku.
 		if ( false === $fh ) {
 			return '';
 		}
@@ -165,7 +165,7 @@ class Farmaceut_Cjenik_Cjenik_Graditelj {
 		}
 		rewind( $fh );
 		$csv = stream_get_contents( $fh );
-		fclose( $fh );
+		fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- zatvara privremeni memorijski tok.
 		return false === $csv ? '' : $csv;
 	}
 

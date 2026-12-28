@@ -49,6 +49,10 @@ composer test
 
 Ako nemaš lokalno testno okruženje, dovoljno je push/PR na `main` — CI pokreće iste provjere.
 
+Za cloud agente i lokalnu razvojnu stranicu (WordPress + WooCommerce, uzorci, snimke zaslona) vidi [docs/razvojno-okruzenje.md](docs/razvojno-okruzenje.md).
+
+Playwright pregled stranica: `bash alati/pokreni-pregled-stranica.sh` ili `composer test-pregled`. Pravila za agente: [AGENTS.md](AGENTS.md).
+
 ### Novi plugin
 
 1. Dodaj plugin u `wp-content/plugins/farmaceut-<naziv>/`

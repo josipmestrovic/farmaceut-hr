@@ -1,0 +1,28 @@
+<?php
+/**
+ * PHPStan bootstrap: konstante plugina i Action Scheduler stubovi.
+ * Ne učitava glavnu datoteku plugina, jer ona odmah zove WordPress funkcije.
+ *
+ * @package Farmaceut
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+
+$farmaceut_cjenik_korijen = dirname( __DIR__ ) . '/wp-content/plugins/farmaceut-cjenik/';
+
+if ( ! defined( 'FARMACEUT_CJENIK_VERZIJA' ) ) {
+	define( 'FARMACEUT_CJENIK_VERZIJA', '1.0.0' );
+}
+if ( ! defined( 'FARMACEUT_CJENIK_DATOTEKA' ) ) {
+	define( 'FARMACEUT_CJENIK_DATOTEKA', $farmaceut_cjenik_korijen . 'farmaceut-cjenik.php' );
+}
+if ( ! defined( 'FARMACEUT_CJENIK_PUTANJA' ) ) {
+	define( 'FARMACEUT_CJENIK_PUTANJA', $farmaceut_cjenik_korijen );
+}
+if ( ! defined( 'FARMACEUT_CJENIK_URL' ) ) {
+	define( 'FARMACEUT_CJENIK_URL', '' );
+}
+
+require_once __DIR__ . '/phpstan-action-scheduler-stubs.php';

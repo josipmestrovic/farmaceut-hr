@@ -1,0 +1,205 @@
+/**
+ * Zaštitni pregled razvojne stranice.
+ * Pokreće se s: bash alati/pokreni-pregled-stranica.sh
+ */
+import { chromium } from 'playwright';
+import AxeBuilder from '@axe-core/playwright';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { sirine, snimkaFigma, stranice } from './konfiguracija.mjs';
+
+const baza = (process.env.FARMACEUT_DEV_URL || 'http://127.0.0.1:8080').replace(/\/$/, '');
+const izlaz = process.env.FARMACEUT_PREGLED_DIR || '/opt/cursor/artifacts/pregled-stranica';
+const phpGreska = /(Fatal error|Parse error|Warning:|Notice:|Deprecated:)/;
+const cijenaHr = /\d+,\d{2}\s*€/;
+
+const greske = [];
+const izvjestaj = {
+  axe: [],
+  dodir: [],
+};
+
+function zapis(poruka) {
+  greske.push(poruka);
+  console.error(`GREŠKA: ${poruka}`);
+}
+
+async function dodajUKosaricu(page) {
+  await page.goto(`${baza}/product/vitamin-c-1000-mg/`, { waitUntil: 'networkidle', timeout: 30000 });
+  await page.locator('button.single_add_to_cart_button').click();
+  await page.waitForLoadState('networkidle');
+}
+
+async function provjeriStranicu(page, stranica, sirina, konzola) {
+  if (stranica.kosarica) {
+    await dodajUKosaricu(page);
+  }
+
+  const odgovor = await page.goto(`${baza}${stranica.putanja}`, { waitUntil: 'networkidle', timeout: 30000 });
+  if (stranica.kosarica) {
+    await page.waitForFunction(
+      () => /\d+,\d{2}/.test(document.body.innerText.replace(/\u00a0/g, ' ')),
+      null,
+      { timeout: 15000 },
+    ).catch(() => {});
+  }
+  const status = odgovor ? odgovor.status() : 0;
+  if (status !== 200) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: HTTP ${status}, očekivano 200`);
+  }
+
+  const html = await page.content();
+  if (phpGreska.test(html)) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: u HTML-u piše PHP greška`);
+  }
+
+  if (konzola.length) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: JS greške: ${konzola.join(' | ')}`);
+  }
+
+  const sirinaDokumenta = await page.evaluate(() => document.documentElement.scrollWidth);
+  if (sirinaDokumenta > sirina.width) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: vodoravni scroll (${sirinaDokumenta} > ${sirina.width})`);
+  }
+
+  const tekst = await page.locator('body').innerText();
+  if (stranica.cijena && !cijenaHr.test(tekst.replace(/\u00a0/g, ' '))) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: nema cijene u hrvatskom formatu, npr. 23,46 €`);
+  }
+
+  if (stranica.jedinicna) {
+    const jedinicna = page.locator('[data-farmaceut-cjenik-jedinicna]:not([hidden])');
+    if ((await jedinicna.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema vidljive jedinične cijene`);
+    }
+  }
+
+  if (stranica.baznaNaKartici) {
+    const bazna = page.locator('[data-farmaceut-cjenik-bazna]');
+    if ((await bazna.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema bazne cijene na kartici`);
+    }
+  }
+
+  if (stranica.omnibus) {
+    const prekrizena = page.locator('p.price del .woocommerce-Price-amount, .price del .woocommerce-Price-amount');
+    const akcija = page.locator('p.price ins .woocommerce-Price-amount, .price ins .woocommerce-Price-amount');
+    if ((await prekrizena.count()) < 1 || (await akcija.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema Omnibus prikaza akcijske i prekrižene cijene`);
+    }
+  }
+
+  const mapa = path.join(izlaz, stranica.id);
+  await mkdir(mapa, { recursive: true });
+  const snimka = path.join(mapa, `${sirina.naziv}.png`);
+  await page.screenshot({ path: snimka, fullPage: true });
+
+  try {
+    const axe = await new AxeBuilder({ page }).analyze();
+    const vazne = axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    if (vazne.length) {
+      izvjestaj.axe.push({
+        stranica: stranica.id,
+        sirina: sirina.naziv,
+        stavke: vazne.map((v) => ({ id: v.id, impact: v.impact, opis: v.help, broj: v.nodes.length })),
+      });
+    }
+  } catch (err) {
+    izvjestaj.axe.push({
+      stranica: stranica.id,
+      sirina: sirina.naziv,
+      stavke: [{ id: 'axe-nije-uspio', impact: 'report', opis: String(err), broj: 1 }],
+    });
+  }
+
+  const mali = await page.evaluate(() => {
+    const kandidati = [...document.querySelectorAll('a, button, input, select, textarea, [role="button"]')];
+    return kandidati.flatMap((el) => {
+      const stil = getComputedStyle(el);
+      if (stil.display === 'none' || stil.visibility === 'hidden' || el.closest('[hidden]')) {
+        return [];
+      }
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) {
+        return [];
+      }
+      if (r.width >= 44 && r.height >= 44) {
+        return [];
+      }
+      const oznaka = (el.innerText || el.getAttribute('aria-label') || el.getAttribute('name') || el.tagName).trim().slice(0, 80);
+      return [{ oznaka, width: Math.round(r.width), height: Math.round(r.height) }];
+    });
+  });
+  if (mali.length) {
+    izvjestaj.dodir.push({ stranica: stranica.id, sirina: sirina.naziv, elementi: mali });
+  }
+}
+
+await mkdir(izlaz, { recursive: true });
+
+const preglednik = await chromium.launch({ headless: true });
+try {
+  for (const sirina of sirine) {
+    for (const stranica of stranice) {
+      const kontekst = await preglednik.newContext({
+        viewport: { width: sirina.width, height: sirina.height },
+        deviceScaleFactor: 1,
+      });
+      const page = await kontekst.newPage();
+      const konzola = [];
+      page.on('pageerror', (err) => konzola.push(String(err)));
+      page.on('console', (msg) => {
+        if (msg.type() === 'error') {
+          konzola.push(msg.text());
+        }
+      });
+      const prije = greske.length;
+      try {
+        await provjeriStranicu(page, stranica, sirina, konzola);
+        if (greske.length === prije) {
+          console.log(`OK ${stranica.id} @ ${sirina.naziv}`);
+        }
+      } catch (err) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: ${err}`);
+      }
+      await kontekst.close();
+    }
+  }
+
+  for (const stranica of stranice) {
+    const kontekst = await preglednik.newContext({
+      viewport: { width: snimkaFigma.width, height: snimkaFigma.height },
+      deviceScaleFactor: 1,
+    });
+    const page = await kontekst.newPage();
+    try {
+      if (stranica.kosarica) {
+        await dodajUKosaricu(page);
+      }
+      await page.goto(`${baza}${stranica.putanja}`, { waitUntil: 'networkidle', timeout: 30000 });
+      const mapa = path.join(izlaz, stranica.id);
+      await mkdir(mapa, { recursive: true });
+      await page.screenshot({ path: path.join(mapa, `${snimkaFigma.naziv}.png`), fullPage: true });
+      console.log(`SNIMKA ${stranica.id} @ ${snimkaFigma.naziv}`);
+    } catch (err) {
+      zapis(`${stranica.id} @ ${snimkaFigma.naziv}: snimka nije uspjela: ${err}`);
+    }
+    await kontekst.close();
+  }
+} finally {
+  await preglednik.close();
+}
+
+await writeFile(path.join(izlaz, 'izvjestaj.json'), JSON.stringify({ greske, ...izvjestaj }, null, 2));
+
+const axeBroj = izvjestaj.axe.reduce((n, s) => n + s.stavke.length, 0);
+const dodirBroj = izvjestaj.dodir.reduce((n, s) => n + s.elementi.length, 0);
+console.log(`Izvještaj samo za čitanje: axe ozbiljno/kritično ${axeBroj}, mali dodirni ciljevi ${dodirBroj}.`);
+console.log(`Snimke i izvještaj: ${izlaz}`);
+
+if (greske.length) {
+  console.error(`Pregled nije prošao: ${greske.length} grešaka.`);
+  process.exit(1);
+}
+
+console.log('Pregled stranica je prošao.');

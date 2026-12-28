@@ -7,6 +7,13 @@
 		"php": ">=8.2"
 	},
 	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.2",
+		"php-stubs/woocommerce-stubs": "^11.3",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^2.4",
+		"squizlabs/php_codesniffer": "^3.13",
+		"szepeviktor/phpstan-wordpress": "^2.0",
+		"wp-coding-standards/wpcs": "^3.4",
 		"yoast/phpunit-polyfills": "^1.1",
 		"wp-phpunit/wp-phpunit": "7.1.*"
 	},
@@ -18,10 +25,20 @@
 	},
 	"scripts": {
 		"test": "phpunit",
-		"test-instalacija": "bash bin/install-wp-tests.sh farmaceut_test root root 127.0.0.1 7.1.5"
+		"test-instalacija": "bash bin/install-wp-tests.sh farmaceut_test root root 127.0.0.1 7.1.5",
+		"test-pregled": "bash alati/pokreni-pregled-stranica.sh",
+		"lint": "phpcs",
+		"analyse": "phpstan analyse --memory-limit=1G",
+		"lint-css": "./node_modules/.bin/stylelint \"wp-content/themes/farmaceut/**/*.css\" \"wp-content/plugins/farmaceut-cjenik/**/*.css\"",
+		"lint-js": "./node_modules/.bin/eslint wp-content/plugins/farmaceut-cjenik/assets/js alati/screenshot"
 	},
 	"scripts-descriptions": {
 		"test": "Pokreće PHPUnit integracijske testove",
-		"test-instalacija": "Priprema izoliranu WordPress testnu infrastrukturu i bazu farmaceut_test"
+		"test-instalacija": "Priprema izoliranu WordPress testnu infrastrukturu i bazu farmaceut_test",
+		"test-pregled": "Pokreće Playwright pregled razvojne stranice",
+		"lint": "Pokreće PHPCS nad temom i farmaceut pluginovima",
+		"analyse": "Pokreće PHPStan nad temom i farmaceut pluginovima",
+		"lint-css": "Pokreće Stylelint nad CSS-om teme i plugina",
+		"lint-js": "Pokreće ESLint nad JS-om teme, plugina i alata"
 	}
 }

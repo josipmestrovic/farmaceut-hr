@@ -1,0 +1,17 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 5
+	paths:
+		- wp-content/themes/farmaceut
+		- wp-content/plugins/farmaceut-cjenik
+	excludePaths:
+		- wp-content/plugins/farmaceut-cjenik/tests/*
+	bootstrapFiles:
+		- alati/phpstan-bootstrap.php
+	scanFiles:
+		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+	# WordPress i WooCommerce stubovi često označavaju tip kao siguran,
+	# a kod i dalje radi instanceof kao zaštitu u runtimeu.
+	treatPhpDocTypesAsCertain: false

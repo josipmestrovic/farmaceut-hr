@@ -30,13 +30,13 @@ class Farmaceut_Cjenik_Postavke {
 	 */
 	public static function zadano(): array {
 		return array(
-			'oib'                    => '',
-			'isti_cjenik_svuda'      => '1',
-			'prodajno_mjesto'        => 'webshop',
-			'adresa'                 => '',
-			'oznaka'                 => 'WEB-01',
-			'broj_pohrane'           => 1,
-			'omnibus_aktivan'        => '0',
+			'oib'               => '',
+			'isti_cjenik_svuda' => '1',
+			'prodajno_mjesto'   => 'webshop',
+			'adresa'            => '',
+			'oznaka'            => 'WEB-01',
+			'broj_pohrane'      => 1,
+			'omnibus_aktivan'   => '0',
 		);
 	}
 
@@ -108,10 +108,10 @@ class Farmaceut_Cjenik_Postavke {
 	 */
 	public static function naziv_datoteke( ?DateTimeInterface $vrijeme = null ): string {
 		$s       = self::dohvati();
-		$vrijeme = $vrijeme ?: new DateTimeImmutable( 'now', wp_timezone() );
+		$vrijeme = $vrijeme ? $vrijeme : new DateTimeImmutable( 'now', wp_timezone() );
 		$stamp   = $vrijeme->format( 'Ymd_Hi' );
 		$broj    = str_pad( (string) (int) $s['broj_pohrane'], 4, '0', STR_PAD_LEFT );
-		$oib     = $s['oib'] !== '' ? $s['oib'] : '00000000000';
+		$oib     = '' !== $s['oib'] ? $s['oib'] : '00000000000';
 
 		if ( '1' === $s['isti_cjenik_svuda'] ) {
 			return sprintf( '%s_ZA_SVA_PRODAJNA_MJESTA_ROBA_%s_%s', $oib, $broj, $stamp );
@@ -132,7 +132,7 @@ class Farmaceut_Cjenik_Postavke {
 	 * Povećava broj pohrane nakon uspješne objave.
 	 */
 	public static function povecaj_broj_pohrane(): void {
-		$s = self::dohvati();
+		$s                 = self::dohvati();
 		$s['broj_pohrane'] = (int) $s['broj_pohrane'] + 1;
 		update_option( self::OPTION, $s, false );
 	}
