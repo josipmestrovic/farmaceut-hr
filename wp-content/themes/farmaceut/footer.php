@@ -147,6 +147,9 @@
 <?php endif; ?>
 
 <?php get_template_part( 'template-parts/popup-zasto-racun' ); ?>
+<?php if ( function_exists( 'is_account_page' ) && is_account_page() && is_user_logged_in() ) : ?>
+	<?php get_template_part( 'template-parts/popup-racun-info' ); ?>
+<?php endif; ?>
 <?php get_template_part( 'template-parts/toast' ); ?>
 <?php get_template_part( 'template-parts/pretraga-overlay' ); ?>
 

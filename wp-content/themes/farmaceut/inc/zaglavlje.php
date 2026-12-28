@@ -61,7 +61,7 @@ function farmaceut_varijanta_zaglavlja() {
 	}
 
 	if ( function_exists( 'is_account_page' ) && is_account_page() ) {
-		return 'kosarica';
+		return 'zadano';
 	}
 
 	return 'zadano';
