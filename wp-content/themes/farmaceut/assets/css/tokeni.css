@@ -310,4 +310,11 @@
   --filter-trag-visina: 6px;
   --filter-rucica: 14px;
   --pozadina-filter-histogram: linear-gradient(to top, var(--boja-green-dark-300), var(--boja-green-dark-700));
+  --dodano-sirina: 375px;
+  --dodano-slika: 159px;
+  --dodano-medij: 160px;
+  --dodano-razmak-rijeci: 5px;
+  --napredak-okvir: 16px;
+  --napredak-traka: 8px;
+  --pozadina-napredak-dostava: linear-gradient(to right, var(--boja-yellow-500), var(--boja-orange-400), var(--boja-red-700));
 }

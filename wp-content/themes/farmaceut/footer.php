@@ -126,19 +126,7 @@
 </footer>
 
 <?php if ( function_exists( 'WC' ) ) : ?>
-<dialog class="kartica-opcije" id="kartica-opcije" aria-labelledby="kartica-opcije-naslov">
-	<div class="kartica-opcije__okvir">
-		<div class="kartica-opcije__zaglavlje">
-			<h2 class="kartica-opcije__naslov" id="kartica-opcije-naslov" data-kartica-naslov></h2>
-			<button class="kartica-opcije__zatvori" type="button" data-kartica-zatvori>
-				<?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?>
-				<span class="screen-reader-text"><?php esc_html_e( 'Zatvori', 'farmaceut' ); ?></span>
-			</button>
-		</div>
-		<ul class="kartica-opcije__popis" data-kartica-popis></ul>
-		<button class="gumb" type="button" data-kartica-dodaj-opciju><?php esc_html_e( 'Dodaj u košaricu', 'farmaceut' ); ?></button>
-	</div>
-</dialog>
+	<?php get_template_part( 'template-parts/popup-dodano' ); ?>
 <?php endif; ?>
 
 <?php get_template_part( 'template-parts/pretraga-overlay' ); ?>

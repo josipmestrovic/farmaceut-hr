@@ -89,6 +89,7 @@ $farmaceut_naslov_tag   = 'h' . (string) $farmaceut_razina;
 							data-kartica-opcije
 							data-naziv="<?php echo esc_attr( $farmaceut_proizvod->get_name() ); ?>"
 							data-varijacije="<?php echo esc_attr( wp_json_encode( $farmaceut_varijacije ) ); ?>"
+							data-kartica-opcije-podaci="<?php echo esc_attr( wp_json_encode( $farmaceut_proizvod instanceof WC_Product_Variable ? farmaceut_kartica_opcije_podaci( $farmaceut_proizvod ) : array() ) ); ?>"
 							<?php disabled( ! $farmaceut_moze ); ?>
 						>
 							<span class="kartica-proizvoda__kosarica-krug" aria-hidden="true"><?php farmaceut_ikona( 'shopping-cart-menu.svg', 18, 18 ); ?></span>

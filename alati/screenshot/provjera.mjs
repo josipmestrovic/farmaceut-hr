@@ -55,7 +55,7 @@ async function dodajUKosaricu(page) {
   } else {
     await page.locator('[data-pdp-sticky-dodaj]').click();
   }
-  await page.waitForLoadState('networkidle');
+  await page.locator('[data-dodano]').waitFor({ state: 'visible', timeout: 15000 });
 }
 
 function samoPrekidVeze(konzola) {
