@@ -49,7 +49,12 @@ async function otvori(page, url) {
 
 async function dodajUKosaricu(page) {
   await otvori(page, `${baza}/product/vitamin-c-1000-mg/`);
-  await page.locator('button.single_add_to_cart_button').click();
+  const glavni = page.locator('button.single_add_to_cart_button');
+  if (await glavni.isVisible()) {
+    await glavni.click();
+  } else {
+    await page.locator('[data-pdp-sticky-dodaj]').click();
+  }
   await page.waitForLoadState('networkidle');
 }
 
