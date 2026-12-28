@@ -675,12 +675,13 @@ class Farmaceut_Shop_Filter_Upit {
 		}
 
 		list( $taksonomija, $slug ) = explode( ':', $kontekst, 2 );
+		$objekt                     = get_taxonomy( $taksonomija );
 
 		return array(
 			'taxonomy'         => $taksonomija,
 			'field'            => 'slug',
 			'terms'            => array( $slug ),
-			'include_children' => 'product_cat' === $taksonomija,
+			'include_children' => $objekt && ! empty( $objekt->hierarchical ),
 		);
 	}
 

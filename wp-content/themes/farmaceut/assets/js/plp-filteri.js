@@ -108,9 +108,11 @@
 				if (izvor === kraj) {
 					a = b;
 					od.value = String(a);
+					poljeOd.value = String(a);
 				} else {
 					b = a;
 					kraj.value = String(b);
+					poljeDo.value = String(b);
 				}
 			}
 			if (!izvor || izvor === od) {
