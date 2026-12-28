@@ -12,6 +12,8 @@
 	</p>
 </footer>
 
+<?php get_template_part( 'template-parts/ui-shell' ); ?>
+
 <?php wp_footer(); ?>
 </body>
 </html>

@@ -37,8 +37,8 @@ Popis čvorova regenerira `python3 alati/figma-pregled.py`. Bilješke u skripti 
 
 | Naziv | ID | Stranica | Poveznica | Što je i gdje se koristi | U repou |
 | --- | --- | --- | --- | --- | --- |
-| Typography | `571:3017` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3017) | Uzorci mobilne i desktop ljestvice. Koristi se pri izradi tokena teksta. | nije još implementirano |
-| Colors | `571:3416` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3416) | Uzorci paleta vezani na varijable. Koristi se pri izradi tokena boja. | nije još implementirano |
+| Typography | `571:3017` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3017) | Uzorci mobilne i desktop ljestvice. Koristi se pri izradi tokena teksta. | `assets/css/tokeni.css`, Google Sans Flex u `assets/fonts/` |
+| Colors | `571:3416` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3416) | Uzorci paleta vezani na varijable. Koristi se pri izradi tokena boja. | `assets/css/tokeni.css` |
 | Logotype | `571:3459` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3459) | Logotip, logotip sa segmentom, favicon i ikona. | nije još implementirano |
 | Elements | `571:3013` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3013) | Osnovni elementi: gumbi, inputi, oznake, razdjelnici. | nije još implementirano |
 | Patterns | `571:3014` | Design | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=571-3014) | Složenije komponente: kartica proizvoda, košarica, checkout, izbornik. | nije još implementirano |
@@ -158,7 +158,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 
 | Naziv | ID | Poveznica | Što je i gdje se koristi | U repou |
 | --- | --- | --- | --- | --- |
-| Button | `28:589` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=28-589) | Gumb. Primary, Accent, Outline i Link; Default, Hover i Disabled. | nije još implementirano |
+| Button | `28:589` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=28-589) | Gumb. Primary, Accent, Outline i Link; Default, Hover i Disabled. | `.gumb` u `assets/css/komponente.css` |
 | Chip | `55:497` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=55-497) | Čip za filter i slične oznake. | nije još implementirano |
 | Label | `55:502` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=55-502) | Oznaka statusa narudžbe, zalihe ili informacije o proizvodu. | nije još implementirano |
 | Icon Button | `168:10909` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=168-10909) | Gumb samo s ikonom. | nije još implementirano |
@@ -171,7 +171,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Divider | `646:3402` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=646-3402) | Razdjelnik. | nije još implementirano |
 | _Divider Thin Shades | `651:2731` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=651-2731) | Tanki razdjelnik u nijansama. | nije još implementirano |
 | _Divider Thick Shades | `651:2732` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=651-2732) | Debeli razdjelnik u nijansama. | nije još implementirano |
-| Input Field | `746:4993` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=746-4993) | Polje za unos. | nije još implementirano |
+| Input Field | `746:4993` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=746-4993) | Polje za unos. | `.polje` u `assets/css/komponente.css` |
 | _Label Types / Order Status | `832:11764` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=832-11764) | Vrste oznake statusa narudžbe. | nije još implementirano |
 | _Label Types / Stock Status | `832:11768` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=832-11768) | Vrste oznake zalihe. | nije još implementirano |
 | _Label Types / Product Info | `832:11772` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=832-11772) | Vrste oznake informacije o proizvodu. | nije još implementirano |
@@ -274,7 +274,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Brand Information Block | `1648:42197` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42197) | Blok podataka o brendu. | nije još implementirano |
 | Expert Profile | `1648:42150` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42150) | Profil stručnjaka. | nije još implementirano |
 | Reward Credit Balance | `1682:64494` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1682-64494) | Stanje nagradnog kredita. | nije još implementirano |
-| Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | nije još implementirano |
+| Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | `.toast` i `assets/js/ui-shell.js` |
 | Footer / Mobile | `121:1363` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=121-1363) | Podnožje, mobilni. Nije dijete sekcije Sections. | nije još implementirano |
 | Footer / Desktop | `1441:19177` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1441-19177) | Podnožje, desktop. Nije dijete sekcije Sections. | nije još implementirano |
 | Blog Post Carousel / Mobile | `901:8970` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=901-8970) | Karusel blog objava, mobilni. | nije još implementirano |

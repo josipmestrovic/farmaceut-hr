@@ -170,6 +170,17 @@ fi
 postavi_opciju show_on_front page
 postavi_opciju page_on_front "$POCETNA_ID"
 
+DIZAJN_ID=$(wp_dev post list --post_type=page --name=dizajn-sustav --field=ID --format=ids)
+if [ -z "$DIZAJN_ID" ]; then
+	DIZAJN_ID=$(wp_dev post create \
+		--post_type=page \
+		--post_status=publish \
+		--post_title='Dizajn sustav' \
+		--post_name=dizajn-sustav \
+		--porcelain)
+fi
+wp_dev post meta update "$DIZAJN_ID" _wp_page_template page-dizajn-sustav.php >/dev/null
+
 # WooCommerce stranicama dodijeli predložak koji minimalna tema nema.
 # Vrati zadani predložak prije izmjene naslova, inače wp post update padne.
 for kljuc in woocommerce_shop_page_id woocommerce_cart_page_id woocommerce_checkout_page_id woocommerce_myaccount_page_id woocommerce_terms_page_id; do
