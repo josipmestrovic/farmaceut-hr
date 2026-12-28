@@ -76,6 +76,7 @@ require_once get_template_directory() . '/inc/ikone.php';
 require_once get_template_directory() . '/inc/zaglavlje.php';
 require_once get_template_directory() . '/inc/cijene-prikaz.php';
 require_once get_template_directory() . '/inc/kartica-proizvoda.php';
+require_once get_template_directory() . '/inc/homepage-podaci.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.
@@ -138,6 +139,47 @@ function farmaceut_ucitaj_karticu() {
 	);
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_karticu' );
+
+/**
+ * Učitava stil i skriptu naslovnice samo na početnoj.
+ */
+function farmaceut_ucitaj_naslovnicu() {
+	if ( ! is_front_page() ) {
+		return;
+	}
+
+	$uri = get_template_directory_uri();
+
+	$ovisnosti = array( 'farmaceut-komponente', 'farmaceut-header-footer' );
+	if ( wp_style_is( 'farmaceut-kartica', 'enqueued' ) || wp_style_is( 'farmaceut-kartica', 'registered' ) ) {
+		$ovisnosti[] = 'farmaceut-kartica';
+	}
+
+	wp_enqueue_style(
+		'farmaceut-naslovnica',
+		$uri . '/assets/css/naslovnica.css',
+		$ovisnosti,
+		farmaceut_verzija_datoteke( '/assets/css/naslovnica.css' )
+	);
+
+	wp_enqueue_script(
+		'farmaceut-naslovnica',
+		$uri . '/assets/js/home-carousel.js',
+		array(),
+		farmaceut_verzija_datoteke( '/assets/js/home-carousel.js' ),
+		true
+	);
+
+	wp_localize_script(
+		'farmaceut-naslovnica',
+		'farmaceutNaslovnica',
+		array(
+			'pauza'   => __( 'Pauziraj karusel', 'farmaceut' ),
+			'pokreni' => __( 'Pokreni karusel', 'farmaceut' ),
+		)
+	);
+}
+add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_naslovnicu' );
 
 $farmaceut_woocommerce = get_template_directory() . '/inc/woocommerce.php';
 if ( file_exists( $farmaceut_woocommerce ) ) {
