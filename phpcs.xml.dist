@@ -4,6 +4,7 @@
 
 	<file>wp-content/themes/farmaceut</file>
 	<file>wp-content/plugins/farmaceut-cjenik</file>
+	<file>wp-content/plugins/farmaceut-shop</file>
 
 	<exclude-pattern>*/vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
@@ -24,6 +25,7 @@
 			<property name="text_domain" type="array">
 				<element value="farmaceut"/>
 				<element value="farmaceut-cjenik"/>
+				<element value="farmaceut-shop"/>
 			</property>
 		</properties>
 	</rule>
@@ -50,5 +52,6 @@
 	<!-- Datoteke namjerno koriste prefiks klasa-, ne class-. -->
 	<rule ref="WordPress.Files.FileName">
 		<exclude-pattern>wp-content/plugins/farmaceut-cjenik/includes/klasa-*.php</exclude-pattern>
+		<exclude-pattern>wp-content/plugins/farmaceut-shop/includes/klasa-*.php</exclude-pattern>
 	</rule>
 </ruleset>

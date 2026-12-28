@@ -161,11 +161,7 @@ function farmaceut_katalog_osnovni_url(): string {
 function farmaceut_katalog_url_poretka( string $poredak ): string {
 	$url = farmaceut_katalog_osnovni_url();
 
-	$args = array();
-	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- javni filtar kataloga.
-	if ( ! empty( $_GET['na_akciji'] ) ) {
-		$args['na_akciji'] = '1';
-	}
+	$args = farmaceut_filteri_query_args();
 
 	if ( 'popularity' !== $poredak ) {
 		$args['orderby'] = $poredak;
@@ -189,12 +185,12 @@ function farmaceut_katalog_url_stranice( int $stranica ): string {
 	if ( $stranica > 1 ) {
 		$url     = get_pagenum_link( $stranica );
 		$poredak = farmaceut_katalog_trenutni_poredak();
+		$args    = farmaceut_filteri_query_args();
 		if ( 'popularity' !== $poredak ) {
-			$url = add_query_arg( 'orderby', $poredak, $url );
+			$args['orderby'] = $poredak;
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- javni filtar kataloga.
-		if ( ! empty( $_GET['na_akciji'] ) ) {
-			$url = add_query_arg( 'na_akciji', '1', $url );
+		if ( $args ) {
+			$url = add_query_arg( $args, $url );
 		}
 	}
 
@@ -448,5 +444,29 @@ function farmaceut_ucitaj_katalog(): void {
 		farmaceut_verzija_datoteke( '/assets/js/katalog.js' ),
 		true
 	);
+
+	if ( farmaceut_filteri_aktivni() ) {
+		wp_enqueue_style(
+			'farmaceut-filteri',
+			$uri . '/assets/css/filteri.css',
+			array( 'farmaceut-katalog' ),
+			farmaceut_verzija_datoteke( '/assets/css/filteri.css' )
+		);
+		wp_enqueue_script(
+			'farmaceut-filteri',
+			$uri . '/assets/js/plp-filteri.js',
+			array(),
+			farmaceut_verzija_datoteke( '/assets/js/plp-filteri.js' ),
+			true
+		);
+		wp_localize_script(
+			'farmaceut-filteri',
+			'farmaceutFilteri',
+			array(
+				'brojac'   => rest_url( 'farmaceut/v1/filteri/brojac' ),
+				'kontekst' => farmaceut_filteri_kontekst(),
+			)
+		);
+	}
 }
 add_action( 'wp_enqueue_scripts', 'farmaceut_ucitaj_katalog', 20 );
