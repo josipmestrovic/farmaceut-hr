@@ -17,8 +17,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  promjene:
+    name: Provjeri opseg promjena
+    runs-on: ubuntu-latest
+    outputs:
+      kod: ${{ steps.opseg.outputs.kod }}
+    steps:
+      - name: Preuzmi kod
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Odredi treba li Playwright
+        id: opseg
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "kod=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --name-only --no-renames "${{ github.event.pull_request.base.sha }}"...HEAD > /tmp/datoteke.txt
+          if [ ! -s /tmp/datoteke.txt ]; then
+            echo "kod=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if grep -qvE '^(docs/.*|.*\.md)$' /tmp/datoteke.txt; then
+            echo "kod=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "kod=false" >> "$GITHUB_OUTPUT"
+            echo "Promijenjena je samo dokumentacija."
+          fi
+
   playwright:
-    name: Playwright pregled razvojne stranice
+    name: Playwright pregled
+    needs: promjene
+    if: needs.promjene.outputs.kod == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -57,6 +90,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'alati/screenshot/package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Cache Playwright preglednika
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json', 'alati/screenshot/package-lock.json') }}
+          restore-keys: |
+            playwright-${{ runner.os }}-
 
       - name: Instaliraj WP-CLI
         run: |
@@ -102,3 +151,26 @@ jobs:
           name: vizualna-usporedba
           path: playwright-snimke/vizualna-usporedba
           if-no-files-found: warn
+
+  kapija:
+    # Obavezni check u rulesetu Zaštita main. Ime se ne smije mijenjati.
+    name: Playwright pregled razvojne stranice
+    needs: [promjene, playwright]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obavezna provjera ne smije visjeti
+        run: |
+          set -euo pipefail
+          if [ "${{ needs.promjene.result }}" != "success" ]; then
+            echo "Provjera opsega nije prošla: ${{ needs.promjene.result }}"
+            exit 1
+          fi
+          if [ "${{ needs.promjene.outputs.kod }}" != "true" ]; then
+            echo "Promijenjena je samo dokumentacija. Playwright nije potreban."
+            exit 0
+          fi
+          if [ "${{ needs.playwright.result }}" != "success" ]; then
+            echo "Playwright pregled nije prošao: ${{ needs.playwright.result }}"
+            exit 1
+          fi
