@@ -674,7 +674,15 @@ def verify() -> None:
     if bad_links:
         raise SystemExit("Dokument nema poveznicu ili ID: " + ", ".join(sorted(set(bad_links))))
 
-    # Naziv iz inventara mora se pojaviti uz ID, osim kad je ćelija namjerno skraćena na "otvori".
+    missing_names = []
+    for node_id in ids:
+        name = inv["nodes"][node_id]["name"]
+        shown = name.replace("|", "\\|")
+        if shown not in text and name not in text:
+            missing_names.append(f"{node_id} ({name})")
+    if missing_names:
+        raise SystemExit("Dokument nema naziv čvora: " + ", ".join(missing_names))
+
     print(f"Provjera prošla: {len(ids)} čvorova, {len(set(ids))} jedinstvenih.")
 
 
