@@ -4,6 +4,7 @@
  */
 (function () {
 	var toastMjesto = null;
+	var zadnjiDodirY = 0;
 
 	function modal() {
 		return document.getElementById('farmaceut-modal');
@@ -33,7 +34,7 @@
 
 	function otvoriPopover() {
 		var korijen = spremnik();
-		if (!korijen || !korijen.querySelector('.toast')) {
+		if (!korijen) {
 			return;
 		}
 		if (typeof korijen.showPopover === 'function') {
@@ -65,7 +66,9 @@
 			korijen.hidePopover();
 		}
 		cilj.appendChild(korijen);
-		otvoriPopover();
+		if (korijen.querySelector('.toast')) {
+			otvoriPopover();
+		}
 	}
 
 	function otvoriModal() {
@@ -161,9 +164,48 @@
 		stavka.appendChild(ikona);
 		stavka.appendChild(poruka);
 		stavka.appendChild(gumb);
-		korijen.appendChild(stavka);
 		otvoriPopover();
+		korijen.appendChild(stavka);
 		osvjeziToastProstor();
+	}
+
+	function skrolabilniSpremnik(cilj) {
+		if (!(cilj instanceof Element)) {
+			return null;
+		}
+		return cilj.closest('.modal__sadrzaj, .toast-spremnik');
+	}
+
+	function jeKontrola(cilj) {
+		return cilj instanceof Element && Boolean(cilj.closest('button, a, input, select, textarea, label'));
+	}
+
+	function sprijeciPozadinskiDodir(dogadaj) {
+		if (!modalOtvoren() || !dogadaj.touches || !dogadaj.touches[0]) {
+			return;
+		}
+		if (jeKontrola(dogadaj.target)) {
+			return;
+		}
+		var skrol = skrolabilniSpremnik(dogadaj.target);
+		if (!skrol || skrol.scrollHeight <= skrol.clientHeight) {
+			dogadaj.preventDefault();
+			return;
+		}
+		var y = dogadaj.touches[0].clientY;
+		var delta = zadnjiDodirY - y;
+		zadnjiDodirY = y;
+		var naVrhu = skrol.scrollTop <= 0;
+		var naDnu = skrol.scrollTop + skrol.clientHeight >= skrol.scrollHeight - 1;
+		if ((delta < 0 && naVrhu) || (delta > 0 && naDnu)) {
+			dogadaj.preventDefault();
+		}
+	}
+
+	function zapamtiDodir(dogadaj) {
+		if (dogadaj.touches && dogadaj.touches[0]) {
+			zadnjiDodirY = dogadaj.touches[0].clientY;
+		}
 	}
 
 	function pripremi() {
@@ -208,5 +250,7 @@
 	});
 
 	window.addEventListener('resize', osvjeziToastProstor);
+	document.addEventListener('touchstart', zapamtiDodir, { passive: true });
+	document.addEventListener('touchmove', sprijeciPozadinskiDodir, { passive: false });
 	pripremi();
 })();

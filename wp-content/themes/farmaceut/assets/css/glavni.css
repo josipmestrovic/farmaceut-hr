@@ -15,6 +15,7 @@ html {
 
 html.modal-otvoren {
 	overflow: hidden;
+	overscroll-behavior: none;
 }
 
 body {
@@ -26,6 +27,11 @@ body {
 	letter-spacing: var(--tekst-mobile-p-regular-letter-spacing);
 	color: var(--boja-tekst);
 	background: var(--boja-gray-white);
+}
+
+html.modal-otvoren body {
+	overflow: hidden;
+	overscroll-behavior: none;
 }
 
 img,
