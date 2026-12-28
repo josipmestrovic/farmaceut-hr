@@ -6,6 +6,18 @@ Razvoj lokalno; staging deploy ručno preko GitHub Actions.
 
 Produkcija trenutno nije povezana u workflow.
 
+## Staging testni proizvodi
+
+Staging se može automatski napuniti istim testnim proizvodima kao razvojna stranica. Ne treba ih unositi ručno.
+
+1. Otvori GitHub → Actions
+2. Odaberi **Staging - testni proizvodi**
+3. Klikni **Run workflow**
+4. Odaberi `dodaj` (napuni uzorke) ili `ukloni` (obriši samo uzorke)
+5. Pokreni samo s grane `main`
+
+Uzorke prepoznaje SKU koji počinje s `FARM-DEV-`. Pravi proizvodi, narudžbe i korisnici ostaju. Na produkciju ovo ne ide.
+
 ## Testiranje
 
 ### Što se provjerava
