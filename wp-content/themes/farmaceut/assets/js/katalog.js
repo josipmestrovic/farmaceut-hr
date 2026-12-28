@@ -8,6 +8,13 @@
 		return window.matchMedia('(width >= 1024px)').matches;
 	}
 
+	function fokusabilni() {
+		if (!sloj) {
+			return [];
+		}
+		return Array.prototype.slice.call(sloj.querySelectorAll('a[href], button:not([disabled])'));
+	}
+
 	function otvori() {
 		zadnjiFokus = document.activeElement;
 		sloj.hidden = false;
@@ -32,6 +39,25 @@
 		}
 	}
 
+	function zadrziFokus(dogadaj) {
+		if (!sloj || sloj.hidden || jeDesktop() || dogadaj.key !== 'Tab') {
+			return;
+		}
+		var stavke = fokusabilni();
+		if (!stavke.length) {
+			return;
+		}
+		var prvi = stavke[0];
+		var zadnji = stavke[stavke.length - 1];
+		if (dogadaj.shiftKey && document.activeElement === prvi) {
+			dogadaj.preventDefault();
+			zadnji.focus();
+		} else if (!dogadaj.shiftKey && document.activeElement === zadnji) {
+			dogadaj.preventDefault();
+			prvi.focus();
+		}
+	}
+
 	if (gumb && sloj) {
 		gumb.addEventListener('click', function () {
 			if (sloj.hidden) {
@@ -50,7 +76,9 @@
 		document.addEventListener('keydown', function (dogadaj) {
 			if (dogadaj.key === 'Escape' && !sloj.hidden) {
 				zatvori();
+				return;
 			}
+			zadrziFokus(dogadaj);
 		});
 
 		document.addEventListener('click', function (dogadaj) {
@@ -105,12 +133,13 @@
 				stranicenje.replaceWith(novoStranicenje);
 				window.history.pushState({}, '', cilj);
 				var kartice = document.querySelectorAll('[data-katalog-popis] .kartica-stavka');
-				if (kartice[prije]) {
-					kartice[prije].scrollIntoView({ block: 'start' });
-				}
-				var noviJos = document.querySelector('[data-katalog-jos]');
-				if (noviJos) {
-					noviJos.focus();
+				var nova = kartice[prije];
+				if (nova) {
+					nova.scrollIntoView({ block: 'start' });
+					var veza = nova.querySelector('a');
+					if (veza) {
+						veza.focus({ preventScroll: true });
+					}
 				}
 			})
 			.catch(function () {

@@ -49,7 +49,15 @@ $farmaceut_vidljivo = min( $farmaceut_ukupno, $farmaceut_po * $farmaceut_stranic
 	<?php else : ?>
 		<section class="katalog-prazno">
 			<h2><?php esc_html_e( 'Nema proizvoda', 'farmaceut' ); ?></h2>
-			<p><?php esc_html_e( 'U ovoj kategoriji trenutno nema proizvoda.', 'farmaceut' ); ?></p>
+			<p>
+				<?php
+				if ( function_exists( 'is_product_category' ) && is_product_category() ) {
+					esc_html_e( 'U ovoj kategoriji trenutno nema proizvoda.', 'farmaceut' );
+				} else {
+					esc_html_e( 'Trenutno nema proizvoda.', 'farmaceut' );
+				}
+				?>
+			</p>
 		</section>
 	<?php endif; ?>
 </main>

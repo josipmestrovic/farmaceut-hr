@@ -157,6 +157,51 @@ class Test_Katalog_Farmaceut extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Najveći popust uzima akciju s varijacije, ne samo s roditelja.
+	 */
+	public function test_poredak_popusta_ukljucuje_varijacije() {
+		$kategorija = self::factory()->term->create(
+			array(
+				'taxonomy' => 'product_cat',
+				'name'     => 'Popust katalog',
+				'slug'     => 'popust-katalog',
+			)
+		);
+		$this->proizvod( 'Mali popust', '20.00', $kategorija, '18.00' );
+
+		$roditelj = new WC_Product_Variable();
+		$roditelj->set_name( 'Veliki popust varijacije' );
+		$roditelj->set_status( 'publish' );
+		$roditelj->set_catalog_visibility( 'visible' );
+		$roditelj->set_category_ids( array( $kategorija ) );
+		$roditelj_id = $roditelj->save();
+
+		$varijacija = new WC_Product_Variation();
+		$varijacija->set_parent_id( $roditelj_id );
+		$varijacija->set_status( 'publish' );
+		$varijacija->set_regular_price( '20.00' );
+		$varijacija->set_sale_price( '10.00' );
+		$varijacija->set_manage_stock( true );
+		$varijacija->set_stock_quantity( 4 );
+		$varijacija->set_stock_status( 'instock' );
+		$varijacija->save();
+		WC_Product_Variable::sync( $roditelj_id );
+
+		$veza = get_term_link( (int) $kategorija, 'product_cat' );
+		$this->assertIsString( $veza );
+		$this->go_to( add_query_arg( 'orderby', 'discount', $veza ) );
+
+		$nazivi = array();
+		while ( have_posts() ) {
+			the_post();
+			$nazivi[] = get_the_title();
+		}
+
+		$this->assertSame( 'Veliki popust varijacije', $nazivi[0] );
+		$this->assertSame( 'Mali popust', $nazivi[1] );
+	}
+
+	/**
 	 * Množina rezultata prati hrvatski oblik.
 	 */
 	public function test_mnozina_rezultata() {

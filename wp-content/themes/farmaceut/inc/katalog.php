@@ -377,15 +377,9 @@ function farmaceut_katalog_poredak_popusta( array $dijelovi, WP_Query $upit ): a
 		return $dijelovi;
 	}
 
-	if ( str_contains( (string) $dijelovi['join'], 'farmaceut_katalog_cijena' ) ) {
-		return $dijelovi;
-	}
-
 	global $wpdb;
 
-	$dijelovi['join']   .= " LEFT JOIN {$wpdb->postmeta} AS farmaceut_katalog_cijena ON ({$wpdb->posts}.ID = farmaceut_katalog_cijena.post_id AND farmaceut_katalog_cijena.meta_key = '_price') ";
-	$dijelovi['join']   .= " LEFT JOIN {$wpdb->postmeta} AS farmaceut_katalog_redovna ON ({$wpdb->posts}.ID = farmaceut_katalog_redovna.post_id AND farmaceut_katalog_redovna.meta_key = '_regular_price') ";
-	$dijelovi['orderby'] = " CASE WHEN CAST(farmaceut_katalog_redovna.meta_value AS DECIMAL(20,6)) > 0 AND CAST(farmaceut_katalog_cijena.meta_value AS DECIMAL(20,6)) < CAST(farmaceut_katalog_redovna.meta_value AS DECIMAL(20,6)) THEN ( CAST(farmaceut_katalog_redovna.meta_value AS DECIMAL(20,6)) - CAST(farmaceut_katalog_cijena.meta_value AS DECIMAL(20,6)) ) / CAST(farmaceut_katalog_redovna.meta_value AS DECIMAL(20,6)) ELSE 0 END DESC, {$wpdb->posts}.ID DESC ";
+	$dijelovi['orderby'] = "( SELECT MAX( CASE WHEN CAST(farmaceut_popust_redovna.meta_value AS DECIMAL(20,6)) > 0 AND CAST(farmaceut_popust_cijena.meta_value AS DECIMAL(20,6)) < CAST(farmaceut_popust_redovna.meta_value AS DECIMAL(20,6)) THEN ( CAST(farmaceut_popust_redovna.meta_value AS DECIMAL(20,6)) - CAST(farmaceut_popust_cijena.meta_value AS DECIMAL(20,6)) ) / CAST(farmaceut_popust_redovna.meta_value AS DECIMAL(20,6)) ELSE 0 END ) FROM {$wpdb->posts} AS farmaceut_popust_kandidat LEFT JOIN {$wpdb->postmeta} AS farmaceut_popust_cijena ON (farmaceut_popust_cijena.post_id = farmaceut_popust_kandidat.ID AND farmaceut_popust_cijena.meta_key = '_price') LEFT JOIN {$wpdb->postmeta} AS farmaceut_popust_redovna ON (farmaceut_popust_redovna.post_id = farmaceut_popust_kandidat.ID AND farmaceut_popust_redovna.meta_key = '_regular_price') WHERE farmaceut_popust_kandidat.ID = {$wpdb->posts}.ID OR ( farmaceut_popust_kandidat.post_parent = {$wpdb->posts}.ID AND farmaceut_popust_kandidat.post_type = 'product_variation' AND farmaceut_popust_kandidat.post_status = 'publish' ) ) DESC, {$wpdb->posts}.ID DESC";
 
 	return $dijelovi;
 }

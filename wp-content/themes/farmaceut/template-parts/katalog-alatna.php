@@ -79,6 +79,9 @@ $farmaceut_opcije  = farmaceut_katalog_opcije_sorta();
 	</div>
 
 	<noscript>
+		<style>
+			.katalog-sort__gumb { display: none; }
+		</style>
 		<ul class="katalog-sort__bez-skripte">
 			<?php foreach ( $farmaceut_opcije as $farmaceut_kljuc => $farmaceut_oznaka ) : ?>
 				<li><a href="<?php echo esc_url( farmaceut_katalog_url_poretka( $farmaceut_kljuc ) ); ?>"><?php echo esc_html( $farmaceut_oznaka ); ?></a></li>
