@@ -342,4 +342,27 @@ foreach ( array(
 	}
 }
 
+$farmaceut_dev_zona = WC_Shipping_Zones::get_zone( 0 );
+if ( $farmaceut_dev_zona ) {
+	$farmaceut_dev_ima_besplatnu = false;
+	foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
+		if ( $farmaceut_dev_metoda instanceof WC_Shipping_Free_Shipping ) {
+			$farmaceut_dev_ima_besplatnu = true;
+			break;
+		}
+	}
+	if ( ! $farmaceut_dev_ima_besplatnu ) {
+		$farmaceut_dev_instanca = $farmaceut_dev_zona->add_shipping_method( 'free_shipping' );
+		update_option(
+			'woocommerce_free_shipping_' . $farmaceut_dev_instanca . '_settings',
+			array(
+				'title'            => 'Besplatna dostava',
+				'requires'         => 'min_amount',
+				'min_amount'       => '40',
+				'ignore_discounts' => 'no',
+			)
+		);
+	}
+}
+
 echo "Seed je gotov: 4 kategorije, jednostavni i varijabilni proizvodi, akcija, bez zalihe i niska zaliha.\n";

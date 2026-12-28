@@ -144,7 +144,7 @@ function farmaceut_badge_kosarice() {
 	$skriven = '' === $oznaka ? ' hidden' : '';
 
 	return sprintf(
-		'<span class="zaglavlje-badge"%1$s>%2$s</span>',
+		'<span class="zaglavlje-badge" aria-live="polite"%1$s>%2$s</span>',
 		$skriven,
 		esc_html( $oznaka )
 	);
