@@ -1,136 +1,117 @@
 /**
  * Ljuska za modal i toast.
- * Esc i klik na pozadinu zatvaraju modal. Toast koristi aria-live.
+ * Modal je nativni dialog. Toast je popover u top layeru.
  */
 (function () {
-	var zadnjiFokus = null;
-	var zakljucaniScroll = 0;
+	var toastMjesto = null;
 
 	function modal() {
 		return document.getElementById('farmaceut-modal');
 	}
 
+	function spremnik() {
+		return document.getElementById('farmaceut-toast-spremnik');
+	}
+
 	function modalOtvoren() {
-		var korijen = modal();
-		return Boolean(korijen && !korijen.hidden);
-	}
-
-	function mozeFokus(element) {
-		if (!(element instanceof HTMLElement) || element.disabled) {
-			return false;
-		}
-		if (element instanceof HTMLInputElement && element.type === 'hidden') {
-			return false;
-		}
-		if (element.closest('[hidden], [inert]') || element.getAttribute('aria-hidden') === 'true') {
-			return false;
-		}
-		if (element.tabIndex < 0) {
-			return false;
-		}
-		var stil = window.getComputedStyle(element);
-		if (stil.display === 'none' || stil.visibility === 'hidden' || stil.visibility === 'collapse') {
-			return false;
-		}
-		return element.getClientRects().length > 0;
-	}
-
-	function fokusabilni(korijen) {
-		return Array.prototype.slice.call(
-			korijen.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')
-		).filter(mozeFokus);
-	}
-
-	function toastGumbi() {
-		return Array.prototype.slice.call(document.querySelectorAll('#farmaceut-toast-spremnik .toast__zatvori')).filter(mozeFokus);
-	}
-
-	function fokusDijaloga() {
-		var korijen = modal();
-		if (!korijen) {
-			return [];
-		}
-		return fokusabilni(korijen).concat(toastGumbi());
-	}
-
-	function pomakHtml() {
-		return parseFloat(window.getComputedStyle(document.documentElement).marginTop) || 0;
-	}
-
-	function osvjeziToastProstor() {
-		var spremnik = document.getElementById('farmaceut-toast-spremnik');
-		var zauzeto = 0;
-		if (modalOtvoren() && spremnik && spremnik.querySelector('.toast')) {
-			zauzeto = Math.ceil(spremnik.getBoundingClientRect().bottom) + pomakRazmaka();
-		}
-		document.documentElement.style.setProperty('--toast-zauzeto', zauzeto + 'px');
+		var dijalog = modal();
+		return Boolean(dijalog && dijalog.open);
 	}
 
 	function pomakRazmaka() {
 		return parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--razmak-250')) || 0;
 	}
 
-	function zakljucajStranicu() {
-		zakljucaniScroll = window.scrollY || window.pageYOffset || 0;
-		document.body.style.top = pomakHtml() - zakljucaniScroll + 'px';
-		document.body.classList.add('modal-otvoren');
+	function osvjeziToastProstor() {
+		var korijen = spremnik();
+		var zauzeto = 0;
+		if (modalOtvoren() && korijen && korijen.querySelector('.toast')) {
+			zauzeto = Math.ceil(korijen.getBoundingClientRect().bottom) + pomakRazmaka();
+		}
+		document.documentElement.style.setProperty('--toast-zauzeto', zauzeto + 'px');
 	}
 
-	function otkljucajStranicu() {
-		document.body.classList.remove('modal-otvoren');
-		document.body.style.top = '';
-		window.scrollTo(0, zakljucaniScroll);
-	}
-
-	function fokusirajModal() {
-		var korijen = modal();
-		if (!korijen) {
+	function otvoriPopover() {
+		var korijen = spremnik();
+		if (!korijen || !korijen.querySelector('.toast')) {
 			return;
 		}
-		var cilj = zadnjiFokus && korijen.contains(zadnjiFokus) && mozeFokus(zadnjiFokus) ? zadnjiFokus : fokusabilni(korijen)[0];
-		if (cilj && typeof cilj.focus === 'function') {
-			cilj.focus();
+		if (typeof korijen.showPopover === 'function') {
+			if (!korijen.matches(':popover-open')) {
+				korijen.showPopover();
+			}
+			return;
 		}
+		korijen.classList.add('toast-spremnik--otvoren');
+	}
+
+	function zatvoriPopoverAkoPrazan() {
+		var korijen = spremnik();
+		if (!korijen || korijen.querySelector('.toast')) {
+			return;
+		}
+		if (typeof korijen.hidePopover === 'function' && korijen.matches(':popover-open')) {
+			korijen.hidePopover();
+		}
+		korijen.classList.remove('toast-spremnik--otvoren');
+	}
+
+	function premjestiToast(cilj) {
+		var korijen = spremnik();
+		if (!korijen || !cilj || korijen.parentNode === cilj) {
+			return;
+		}
+		if (typeof korijen.hidePopover === 'function' && korijen.matches(':popover-open')) {
+			korijen.hidePopover();
+		}
+		cilj.appendChild(korijen);
+		otvoriPopover();
 	}
 
 	function otvoriModal() {
-		var korijen = modal();
-		if (!korijen || !korijen.hidden) {
+		var dijalog = modal();
+		if (!dijalog || dijalog.open || typeof dijalog.showModal !== 'function') {
 			return;
 		}
-		zadnjiFokus = document.activeElement;
-		korijen.hidden = false;
-		korijen.classList.add('modal--otvoren');
-		zakljucajStranicu();
+		document.documentElement.classList.add('modal-otvoren');
+		dijalog.showModal();
+		premjestiToast(dijalog);
 		osvjeziToastProstor();
-		var prvi = fokusabilni(korijen)[0];
-		if (prvi) {
-			prvi.focus();
-		}
 	}
 
 	function zatvoriModal() {
-		var korijen = modal();
-		if (!korijen || korijen.hidden) {
+		var dijalog = modal();
+		if (!dijalog || !dijalog.open) {
 			return;
 		}
-		korijen.classList.remove('modal--otvoren');
-		korijen.hidden = true;
-		otkljucajStranicu();
-		osvjeziToastProstor();
-		if (zadnjiFokus && typeof zadnjiFokus.focus === 'function') {
-			zadnjiFokus.focus();
+		dijalog.close();
+		nakonZatvaranjaModala();
+	}
+
+	function nakonZatvaranjaModala() {
+		var dijalog = modal();
+		if (dijalog && dijalog.open) {
+			return;
 		}
+		document.documentElement.classList.remove('modal-otvoren');
+		if (toastMjesto) {
+			premjestiToast(toastMjesto);
+		}
+		osvjeziToastProstor();
 	}
 
 	function vratiFokusNakonToasta(susjed, okidac) {
 		var gumb = susjed ? susjed.querySelector('.toast__zatvori') : null;
-		if (gumb && mozeFokus(gumb)) {
+		if (gumb) {
 			gumb.focus();
 			return;
 		}
-		if (modalOtvoren()) {
-			fokusirajModal();
+		var dijalog = modal();
+		if (dijalog && dijalog.open) {
+			var zatvori = dijalog.querySelector('.modal__zatvori');
+			if (zatvori) {
+				zatvori.focus();
+			}
 			return;
 		}
 		if (okidac && typeof okidac.focus === 'function') {
@@ -139,14 +120,14 @@
 	}
 
 	function toast(tekst, okidac) {
-		var spremnik = document.getElementById('farmaceut-toast-spremnik');
-		if (!spremnik) {
+		var korijen = spremnik();
+		if (!korijen) {
 			return;
 		}
 		var stavka = document.createElement('div');
 		stavka.className = 'toast';
 		var ikona = document.createElement('img');
-		ikona.src = spremnik.getAttribute('data-ikona-provjera') || '';
+		ikona.src = korijen.getAttribute('data-ikona-provjera') || '';
 		ikona.alt = '';
 		ikona.width = 18;
 		ikona.height = 18;
@@ -160,16 +141,18 @@
 		var krug = document.createElement('span');
 		krug.className = 'toast__zatvori-krug';
 		var zatvoriIkona = document.createElement('img');
-		zatvoriIkona.src = spremnik.getAttribute('data-ikona-zatvori') || '';
+		zatvoriIkona.src = korijen.getAttribute('data-ikona-zatvori') || '';
 		zatvoriIkona.alt = '';
 		zatvoriIkona.width = 18;
 		zatvoriIkona.height = 18;
 		krug.appendChild(zatvoriIkona);
 		gumb.appendChild(krug);
-		gumb.addEventListener('click', function () {
+		gumb.addEventListener('click', function (dogadaj) {
+			dogadaj.stopPropagation();
 			var imaoFokus = stavka.contains(document.activeElement);
 			var susjed = stavka.nextElementSibling || stavka.previousElementSibling;
 			stavka.remove();
+			zatvoriPopoverAkoPrazan();
 			osvjeziToastProstor();
 			if (imaoFokus) {
 				vratiFokusNakonToasta(susjed, okidac);
@@ -178,8 +161,33 @@
 		stavka.appendChild(ikona);
 		stavka.appendChild(poruka);
 		stavka.appendChild(gumb);
-		spremnik.appendChild(stavka);
+		korijen.appendChild(stavka);
+		otvoriPopover();
 		osvjeziToastProstor();
+	}
+
+	function pripremi() {
+		var korijen = spremnik();
+		var dijalog = modal();
+		if (korijen) {
+			toastMjesto = korijen.parentNode;
+		}
+		if (!dijalog) {
+			return;
+		}
+		dijalog.addEventListener('close', nakonZatvaranjaModala);
+		dijalog.addEventListener('cancel', function () {
+			window.setTimeout(nakonZatvaranjaModala, 0);
+		});
+		dijalog.addEventListener('click', function (dogadaj) {
+			var cilj = dogadaj.target;
+			if (!(cilj instanceof Element)) {
+				return;
+			}
+			if (cilj === dijalog || !cilj.closest('.modal__okvir, .toast-spremnik')) {
+				zatvoriModal();
+			}
+		});
 	}
 
 	document.addEventListener('click', function (dogadaj) {
@@ -199,52 +207,6 @@
 		}
 	});
 
-	document.addEventListener('focusin', function (dogadaj) {
-		var korijen = modal();
-		if (!korijen || korijen.hidden) {
-			return;
-		}
-		var cilj = dogadaj.target;
-		if (!(cilj instanceof Element)) {
-			return;
-		}
-		if (korijen.contains(cilj) || cilj.closest('#farmaceut-toast-spremnik')) {
-			return;
-		}
-		fokusirajModal();
-	});
-
-	document.addEventListener('keydown', function (dogadaj) {
-		var korijen = modal();
-		if (!korijen || korijen.hidden) {
-			return;
-		}
-		if (dogadaj.key === 'Escape') {
-			zatvoriModal();
-			return;
-		}
-		if (dogadaj.key !== 'Tab') {
-			return;
-		}
-		var stavke = fokusDijaloga();
-		if (!stavke.length) {
-			return;
-		}
-		dogadaj.preventDefault();
-		var indeks = stavke.indexOf(document.activeElement);
-		if (indeks === -1) {
-			stavke[0].focus();
-			return;
-		}
-		var sljedeci = dogadaj.shiftKey ? indeks - 1 : indeks + 1;
-		if (sljedeci < 0) {
-			sljedeci = stavke.length - 1;
-		}
-		if (sljedeci >= stavke.length) {
-			sljedeci = 0;
-		}
-		stavke[sljedeci].focus();
-	});
-
 	window.addEventListener('resize', osvjeziToastProstor);
+	pripremi();
 })();

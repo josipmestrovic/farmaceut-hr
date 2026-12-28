@@ -192,34 +192,39 @@
 
 .modal {
 	position: fixed;
-	inset: 0;
-	z-index: var(--sloj-modal);
+	inset: 0 auto auto 0;
+	width: 100vw;
+	max-width: none;
+	height: 100vh;
+	max-height: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	overflow: hidden;
+	background: transparent;
+	color: var(--boja-tekst);
+}
+
+.modal:not([open]) {
 	display: none;
 }
 
-.modal--otvoren {
-	display: block;
-}
-
-.modal__pozadina {
-	position: absolute;
-	inset: 0;
+.modal::backdrop {
 	background: var(--boja-gray-black);
 	opacity: 0.4;
 }
 
-.modal__dijalog {
-	position: absolute;
-	right: 0;
-	bottom: 0;
-	left: 0;
+.modal__okvir {
 	display: flex;
 	flex-direction: column;
+	width: 100%;
 	max-height: min(90%, calc(100% - var(--toast-zauzeto) - var(--razmak-250)));
 	overflow: hidden;
 	border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 	background: var(--boja-gray-white);
-	color: var(--boja-tekst);
 }
 
 .modal__zaglavlje {
@@ -273,24 +278,25 @@
 	background: var(--boja-gray-150);
 }
 
-body.modal-otvoren {
-	position: fixed;
-	left: 0;
-	right: 0;
-	width: 100%;
-	overflow: hidden;
-}
-
 .toast-spremnik {
 	position: fixed;
-	right: var(--razmak-250);
-	bottom: var(--razmak-250);
-	left: var(--razmak-250);
-	z-index: var(--sloj-toast);
-	display: flex;
+	inset: auto var(--razmak-250) var(--razmak-250) var(--razmak-250);
+	width: auto;
+	max-width: none;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	overflow: visible;
 	flex-direction: column;
 	gap: var(--razmak-150);
 	pointer-events: none;
+}
+
+.toast-spremnik:popover-open,
+.toast-spremnik--otvoren {
+	display: flex;
 }
 
 .toast {
@@ -354,21 +360,22 @@ body.modal-otvoren {
 }
 
 @media (width >= 768px) {
-	.modal__dijalog {
-		inset: 50% auto auto 50%;
-		width: min(var(--modal-sirina), calc(100% - (var(--razmak-250) * 2)));
-		border-radius: var(--radius-xl);
-		transform: translate(-50%, -50%);
+	.modal {
+		inset: 0 auto auto 0;
+		width: 100vw;
+		height: 100vh;
+		align-items: center;
+		justify-content: center;
+		padding-top: var(--toast-zauzeto);
 	}
 
-	body.modal-otvoren .modal__dijalog {
-		top: calc(var(--toast-zauzeto) + ((100% - var(--toast-zauzeto)) / 2));
+	.modal__okvir {
+		width: min(var(--modal-sirina), calc(100% - (var(--razmak-250) * 2)));
+		border-radius: var(--radius-xl);
 	}
 
 	.toast-spremnik {
-		right: var(--razmak-300);
-		left: auto;
-		width: auto;
+		inset: auto var(--razmak-300) var(--razmak-250) auto;
 	}
 }
 
@@ -390,7 +397,7 @@ body.modal-otvoren {
 	}
 }
 
-body.modal-otvoren .toast-spremnik {
+html.modal-otvoren .toast-spremnik {
 	top: var(--razmak-250);
 	bottom: auto;
 }
