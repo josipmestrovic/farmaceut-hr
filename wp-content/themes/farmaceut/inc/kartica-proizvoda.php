@@ -19,7 +19,13 @@ function farmaceut_kartica_niska_zaliha( WC_Product $proizvod ): bool {
 	if ( $proizvod->is_type( 'variable' ) ) {
 		foreach ( $proizvod->get_children() as $id ) {
 			$varijacija = wc_get_product( $id );
-			if ( $varijacija instanceof WC_Product && farmaceut_kartica_niska_zaliha( $varijacija ) ) {
+			if ( ! $varijacija instanceof WC_Product_Variation ) {
+				continue;
+			}
+			if ( ! $varijacija->variation_is_visible() || ! $varijacija->is_purchasable() ) {
+				continue;
+			}
+			if ( farmaceut_kartica_niska_zaliha( $varijacija ) ) {
 				return true;
 			}
 		}
@@ -52,6 +58,33 @@ function farmaceut_kartica_oznake( WC_Product $proizvod ): array {
 }
 
 /**
+ * Naziv varijacije za dijalog. Taksonomski atributi dolaze kao slug, pa se čita naziv pojma.
+ *
+ * @param array  $atributi Variation attributes keyed by attribute_*.
+ * @param string $zamjena  Fallback name.
+ * @return string
+ */
+function farmaceut_kartica_naziv_varijacije( array $atributi, string $zamjena ): string {
+	$dijelovi = array();
+	foreach ( $atributi as $kljuc => $vrijednost ) {
+		$vrijednost = (string) $vrijednost;
+		if ( '' === $vrijednost ) {
+			continue;
+		}
+		$taksonomija = str_replace( 'attribute_', '', (string) $kljuc );
+		if ( taxonomy_exists( $taksonomija ) ) {
+			$pojam = get_term_by( 'slug', $vrijednost, $taksonomija );
+			if ( $pojam && ! is_wp_error( $pojam ) ) {
+				$vrijednost = $pojam->name;
+			}
+		}
+		$dijelovi[] = $vrijednost;
+	}
+
+	return $dijelovi ? implode( ', ', $dijelovi ) : $zamjena;
+}
+
+/**
  * Varijacije za dijalog odabira.
  *
  * @param WC_Product $proizvod Variable product.
@@ -64,17 +97,11 @@ function farmaceut_kartica_varijacije( WC_Product $proizvod ): array {
 
 	$popis = array();
 	foreach ( $proizvod->get_available_variations() as $varijacija ) {
-		$dijelovi = array();
-		foreach ( $varijacija['attributes'] as $vrijednost ) {
-			if ( '' !== (string) $vrijednost ) {
-				$dijelovi[] = (string) $vrijednost;
-			}
-		}
+		$objekt  = wc_get_product( $varijacija['variation_id'] );
 		$popis[] = array(
 			'id'       => (int) $varijacija['variation_id'],
-			'naziv'    => $dijelovi ? implode( ', ', $dijelovi ) : $proizvod->get_name(),
-			'atributi' => $varijacija['attributes'],
-			'cijena'   => wp_strip_all_tags( wc_price( (float) wc_get_product( $varijacija['variation_id'] )->get_price() ) ),
+			'naziv'    => farmaceut_kartica_naziv_varijacije( $varijacija['attributes'], $proizvod->get_name() ),
+			'cijena'   => $objekt instanceof WC_Product ? wp_strip_all_tags( wc_price( (float) $objekt->get_price() ) ) : '',
 			'dostupna' => ! empty( $varijacija['is_in_stock'] ) && ! empty( $varijacija['is_purchasable'] ),
 		);
 	}

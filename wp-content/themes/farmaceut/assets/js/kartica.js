@@ -77,9 +77,6 @@
 			unos.value = String(varijacija.id);
 			unos.disabled = !varijacija.dostupna;
 			unos.id = 'kartica-varijacija-' + String(varijacija.id);
-			if (varijacija.atributi) {
-				unos.setAttribute('data-atributi', JSON.stringify(varijacija.atributi));
-			}
 			if (!oznacena && varijacija.dostupna) {
 				unos.checked = true;
 				oznacena = true;

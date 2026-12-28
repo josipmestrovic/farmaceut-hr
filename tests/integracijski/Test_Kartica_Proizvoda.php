@@ -144,4 +144,59 @@ class Test_Kartica_Proizvoda extends WP_UnitTestCase {
 		$this->assertStringNotContainsString( 'Zalihe pri kraju', $this->html( $pet ) );
 		$this->assertStringContainsString( 'disabled', $this->html( $nula ) );
 	}
+
+	/**
+	 * Skrivena varijacija s niskom zalihom ne pali oznaku na kartici.
+	 */
+	public function test_niska_zaliha_preskace_nedostupnu_varijaciju() {
+		$roditelj = new WC_Product_Variable();
+		$roditelj->set_name( 'Varijabilni prag' );
+		$roditelj->set_status( 'publish' );
+		$roditelj_id = $roditelj->save();
+
+		$vidljiva = new WC_Product_Variation();
+		$vidljiva->set_parent_id( $roditelj_id );
+		$vidljiva->set_regular_price( '10.00' );
+		$vidljiva->set_manage_stock( true );
+		$vidljiva->set_stock_quantity( 12 );
+		$vidljiva->set_stock_status( 'instock' );
+		$vidljiva->set_status( 'publish' );
+		$vidljiva->save();
+
+		$skrivena = new WC_Product_Variation();
+		$skrivena->set_parent_id( $roditelj_id );
+		$skrivena->set_regular_price( '10.00' );
+		$skrivena->set_manage_stock( true );
+		$skrivena->set_stock_quantity( 3 );
+		$skrivena->set_stock_status( 'instock' );
+		$skrivena->set_status( 'private' );
+		$skrivena->save();
+
+		WC_Product_Variable::sync( $roditelj_id );
+		$proizvod = wc_get_product( $roditelj_id );
+
+		$this->assertInstanceOf( WC_Product::class, $proizvod );
+		$this->assertFalse( farmaceut_kartica_niska_zaliha( $proizvod ) );
+	}
+
+	/**
+	 * Taksonomski atribut u dijalogu prikazuje naziv pojma, ne slug.
+	 */
+	public function test_naziv_varijacije_cita_naziv_pojma() {
+		$taksonomija = 'pa_velicina_kartica';
+		if ( ! taxonomy_exists( $taksonomija ) ) {
+			register_taxonomy( $taksonomija, 'product' );
+		}
+		$pojam = wp_insert_term( '60 kapsula', $taksonomija, array( 'slug' => '60-kapsula' ) );
+		$this->assertIsArray( $pojam );
+
+		$naziv = farmaceut_kartica_naziv_varijacije(
+			array(
+				'attribute_pa_velicina_kartica' => '60-kapsula',
+			),
+			'Zamjena'
+		);
+
+		$this->assertSame( '60 kapsula', $naziv );
+	}
 }
