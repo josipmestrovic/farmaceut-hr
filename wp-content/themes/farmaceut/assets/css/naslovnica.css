@@ -467,8 +467,16 @@
 		padding: var(--razmak-350) var(--razmak-de-margin) 0;
 	}
 
+	.naslovnica-hero__okvir,
+	.naslovnica-hero__slajd {
+		width: min(var(--sadrzaj-najvise), 100%);
+		margin-right: auto;
+		margin-left: auto;
+	}
+
 	.naslovnica-hero__glavni {
-		flex: 1 1 var(--hero-glavni-sirina);
+		flex: 1019 1 0;
+		min-width: 0;
 		border-radius: var(--radius-xxl);
 	}
 
@@ -483,7 +491,7 @@
 		left: var(--hero-panel-pomak-x);
 		display: flex;
 		align-items: center;
-		width: var(--hero-panel-sirina);
+		width: min(var(--hero-panel-sirina), calc(100% - var(--hero-panel-pomak-x) - var(--razmak-300)));
 		height: var(--hero-panel-visina);
 		padding: var(--razmak-500) var(--hero-tekst-pomak-x);
 		border-radius: var(--radius-xxl);
@@ -507,7 +515,8 @@
 
 	.naslovnica-hero__sporedni {
 		display: block;
-		flex: 0 0 var(--hero-sporedni-sirina);
+		flex: 687 1 0;
+		min-width: 0;
 		overflow: hidden;
 		border-radius: var(--radius-xxl);
 	}
@@ -612,7 +621,14 @@
 		width: auto;
 	}
 
+	.naslovnica-red {
+		width: min(var(--sadrzaj-najvise), calc(100% - var(--razmak-de-margin) - var(--razmak-de-margin)));
+		margin-right: auto;
+		margin-left: auto;
+	}
+
 	.naslovnica-red__traka {
+		width: 100%;
 		gap: var(--razmak-300);
 	}
 

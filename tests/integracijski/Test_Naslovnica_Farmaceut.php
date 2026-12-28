@@ -109,5 +109,7 @@ class Test_Naslovnica_Farmaceut extends WP_UnitTestCase {
 		$this->assertLessThanOrEqual( 10, count( farmaceut_home_najprodavaniji_ids() ) );
 		$this->assertLessThanOrEqual( 10, count( farmaceut_home_akcija_ids() ) );
 		$this->assertNotEmpty( farmaceut_home_akcija_ids() );
+		$this->assertLessThanOrEqual( 10, count( farmaceut_home_akcija_ids() ) );
+		$this->assertGreaterThanOrEqual( count( farmaceut_home_akcija_ids() ), count( farmaceut_home_akcija_svi_ids() ) );
 	}
 }

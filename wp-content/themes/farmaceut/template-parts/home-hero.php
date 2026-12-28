@@ -86,7 +86,7 @@ $farmaceut_broj = count( $farmaceut_slajdovi );
 					<span class="screen-reader-text"><?php esc_html_e( 'Sljedeći slajd', 'farmaceut' ); ?></span>
 				</button>
 			</div>
-			<p class="naslovnica-hero__brojac" data-home-brojac aria-live="polite">1/<?php echo esc_html( (string) $farmaceut_broj ); ?></p>
+			<p class="naslovnica-hero__brojac" data-home-brojac>1/<?php echo esc_html( (string) $farmaceut_broj ); ?></p>
 		</div>
 		<a class="gumb naslovnica-hero__cta" href="<?php echo esc_url( $farmaceut_prvi['url'] ); ?>" data-home-cta><?php echo esc_html( $farmaceut_prvi['cta'] ); ?></a>
 	</div>

@@ -140,11 +140,11 @@ function farmaceut_home_najprodavaniji_ids(): array {
 }
 
 /**
- * ID-evi roditeljskih proizvoda na akciji, najviše 10.
+ * Svi ID-evi roditeljskih proizvoda na akciji.
  *
  * @return int[]
  */
-function farmaceut_home_akcija_ids(): array {
+function farmaceut_home_akcija_svi_ids(): array {
 	if ( ! function_exists( 'wc_get_product_ids_on_sale' ) ) {
 		return array();
 	}
@@ -167,7 +167,16 @@ function farmaceut_home_akcija_ids(): array {
 	$ids = array_values( array_unique( $ids ) );
 	set_transient( 'farmaceut_home_akcija', $ids, 15 * MINUTE_IN_SECONDS );
 
-	return array_slice( $ids, 0, farmaceut_home_limit_reda() );
+	return $ids;
+}
+
+/**
+ * ID-evi proizvoda na akciji za red naslovnice, najviše 10.
+ *
+ * @return int[]
+ */
+function farmaceut_home_akcija_ids(): array {
+	return array_slice( farmaceut_home_akcija_svi_ids(), 0, farmaceut_home_limit_reda() );
 }
 
 /**
@@ -214,12 +223,7 @@ function farmaceut_home_filtar_akcije( $upit ): void {
 		return;
 	}
 
-	$ids = get_transient( 'farmaceut_home_akcija' );
-	if ( ! is_array( $ids ) ) {
-		farmaceut_home_akcija_ids();
-		$ids = get_transient( 'farmaceut_home_akcija' );
-	}
-	$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : array();
+	$ids = farmaceut_home_akcija_svi_ids();
 	$upit->set( 'post__in', $ids ? $ids : array( 0 ) );
 }
 add_action( 'pre_get_posts', 'farmaceut_home_filtar_akcije' );

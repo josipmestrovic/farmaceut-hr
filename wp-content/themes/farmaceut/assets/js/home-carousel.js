@@ -19,6 +19,7 @@
 		var timer = null;
 		var zaustavljen = smanjeno;
 		var pocetakX = 0;
+		var pocetakY = 0;
 
 		function prikazi(novi) {
 			indeks = (novi + slajdovi.length) % slajdovi.length;
@@ -102,16 +103,23 @@
 			'touchstart',
 			function (dogadaj) {
 				pocetakX = dogadaj.changedTouches[0].clientX;
+				pocetakY = dogadaj.changedTouches[0].clientY;
 				stani();
 			},
 			{ passive: true }
 		);
 
-		korijen.addEventListener('touchend', function (dogadaj) {
-			var pomak = dogadaj.changedTouches[0].clientX - pocetakX;
-			if (Math.abs(pomak) > 40) {
-				prikazi(pomak < 0 ? indeks + 1 : indeks - 1);
+		function zavrsiDodir(dogadaj) {
+			var pomakX = dogadaj.changedTouches[0].clientX - pocetakX;
+			var pomakY = dogadaj.changedTouches[0].clientY - pocetakY;
+			if (Math.abs(pomakX) > 40 && Math.abs(pomakX) > Math.abs(pomakY)) {
+				prikazi(pomakX < 0 ? indeks + 1 : indeks - 1);
 			}
+			kreni();
+		}
+
+		korijen.addEventListener('touchend', zavrsiDodir);
+		korijen.addEventListener('touchcancel', function () {
 			kreni();
 		});
 
@@ -171,8 +179,8 @@
 		var desktop = window.matchMedia('(min-width: 1024px)');
 
 		function korak() {
-			var skupina = traka.querySelector('.naslovnica-brendovi__skupina');
-			var sirina = skupina ? skupina.scrollWidth : traka.scrollWidth / 2;
+			var skupine = traka.querySelectorAll('.naslovnica-brendovi__skupina');
+			var sirina = skupine.length > 1 ? skupine[1].offsetLeft - skupine[0].offsetLeft : traka.scrollWidth / 2;
 			if (traka.scrollLeft >= sirina - 2) {
 				traka.scrollLeft = traka.scrollLeft - sirina;
 			}
