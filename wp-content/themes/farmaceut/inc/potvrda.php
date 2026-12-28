@@ -324,7 +324,7 @@ function farmaceut_potvrda_druga_naplata(): bool {
 }
 
 /**
- * Obriši podatke ponovnog pokušaja nakon završene blagajne.
+ * Obriši podatke ponovnog pokušaja nakon završene blagajne ili prikaza potvrde.
  *
  * @param int $narudzba_id Order id from WooCommerce hooks.
  */
@@ -336,7 +336,6 @@ function farmaceut_potvrda_ocisti_sesiju( int $narudzba_id = 0 ): void {
 	WC()->session->set( 'farmaceut_napomena', '' );
 	WC()->session->set( 'farmaceut_druga_naplata', '' );
 }
-add_action( 'woocommerce_thankyou', 'farmaceut_potvrda_ocisti_sesiju' );
 add_action( 'woocommerce_order_status_processing', 'farmaceut_potvrda_ocisti_sesiju' );
 add_action( 'woocommerce_order_status_completed', 'farmaceut_potvrda_ocisti_sesiju' );
 add_action( 'woocommerce_order_status_on-hold', 'farmaceut_potvrda_ocisti_sesiju' );

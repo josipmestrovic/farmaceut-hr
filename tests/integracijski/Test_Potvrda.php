@@ -274,4 +274,34 @@ class Test_Potvrda extends WP_UnitTestCase {
 		$narudzba->delete( true );
 		$nova->delete( true );
 	}
+
+	/**
+	 * Pending potvrda briše napomenu i zasebnu naplatu iako status ostaje pending.
+	 */
+	public function test_pending_potvrda_brise_sesiju_ponovnog_pokusa() {
+		$narudzba = $this->narudzba( 'cod', 'failed' );
+		$narudzba->set_billing_address_1( 'Ilica 1' );
+		$narudzba->set_shipping_address_1( 'Vukovarska 2' );
+		$narudzba->set_shipping_city( 'Zagreb' );
+		$narudzba->set_shipping_postcode( '10000' );
+		$narudzba->set_customer_note( 'Pozvoni dvaput' );
+		$narudzba->save();
+
+		$this->assertTrue( farmaceut_potvrda_vrati_kosaricu( $narudzba ) );
+		$this->assertSame( 'Pozvoni dvaput', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertTrue( farmaceut_potvrda_druga_naplata() );
+
+		$pending = $this->narudzba( 'cod', 'pending' );
+		$order   = $pending;
+		ob_start();
+		include get_template_directory() . '/woocommerce/checkout/thankyou.php';
+		ob_end_clean();
+
+		$this->assertTrue( $pending->has_status( 'pending' ) );
+		$this->assertSame( '', farmaceut_potvrda_napomena( '', 'order_comments' ) );
+		$this->assertFalse( farmaceut_potvrda_druga_naplata() );
+
+		$narudzba->delete( true );
+		$pending->delete( true );
+	}
 }
