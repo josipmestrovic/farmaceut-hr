@@ -42,8 +42,9 @@ SVOJSTVO = re.compile(
     r"fill|stroke|font-size|border-radius|gap|row-gap|column-gap|"
     r"margin(?:-(?:top|right|bottom|left))?|padding(?:-(?:top|right|bottom|left))?)"
     r"\s*:\s*(?P<vrijednost>[^;}{]+)",
-    re.I,
+    re.I | re.S,
 )
+DEKLARACIJA = re.compile(r"(?P<ime>[a-z-]+)\s*:\s*(?P<vrijednost>[^;{}]+)", re.I | re.S)
 DOZVOLJENO = re.compile(
     r"^(?:0|auto|inherit|initial|unset|currentColor|transparent|none|"
     r"var\([^)]+\)|-?\d+(?:\.\d+)?%)$",
@@ -99,12 +100,40 @@ def font_dijelovi(figma_vrijednost: str) -> dict[str, str] | None:
     }
 
 
-def normaliziraj_broj(vrijednost: str) -> str:
-    broj = float(vrijednost)
+def normaliziraj_broj(vrijednost: str) -> str | None:
+    try:
+        broj = float(vrijednost)
+    except ValueError:
+        return None
     if broj == 0:
         return "0"
-    tekst = f"{broj:.4f}".rstrip("0").rstrip(".")
-    return tekst
+    return f"{broj:.4f}".rstrip("0").rstrip(".")
+
+
+def font_vrijednost_odgovara(nastavak: str, dobiveno: str, ocekivano: str) -> bool:
+    """Usporedi font token s Figmom. Kriva jedinica ili nebrojčana vrijednost nije jednaka."""
+    dobiveno = dobiveno.strip().strip("\"'")
+    if nastavak == "family":
+        return dobiveno.lower() == ocekivano.lower()
+    if nastavak == "size":
+        return bool(re.fullmatch(r"-?\d+(?:\.\d+)?px", dobiveno, re.I)) and normaliziraj(dobiveno) == normaliziraj(ocekivano)
+    if nastavak == "weight":
+        tezina = {"normal": "400", "bold": "700"}.get(dobiveno.lower(), dobiveno)
+        return tezina == ocekivano and re.fullmatch(r"\d+", tezina) is not None
+    if nastavak == "line-height":
+        if re.fullmatch(r"\d+(?:\.\d+)?", dobiveno):
+            return normaliziraj_broj(dobiveno) == ocekivano
+        postotak = re.fullmatch(r"(\d+(?:\.\d+)?)%", dobiveno)
+        if postotak and ocekivano.replace(".", "", 1).isdigit():
+            return normaliziraj_broj(str(float(postotak.group(1)) / 100)) == ocekivano
+        return False
+    if nastavak == "letter-spacing":
+        if ocekivano == "0" and dobiveno.lower() in {"0", "0px", "0em", "0rem", "normal"}:
+            return True
+        if re.fullmatch(r"-?\d+(?:\.\d+)?(?:px)?", dobiveno, re.I):
+            return normaliziraj_broj(re.sub(r"px$", "", dobiveno, flags=re.I)) == ocekivano
+        return False
+    return False
 
 
 def procitaj_tokene(putanja: Path) -> dict[str, str]:
@@ -138,22 +167,26 @@ def hardkodirano(putanja: Path) -> list[str]:
     tekst = putanja.read_text(encoding="utf-8")
     # Makni komentare da primjer u komentaru ne ruši audit.
     tekst = re.sub(r"/\*.*?\*/", "", tekst, flags=re.S)
-    for broj, red in enumerate(tekst.splitlines(), start=1):
-        if ":" in red:
-            vrijednost_reda = re.sub(r"url\([^)]*\)", "", red.split(":", 1)[1])
-            if HEX.search(vrijednost_reda) or FUNKCIJA_BOJE.search(vrijednost_reda):
-                greske.append(f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {red.strip()}")
-        for pogodak in SVOJSTVO.finditer(red):
-            vrijednost = pogodak.group("vrijednost").strip()
-            dijelovi = [dio for dio in re.split(r"\s+", vrijednost) if dio]
-            if dijelovi and all(DOZVOLJENO.match(dio) for dio in dijelovi):
-                continue
-            if "var(" in vrijednost and not HEX.search(vrijednost) and not re.search(r"\d+px", vrijednost):
-                continue
-            if re.search(r"\d+px|\d+rem|\d+em", vrijednost) or HEX.search(vrijednost):
-                greske.append(
-                    f"{putanja.relative_to(KOREN)}:{broj}: {pogodak.group('ime')} nije token: {vrijednost}"
-                )
+    for pogodak in DEKLARACIJA.finditer(tekst):
+        vrijednost = pogodak.group("vrijednost")
+        bez_url = re.sub(r"url\([^)]*\)", "", vrijednost)
+        if HEX.search(bez_url) or FUNKCIJA_BOJE.search(bez_url):
+            broj = tekst.count("\n", 0, pogodak.start()) + 1
+            greske.append(
+                f"{putanja.relative_to(KOREN)}:{broj}: hardkodirana boja: {pogodak.group(0).strip()}"
+            )
+    for pogodak in SVOJSTVO.finditer(tekst):
+        vrijednost = " ".join(pogodak.group("vrijednost").split())
+        dijelovi = [dio for dio in re.split(r"\s+", vrijednost) if dio]
+        if dijelovi and all(DOZVOLJENO.match(dio) for dio in dijelovi):
+            continue
+        if "var(" in vrijednost and not HEX.search(vrijednost) and not re.search(r"\d+px", vrijednost):
+            continue
+        if re.search(r"\d+px|\d+rem|\d+em", vrijednost) or HEX.search(vrijednost):
+            broj = tekst.count("\n", 0, pogodak.start()) + 1
+            greske.append(
+                f"{putanja.relative_to(KOREN)}:{broj}: {pogodak.group('ime')} nije token: {vrijednost}"
+            )
     return greske
 
 
@@ -173,11 +206,7 @@ def main() -> int:
                     if ime not in tokeni:
                         greske.append(f"Nedostaje token {ime} za Figma varijablu {naziv}.")
                         continue
-                    dobiveno = tokeni[ime].strip().strip("\"'")
-                    if nastavak == "family":
-                        if dobiveno.lower() != ocekivano.lower():
-                            greske.append(f"{ime} je {tokeni[ime]}, a Figma {naziv} je {ocekivano}.")
-                    elif normaliziraj(dobiveno) != normaliziraj(ocekivano) and normaliziraj_broj(dobiveno.replace("px", "")) != ocekivano:
+                    if not font_vrijednost_odgovara(nastavak, tokeni[ime], ocekivano):
                         greske.append(f"{ime} je {tokeni[ime]}, a Figma {naziv} je {ocekivano}.")
                 continue
             ocekivano = ocekivana_vrijednost(vrijednost)

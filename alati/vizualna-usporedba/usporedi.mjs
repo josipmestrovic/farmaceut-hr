@@ -44,25 +44,44 @@ function izrezi(png, x, sirina) {
   return cilj;
 }
 
-function naPlatno(png, sirina, visina) {
-  const cilj = new PNG({ width: sirina, height: visina });
-  // Područje koje postoji samo na jednoj slici mora ući u razliku.
-  for (let i = 0; i < cilj.data.length; i += 4) {
-    cilj.data[i] = 255;
-    cilj.data[i + 1] = 0;
-    cilj.data[i + 2] = 255;
-    cilj.data[i + 3] = 255;
+function izreziPodrucje(png, sirina, visina) {
+  if (png.width === sirina && png.height === visina) {
+    return png;
   }
-  const sirinaKopije = Math.min(png.width, sirina);
-  const visinaKopije = Math.min(png.height, visina);
-  PNG.bitblt(png, cilj, 0, 0, sirinaKopije, visinaKopije, 0, 0);
+  const cilj = new PNG({ width: sirina, height: visina });
+  PNG.bitblt(png, cilj, 0, 0, sirina, visina, 0, 0);
   return cilj;
 }
 
-function uskladi(a, b) {
-  const sirina = Math.max(a.width, b.width);
-  const visina = Math.max(a.height, b.height);
-  return [naPlatno(a, sirina, visina), naPlatno(b, sirina, visina)];
+function usporediSlike(snimka, referenca) {
+  const sirina = Math.max(snimka.width, referenca.width);
+  const visina = Math.max(snimka.height, referenca.height);
+  const preklopSirina = Math.min(snimka.width, referenca.width);
+  const preklopVisina = Math.min(snimka.height, referenca.height);
+  const a = izreziPodrucje(snimka, preklopSirina, preklopVisina);
+  const b = izreziPodrucje(referenca, preklopSirina, preklopVisina);
+  const razlikaPreklopa = new PNG({ width: preklopSirina, height: preklopVisina });
+  const razlicitiPreklop = pixelmatch(a.data, b.data, razlikaPreklopa.data, preklopSirina, preklopVisina, {
+    threshold: pragPiksela,
+  });
+  const ukupno = sirina * visina;
+  // Pikseli koji postoje samo na jednoj slici uvijek su razlika, bez obzira na boju.
+  const neupareno = ukupno - preklopSirina * preklopVisina;
+  const razlika = new PNG({ width: sirina, height: visina });
+  PNG.bitblt(razlikaPreklopa, razlika, 0, 0, preklopSirina, preklopVisina, 0, 0);
+  for (let y = 0; y < visina; y += 1) {
+    for (let x = 0; x < sirina; x += 1) {
+      if (x < preklopSirina && y < preklopVisina) {
+        continue;
+      }
+      const i = (y * sirina + x) * 4;
+      razlika.data[i] = 255;
+      razlika.data[i + 1] = 0;
+      razlika.data[i + 2] = 0;
+      razlika.data[i + 3] = 255;
+    }
+  }
+  return { razliciti: razlicitiPreklop + neupareno, ukupno, razlika };
 }
 
 const preglednik = await chromium.launch();
@@ -96,12 +115,8 @@ for (const ekran of ekrani) {
     const referencaPut = path.join(mapa, 'reference', ekran.reference[sirina.referenca]);
     const referenca = izrezi(uPng(referencaPut), sirina.rezOd, sirina.rezSirina);
     const snimka = PNG.sync.read(fs.readFileSync(snimkaPut));
-    const [a, b] = uskladi(snimka, referenca);
-    const razlika = new PNG({ width: a.width, height: a.height });
-    const razliciti = pixelmatch(a.data, b.data, razlika.data, a.width, a.height, {
-      threshold: pragPiksela,
-    });
-    const udio = razliciti / (a.width * a.height);
+    const { razliciti, ukupno, razlika } = usporediSlike(snimka, referenca);
+    const udio = razliciti / ukupno;
     const razlikaPut = path.join(izlaz, `${ekran.id}-${sirina.sirina}-razlika.png`);
     fs.writeFileSync(razlikaPut, PNG.sync.write(razlika));
 
