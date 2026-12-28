@@ -34,7 +34,7 @@ $farmaceut_pocetna   = home_url( '/' );
 
 	<?php if ( 'naplata' === $farmaceut_varijanta || 'prijava' === $farmaceut_varijanta ) : ?>
 		<div class="zaglavlje-jednostavno">
-			<a class="zaglavlje-natrag" href="<?php echo esc_url( 'naplata' === $farmaceut_varijanta ? farmaceut_url_kosarice() : $farmaceut_pocetna ); ?>" aria-label="<?php echo esc_attr( 'naplata' === $farmaceut_varijanta ? __( 'Nazad na košaricu', 'farmaceut' ) : __( 'Idi nazad', 'farmaceut' ) ); ?>" <?php echo 'naplata' === $farmaceut_varijanta ? 'data-blagajna-izlaz' : ''; ?>>
+			<a class="zaglavlje-natrag" href="<?php echo esc_url( 'naplata' === $farmaceut_varijanta ? farmaceut_url_kosarice() : farmaceut_racun_natrag_url() ); ?>" aria-label="<?php echo esc_attr( 'naplata' === $farmaceut_varijanta ? __( 'Nazad na košaricu', 'farmaceut' ) : __( 'Idi nazad', 'farmaceut' ) ); ?>" <?php echo 'naplata' === $farmaceut_varijanta ? 'data-blagajna-izlaz' : 'data-racun-natrag'; ?>>
 				<span class="zaglavlje-ikona-gumb" aria-hidden="true">
 					<?php farmaceut_ikona( 'chevron-left.svg', 18, 18 ); ?>
 				</span>
@@ -48,15 +48,13 @@ $farmaceut_pocetna   = home_url( '/' );
 					?>
 				</span>
 			</a>
-			<p class="zaglavlje-jednostavno__naslov">
-				<?php
-				if ( 'naplata' === $farmaceut_varijanta ) {
-					esc_html_e( 'Blagajna', 'farmaceut' );
-				} else {
-					esc_html_e( 'Prijava i registracija', 'farmaceut' );
-				}
-				?>
-			</p>
+			<?php if ( 'prijava' === $farmaceut_varijanta && function_exists( 'is_wc_endpoint_url' ) && is_wc_endpoint_url( 'lost-password' ) ) : ?>
+				<p class="zaglavlje-jednostavno__naslov"><?php esc_html_e( 'Prijava i registracija', 'farmaceut' ); ?></p>
+			<?php elseif ( 'prijava' === $farmaceut_varijanta ) : ?>
+				<h1 class="zaglavlje-jednostavno__naslov"><?php esc_html_e( 'Prijava i registracija', 'farmaceut' ); ?></h1>
+			<?php else : ?>
+				<p class="zaglavlje-jednostavno__naslov"><?php esc_html_e( 'Blagajna', 'farmaceut' ); ?></p>
+			<?php endif; ?>
 			<div class="zaglavlje-jednostavno__desno">
 				<?php if ( 'prijava' === $farmaceut_varijanta ) : ?>
 					<button class="zaglavlje-zasto" type="button" data-zasto-racun aria-haspopup="dialog" aria-controls="zasto-racun" aria-expanded="false">

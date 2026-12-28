@@ -101,12 +101,39 @@ async function cekajPosluzitelj() {
   osigurajPosluzitelj();
 }
 
+async function prijaviSe(page) {
+  await otvori(page, `${baza}/my-account/`);
+  if (await page.locator('#username').count()) {
+    await page.fill('#username', process.env.FARMACEUT_PREGLED_KORISNIK || 'pregled');
+    await page.fill('#password', process.env.FARMACEUT_PREGLED_LOZINKA || 'PregledRacun1!');
+    await Promise.all([
+      page.waitForNavigation({ waitUntil: 'networkidle' }),
+      page.click('button[name="login"]'),
+    ]);
+  }
+  if ((await page.locator('.racun-izbornik').count()) < 1) {
+    throw new Error('Prijava za pregled računa nije uspjela.');
+  }
+}
+
+async function urlNarudzbe(page) {
+  await otvori(page, `${baza}/my-account/orders/`);
+  const href = await page.locator('.racun-kartica__broj').first().getAttribute('href');
+  if (!href) {
+    throw new Error('Nema narudžbe za pregled računa.');
+  }
+  return href;
+}
+
 async function provjeriStranicu(page, stranica, sirina, konzola) {
   if (stranica.kosarica) {
     await dodajUKosaricu(page);
   }
+  if (stranica.prijava) {
+    await prijaviSe(page);
+  }
 
-  const odgovor = await otvori(page, urlStranice(stranica));
+  const odgovor = await otvori(page, stranica.narudzba ? await urlNarudzbe(page) : urlStranice(stranica));
   if (stranica.kosarica) {
     await page.waitForFunction(
       () => /\d+,\d{2}/.test(document.body.innerText.replace(/\u00a0/g, ' ')),
@@ -272,7 +299,16 @@ try {
             await cekajPosluzitelj();
           }
           greske.length = prije;
-          await provjeriStranicu(page, stranica, sirina, konzola);
+          try {
+            await provjeriStranicu(page, stranica, sirina, konzola);
+          } catch (err) {
+            const tekst = String(err);
+            if (pokusaj < 3 && /ERR_CONNECTION_REFUSED|ERR_EMPTY_RESPONSE|ERR_CONNECTION_RESET/.test(tekst)) {
+              continue;
+            }
+            zapis(`${stranica.id} @ ${sirina.naziv}: ${err}`);
+            break;
+          }
           if (greske.length === prije) {
             console.log(`OK ${stranica.id} @ ${sirina.naziv}`);
             break;
@@ -300,7 +336,10 @@ try {
       if (stranica.kosarica) {
         await dodajUKosaricu(page);
       }
-      await otvori(page, urlStranice(stranica));
+      if (stranica.prijava) {
+        await prijaviSe(page);
+      }
+      await otvori(page, stranica.narudzba ? await urlNarudzbe(page) : urlStranice(stranica));
       const mapa = path.join(izlaz, stranica.id);
       await mkdir(mapa, { recursive: true });
       await page.screenshot({ path: path.join(mapa, `${snimkaFigma.naziv}.png`), fullPage: true });

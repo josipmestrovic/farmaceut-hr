@@ -749,6 +749,7 @@ function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 
 	if ( $lokalne_postavke ) {
 		farmaceut_dev_lokalne_postavke();
+		farmaceut_dev_kupac_pregled();
 	}
 
 	$proizvodi  = 0;
@@ -818,6 +819,101 @@ function farmaceut_dev_pokreni( string $nacin, string $okolina ): array {
 			$broj['varijacije']
 		),
 	);
+}
+
+/**
+ * Lokalni kupac za pregled računa. Na stagingu i produkciji se ne stvara.
+ */
+function farmaceut_dev_kupac_pregled(): void {
+	$farmaceut_dev_kupac = get_user_by( 'login', 'pregled' );
+	if ( ! $farmaceut_dev_kupac ) {
+		return;
+	}
+
+	$farmaceut_dev_adresa = array(
+		'first_name' => 'Pero',
+		'last_name'  => 'Peric',
+		'address_1'  => 'Ilica 1',
+		'city'       => 'Zagreb',
+		'postcode'   => '10000',
+		'state'      => 'HR-21',
+		'country'    => 'HR',
+		'phone'      => '0911234567',
+		'email'      => 'pregled@example.test',
+	);
+	$farmaceut_dev_verifikacija = '\Automattic\WooCommerce\Internal\CustomerEmailVerification\EmailVerificationService';
+	if ( class_exists( $farmaceut_dev_verifikacija ) ) {
+		wc_get_container()->get( $farmaceut_dev_verifikacija )->mark_verified( (int) $farmaceut_dev_kupac->ID, 'pregled@example.test' );
+	}
+	foreach ( array( 'billing', 'shipping' ) as $farmaceut_dev_vrsta ) {
+		foreach ( $farmaceut_dev_adresa as $farmaceut_dev_kljuc => $farmaceut_dev_vrijednost ) {
+			if ( 'email' === $farmaceut_dev_kljuc && 'shipping' === $farmaceut_dev_vrsta ) {
+				continue;
+			}
+			update_user_meta( $farmaceut_dev_kupac->ID, $farmaceut_dev_vrsta . '_' . $farmaceut_dev_kljuc, $farmaceut_dev_vrijednost );
+		}
+	}
+
+	$farmaceut_dev_narudzbe = wc_get_orders(
+		array(
+			'customer_id' => $farmaceut_dev_kupac->ID,
+			'limit'       => 1,
+			'return'      => 'ids',
+		)
+	);
+	if ( ! $farmaceut_dev_narudzbe ) {
+		$farmaceut_dev_proizvod = wc_get_product_id_by_sku( 'FARM-DEV-VITC' );
+		if ( ! $farmaceut_dev_proizvod ) {
+			$farmaceut_dev_proizvodi = wc_get_products(
+				array(
+					'limit'  => 1,
+					'status' => 'publish',
+					'return' => 'ids',
+				)
+			);
+			$farmaceut_dev_proizvod  = $farmaceut_dev_proizvodi ? (int) $farmaceut_dev_proizvodi[0] : 0;
+		}
+		if ( $farmaceut_dev_proizvod ) {
+			$farmaceut_dev_proizvod_obj = wc_get_product( $farmaceut_dev_proizvod );
+			if ( ! $farmaceut_dev_proizvod_obj ) {
+				return;
+			}
+			$farmaceut_dev_narudzba = wc_create_order( array( 'customer_id' => $farmaceut_dev_kupac->ID ) );
+			$farmaceut_dev_narudzba->add_product( $farmaceut_dev_proizvod_obj, 1 );
+			$farmaceut_dev_narudzba->set_address( $farmaceut_dev_adresa, 'billing' );
+			$farmaceut_dev_narudzba->set_address( $farmaceut_dev_adresa, 'shipping' );
+			$farmaceut_dev_narudzba->set_payment_method( 'cod' );
+			$farmaceut_dev_narudzba->set_payment_method_title( 'Pouzećem' );
+			$farmaceut_dev_stavka = new WC_Order_Item_Shipping();
+			$farmaceut_dev_stavka->set_method_title( 'GLS dostava na adresu' );
+			$farmaceut_dev_stavka->set_method_id( 'flat_rate' );
+			$farmaceut_dev_stavka->set_total( '5.50' );
+			$farmaceut_dev_narudzba->add_item( $farmaceut_dev_stavka );
+			$farmaceut_dev_narudzba->calculate_totals();
+			$farmaceut_dev_narudzba->set_status( 'completed' );
+			$farmaceut_dev_narudzba->save();
+		}
+		return;
+	}
+
+	$farmaceut_dev_postojeca = wc_get_order( (int) $farmaceut_dev_narudzbe[0] );
+	if ( $farmaceut_dev_postojeca && '' === (string) $farmaceut_dev_postojeca->get_billing_address_1() ) {
+		$farmaceut_dev_postojeca->set_address( $farmaceut_dev_adresa, 'billing' );
+		$farmaceut_dev_postojeca->set_address( $farmaceut_dev_adresa, 'shipping' );
+		if ( '' === (string) $farmaceut_dev_postojeca->get_payment_method_title() ) {
+			$farmaceut_dev_postojeca->set_payment_method( 'cod' );
+			$farmaceut_dev_postojeca->set_payment_method_title( 'Pouzećem' );
+		}
+		if ( '' === (string) $farmaceut_dev_postojeca->get_shipping_method() ) {
+			$farmaceut_dev_stavka = new WC_Order_Item_Shipping();
+			$farmaceut_dev_stavka->set_method_title( 'GLS dostava na adresu' );
+			$farmaceut_dev_stavka->set_method_id( 'flat_rate' );
+			$farmaceut_dev_stavka->set_total( '5.50' );
+			$farmaceut_dev_postojeca->add_item( $farmaceut_dev_stavka );
+			$farmaceut_dev_postojeca->calculate_totals();
+		}
+		$farmaceut_dev_postojeca->save();
+	}
 }
 
 if ( defined( 'FARMACEUT_SEED_SAMO_UCITAJ' ) && FARMACEUT_SEED_SAMO_UCITAJ ) {

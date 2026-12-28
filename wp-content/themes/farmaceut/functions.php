@@ -86,6 +86,7 @@ require_once get_template_directory() . '/inc/kosarica.php';
 require_once get_template_directory() . '/inc/kosarica-stranica.php';
 require_once get_template_directory() . '/inc/blagajna.php';
 require_once get_template_directory() . '/inc/potvrda.php';
+require_once get_template_directory() . '/inc/racun.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.

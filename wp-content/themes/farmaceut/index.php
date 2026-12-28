@@ -13,7 +13,7 @@ get_header();
 		<?php while ( have_posts() ) : ?>
 			<?php the_post(); ?>
 			<article <?php post_class(); ?> id="post-<?php the_ID(); ?>">
-				<?php if ( ( ! function_exists( 'is_cart' ) || ! is_cart() ) && ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) ) : ?>
+				<?php if ( ( ! function_exists( 'is_cart' ) || ! is_cart() ) && ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) && ( ! function_exists( 'is_account_page' ) || ! is_account_page() ) ) : ?>
 				<header class="unos__zaglavlje">
 					<?php
 					if ( is_singular() ) {
