@@ -286,4 +286,12 @@
   --pozadina-korist: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-light-200));
   --pozadina-strucnjak: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-light-400));
   --pozadina-pogledaj-sve: var(--boja-gray-125);
+  --katalog-napredak-sirina: 343px;
+  --katalog-napredak-visina: 16px;
+  --katalog-napredak-ispuna: 8px;
+  --katalog-radio: 44px;
+  --katalog-redak: 48px;
+  --katalog-zatvori: 32px;
+  --pozadina-katalog-razdjelnik: linear-gradient(to right, var(--boja-gray-white), var(--boja-gray-125));
+  --pozadina-katalog-napredak: linear-gradient(to right, var(--boja-green-light-150), var(--boja-green-dark-400), var(--boja-green-dark-800));
 }
