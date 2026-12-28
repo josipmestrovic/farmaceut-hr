@@ -129,6 +129,8 @@
 	<?php get_template_part( 'template-parts/popup-dodano' ); ?>
 <?php endif; ?>
 
+<?php get_template_part( 'template-parts/popup-zasto-racun' ); ?>
+<?php get_template_part( 'template-parts/toast' ); ?>
 <?php get_template_part( 'template-parts/pretraga-overlay' ); ?>
 
 <?php wp_footer(); ?>

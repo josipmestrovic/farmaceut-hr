@@ -81,6 +81,7 @@ require_once get_template_directory() . '/inc/katalog.php';
 require_once get_template_directory() . '/inc/filteri.php';
 require_once get_template_directory() . '/inc/pretraga.php';
 require_once get_template_directory() . '/inc/pdp.php';
+require_once get_template_directory() . '/inc/preklop.php';
 require_once get_template_directory() . '/inc/kosarica.php';
 
 /**

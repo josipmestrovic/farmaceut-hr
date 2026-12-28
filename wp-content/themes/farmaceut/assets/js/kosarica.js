@@ -3,11 +3,10 @@
 
 	var tekst = window.farmaceutKosarica || {};
 	var popup = document.querySelector('[data-dodano]');
-	var toast = document.querySelector('[data-kosarica-toast]');
 	var opcije = document.querySelector('[data-opcije-kartice]');
 	var okidac = null;
-	var toastTimer = 0;
 	var opcijeStanje = null;
+	var preklop = window.farmaceutPreklop || null;
 
 	function ajaxUrl() {
 		return tekst.ajax || '/?wc-ajax=farmaceut_dodaj';
@@ -32,49 +31,17 @@
 	}
 
 	function pokaziToast(poruka) {
-		if (!toast || !poruka) {
-			return;
-		}
-		var tekstCvora = toast.querySelector('[data-kosarica-toast-tekst]');
-		if (tekstCvora) {
-			tekstCvora.textContent = poruka;
-		}
-		toast.hidden = false;
-		toast.classList.add('kosarica-toast--greska');
-		window.clearTimeout(toastTimer);
-		toastTimer = window.setTimeout(function () {
-			toast.hidden = true;
-		}, 4000);
-	}
-
-	function zatvoriToast() {
-		if (toast) {
-			toast.hidden = true;
+		if (preklop && poruka) {
+			preklop.toast(poruka, true);
 		}
 	}
 
 	function otvoriDodano(gumb) {
-		if (!popup) {
+		if (!popup || !preklop) {
 			return;
 		}
 		okidac = gumb || okidac;
-		popup.hidden = false;
-		document.body.classList.add('dodano-otvoren');
-		var okvir = popup.querySelector('.dodano__okvir');
-		if (okvir) {
-			okvir.focus();
-		}
-	}
-
-	function zatvoriDodano() {
-		if (!popup || popup.hidden) {
-			return;
-		}
-		popup.hidden = true;
-		document.body.classList.remove('dodano-otvoren');
-		if (okidac && typeof okidac.focus === 'function') {
-			okidac.focus();
-		}
+		preklop.otvori(popup, okidac);
 	}
 
 	function dodaj(tijelo, gumb) {
@@ -136,13 +103,8 @@
 	}
 
 	function zatvoriOpcije() {
-		if (!opcije || opcije.hidden) {
-			return;
-		}
-		opcije.hidden = true;
-		document.body.classList.remove('dodano-otvoren');
-		if (okidac && typeof okidac.focus === 'function') {
-			okidac.focus();
+		if (preklop) {
+			preklop.zatvori(opcije);
 		}
 	}
 
@@ -369,11 +331,8 @@
 		dodajGumb.textContent = 'Dodaj u košaricu';
 		tijelo.appendChild(dodajGumb);
 		okidac = gumb;
-		opcije.hidden = false;
-		document.body.classList.add('dodano-otvoren');
-		var okvir = opcije.querySelector('.opcije-kartice__okvir');
-		if (okvir) {
-			okvir.focus();
+		if (preklop) {
+			preklop.otvori(opcije, gumb);
 		}
 		osvjeziOpcije();
 	}
@@ -391,15 +350,6 @@
 		if (opcijeGumb && !opcijeGumb.disabled) {
 			dogadaj.preventDefault();
 			otvoriOpcije(opcijeGumb);
-		}
-		if (dogadaj.target.closest('[data-dodano-zatvori]')) {
-			zatvoriDodano();
-		}
-		if (dogadaj.target.closest('[data-opcije-kartice-zatvori]')) {
-			zatvoriOpcije();
-		}
-		if (dogadaj.target.closest('[data-kosarica-toast-zatvori]')) {
-			zatvoriToast();
 		}
 		var cip = dogadaj.target.closest('[data-opcija-cip]');
 		if (cip && !cip.disabled && opcijeStanje) {
@@ -446,13 +396,5 @@
 		dogadaj.preventDefault();
 		var gumb = forma.querySelector('.single_add_to_cart_button');
 		dodaj(tijeloIzForme(forma), gumb);
-	});
-
-	document.addEventListener('keydown', function (dogadaj) {
-		if (dogadaj.key === 'Escape') {
-			zatvoriDodano();
-			zatvoriOpcije();
-			zatvoriToast();
-		}
 	});
 })();

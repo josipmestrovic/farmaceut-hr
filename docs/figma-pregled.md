@@ -126,11 +126,11 @@ Stupac **Anotacije** kaže ima li uz frame Note kartice, oznake naslova ili drug
 | Popup / Delete Saved Card | `970:12582` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=970-12582) | Potvrda brisanja spremljene kartice. | nije još implementirano |
 | Popup / Account Details Callout | `1714:29396` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1714-29396) | Poziv vezan uz podatke računa. | nije još implementirano |
 | Popup / Checkout Exit | `944:10118` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=944-10118) | Izlazak iz blagajne. Nalazi se u sekciji Sections. | nije još implementirano |
-| Popup / Login | `1967:35708` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1967-35708) | Prijava. Nalazi se u sekciji Sections. | nije još implementirano |
+| Popup / Login | `1967:35708` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1967-35708) | Prijava. Nalazi se u sekciji Sections. | popup Zašto račun |
 | Popup / Search Focus | `430:3128` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=430-3128) | Pretraga nakon fokusa, mobilni. | nije još implementirano |
 | Popup / Search Typing | `460:4054` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=460-4054) | Pretraga tijekom tipkanja, mobilni. | nije još implementirano |
-| Popup / Added to Cart | `545:2671` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=545-2671) | Potvrda da je proizvod dodan u košaricu, mobilni. | nije još implementirano |
-| Popup / Added to Cart / Desktop | `2188:48941` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2188-48941) | Ista potvrda za desktop. Frame je 375 px širok, kao mobilni. | nije još implementirano |
+| Popup / Added to Cart | `545:2671` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=545-2671) | Potvrda da je proizvod dodan u košaricu, mobilni. | popup Dodano u košaricu |
+| Popup / Added to Cart / Desktop | `2188:48941` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2188-48941) | Ista potvrda za desktop. Frame je 375 px širok, kao mobilni. | popup Dodano u košaricu |
 | Popup / Sort Product | `236:6150` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=236-6150) | Sortiranje, mobilni. | nije još implementirano |
 | Popup / Quantity Picker  | `465:4361` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=465-4361) | Odabir količine, mobilni. Naziv ima razmak na kraju. | mobilni odabir količine |
 | Popup / Choose Product Options | `556:2823` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=556-2823) | Odabir varijante proizvoda. | popup izbora varijante |
@@ -201,7 +201,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Order Card | `954:11640` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=954-11640) | Kartica narudžbe, mobilni. | nije još implementirano |
 | User Account Page Header | `968:10094` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=968-10094) | Zaglavlje stranice računa. | nije još implementirano |
 | Reward History | `954:12326` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=954-12326) | Povijest nagrada. | nije još implementirano |
-| Overlay Header | `1240:14091` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1240-14091) | Zaglavlje preklopa. | nije još implementirano |
+| Overlay Header | `1240:14091` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1240-14091) | Zaglavlje preklopa. | ljuska preklopa |
 | CategoryCard / Desktop | `1449:17973` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1449-17973) | Kartica kategorije, desktop. | nije još implementirano |
 | User Account Menu | `1506:23039` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1506-23039) | Izbornik korisničkog računa. | nije još implementirano |
 | Order Card / Desktop | `1512:22372` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1512-22372) | Kartica narudžbe, desktop. | nije još implementirano |
@@ -274,7 +274,7 @@ Skupovi komponenti na stranici Design MCP prikazuje kao frameove s varijantama u
 | Brand Information Block | `1648:42197` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42197) | Blok podataka o brendu. | nije još implementirano |
 | Expert Profile | `1648:42150` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1648-42150) | Profil stručnjaka. | nije još implementirano |
 | Reward Credit Balance | `1682:64494` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1682-64494) | Stanje nagradnog kredita. | nije još implementirano |
-| Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | nije još implementirano; ide uz korak 10 |
+| Toast | `2183:47410` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=2183-47410) | Kratka poruka, toast. | zajednički toast |
 | Footer / Mobile | `121:1363` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=121-1363) | Podnožje, mobilni. Nije dijete sekcije Sections. | `footer.php` |
 | Footer / Desktop | `1441:19177` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1441-19177) | Podnožje, desktop. Nije dijete sekcije Sections. | `footer.php` |
 | Blog Post Carousel / Mobile | `901:8970` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=901-8970) | Karusel blog objava, mobilni. | nije još implementirano |
