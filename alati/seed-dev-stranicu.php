@@ -162,7 +162,7 @@ function farmaceut_dev_smije_lokalne_postavke( string $okolina ): bool {
  * @param string $slug  Category slug.
  * @return int
  */
-function farmaceut_dev_kategorija( string $naziv, string $slug ): int {
+function farmaceut_dev_kategorija( string $naziv, string $slug, int $roditelj = 0 ): int {
 	$postojeca = get_term_by( 'slug', $slug, 'product_cat' );
 	if ( $postojeca && ! is_wp_error( $postojeca ) ) {
 		return (int) $postojeca->term_id;
@@ -172,7 +172,8 @@ function farmaceut_dev_kategorija( string $naziv, string $slug ): int {
 		$naziv,
 		'product_cat',
 		array(
-			'slug' => $slug,
+			'slug'   => $slug,
+			'parent' => $roditelj,
 		)
 	);
 	if ( is_wp_error( $rezultat ) ) {
@@ -647,10 +648,14 @@ function farmaceut_dev_lokalne_postavke(): void {
 function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 	farmaceut_dev_ukloni();
 
-	$kat_vitamini = farmaceut_dev_kategorija( 'Vitamini', 'vitamini' );
-	$kat_minerali = farmaceut_dev_kategorija( 'Minerali', 'minerali' );
-	$kat_imunitet = farmaceut_dev_kategorija( 'Imunitet', 'imunitet' );
-	$kat_probava  = farmaceut_dev_kategorija( 'Probava', 'probava' );
+	$kat_vitamini  = farmaceut_dev_kategorija( 'Vitamini', 'vitamini' );
+	$kat_minerali  = farmaceut_dev_kategorija( 'Minerali', 'minerali' );
+	$kat_imunitet  = farmaceut_dev_kategorija( 'Imunitet', 'imunitet' );
+	$kat_probava   = farmaceut_dev_kategorija( 'Probava', 'probava' );
+	$kat_vitamin_c = farmaceut_dev_kategorija( 'Vitamin C', 'vitamin-c', $kat_vitamini );
+	$kat_magnezij  = farmaceut_dev_kategorija( 'Magnezij', 'magnezij', $kat_minerali );
+	$kat_cink      = farmaceut_dev_kategorija( 'Cink', 'cink', $kat_imunitet );
+	$kat_probiotik = farmaceut_dev_kategorija( 'Probiotici', 'probiotici', $kat_probava );
 
 	$c = new WC_Product_Simple();
 	$c->set_name( 'Vitamin C 1000 mg' );
@@ -661,7 +666,7 @@ function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 	$c->set_manage_stock( true );
 	$c->set_stock_quantity( 24 );
 	$c->set_stock_status( 'instock' );
-	$c->set_category_ids( array( $kat_vitamini, $kat_imunitet ) );
+	$c->set_category_ids( array( $kat_vitamini, $kat_vitamin_c, $kat_imunitet ) );
 	$c->set_featured( true );
 	$c->set_short_description( 'Jednostavan proizvod na zalihi.' );
 	farmaceut_dev_podaci_cjene( $c, '12.90', '60', 'kom' );
@@ -677,7 +682,7 @@ function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 	$c->set_manage_stock( true );
 	$c->set_stock_quantity( 12 );
 	$c->set_stock_status( 'instock' );
-	$c->set_category_ids( array( $kat_minerali ) );
+	$c->set_category_ids( array( $kat_minerali, $kat_magnezij ) );
 	$c->set_short_description( 'Proizvod na akciji.' );
 	farmaceut_dev_podaci_cjene( $c, '18.50', '80', 'g' );
 	$c->save();
@@ -691,7 +696,7 @@ function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 	$c->set_manage_stock( true );
 	$c->set_stock_quantity( 0 );
 	$c->set_stock_status( 'outofstock' );
-	$c->set_category_ids( array( $kat_imunitet ) );
+	$c->set_category_ids( array( $kat_imunitet, $kat_cink ) );
 	$c->set_short_description( 'Proizvod bez zalihe.' );
 	farmaceut_dev_podaci_cjene( $c, '9.40', '60', 'kom' );
 	$c->save();
@@ -705,7 +710,7 @@ function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 	$c->set_manage_stock( true );
 	$c->set_stock_quantity( 3 );
 	$c->set_stock_status( 'instock' );
-	$c->set_category_ids( array( $kat_probava ) );
+	$c->set_category_ids( array( $kat_probava, $kat_probiotik ) );
 	$c->set_short_description( 'Niska zaliha, 3 komada.' );
 	farmaceut_dev_podaci_cjene( $c, '21.00', '30', 'kom' );
 	$c->save();

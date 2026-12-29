@@ -88,6 +88,7 @@ require_once get_template_directory() . '/inc/blagajna.php';
 require_once get_template_directory() . '/inc/potvrda.php';
 require_once get_template_directory() . '/inc/racun.php';
 require_once get_template_directory() . '/inc/seo.php';
+require_once get_template_directory() . '/inc/mega-izbornik.php';
 
 /**
  * Učitava stil i skriptu zaglavlja i podnožja.

@@ -118,7 +118,7 @@ $farmaceut_pocetna   = home_url( '/' );
 		<?php if ( 'zadano' === $farmaceut_varijanta || 'kosarica' === $farmaceut_varijanta ) : ?>
 			<nav class="zaglavlje-kategorije" aria-label="<?php esc_attr_e( 'Kategorije', 'farmaceut' ); ?>">
 				<div class="zaglavlje-kategorije__lijevo">
-					<a class="zaglavlje-kategorije__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>"><?php esc_html_e( 'Dodaci prehrani', 'farmaceut' ); ?></a>
+					<a class="zaglavlje-kategorije__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>" data-mega-okidac="kategorije"><?php esc_html_e( 'Dodaci prehrani', 'farmaceut' ); ?></a>
 					<span class="zaglavlje-kategorije__stavka zaglavlje-kategorije__stavka--uskoro" aria-disabled="true">
 						<span class="oznaka-uskoro"><?php esc_html_e( 'Uskoro', 'farmaceut' ); ?></span>
 						<?php esc_html_e( 'Kozmetika', 'farmaceut' ); ?>
@@ -132,12 +132,14 @@ $farmaceut_pocetna   = home_url( '/' );
 						<?php esc_html_e( 'Mame i bebe', 'farmaceut' ); ?>
 					</span>
 					<span class="zaglavlje-kategorije__razdjelnik" aria-hidden="true"></span>
-					<a class="zaglavlje-kategorije__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>"><?php esc_html_e( 'Brendovi', 'farmaceut' ); ?></a>
-					<a class="zaglavlje-kategorije__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>">
-						<?php esc_html_e( 'Zdravstveni ciljevi', 'farmaceut' ); ?>
-						<span class="zaglavlje-kategorije__kosa"> / </span>
-						<?php esc_html_e( 'tegobe', 'farmaceut' ); ?>
-					</a>
+					<a class="zaglavlje-kategorije__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>" data-mega-okidac="brendovi"><?php esc_html_e( 'Brendovi', 'farmaceut' ); ?></a>
+					<?php if ( farmaceut_mega_podaci()['ima_ciljeve'] ) : ?>
+						<a class="zaglavlje-kategorije__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>" data-mega-okidac="ciljevi">
+							<?php esc_html_e( 'Zdravstveni ciljevi', 'farmaceut' ); ?>
+							<span class="zaglavlje-kategorije__kosa"> / </span>
+							<?php esc_html_e( 'tegobe', 'farmaceut' ); ?>
+						</a>
+					<?php endif; ?>
 				</div>
 				<div class="zaglavlje-kategorije__desno">
 					<a class="zaglavlje-posebno" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>">
@@ -151,6 +153,7 @@ $farmaceut_pocetna   = home_url( '/' );
 						</span>
 					</a>
 				</div>
+				<?php get_template_part( 'template-parts/mega-izbornik' ); ?>
 			</nav>
 		<?php endif; ?>
 	<?php endif; ?>

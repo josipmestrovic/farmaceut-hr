@@ -228,6 +228,121 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     }
   }
 
+  if (sirina.width >= 1024 && stranica.id === 'pocetna') {
+    const okidac = page.locator('[data-mega-okidac="kategorije"]');
+    await okidac.hover();
+    const ploca = page.locator('[data-mega-ploca="kategorije"]');
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    if (!(await ploca.isVisible())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: mega izbornik kategorija se nije otvorio`);
+    }
+    await okidac.focus();
+    await page.keyboard.press('ArrowDown');
+    const fokusUPloci = await page.evaluate(() => {
+      const aktivni = document.activeElement;
+      return Boolean(aktivni && aktivni.closest('[data-mega-ploca="kategorije"]'));
+    });
+    if (!fokusUPloci) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: strelica nije premjestila fokus u mega izbornik`);
+    }
+    await page.keyboard.press('Escape');
+    const fokusNaOkidacu = await page.evaluate(() => document.activeElement?.getAttribute('data-mega-okidac') === 'kategorije');
+    if (!fokusNaOkidacu) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije vratio fokus na stavku kategorija`);
+    }
+    if (await ploca.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio mega izbornik`);
+    }
+    await page.locator('[data-padajuci-gumb]').first().click();
+    await okidac.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    const fokusNakonPadajuceg = await page.evaluate(() => document.activeElement?.getAttribute('data-mega-okidac') === 'kategorije');
+    if (!fokusNakonPadajuceg) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape uz otvoreni padajući izbornik nije vratio fokus na kategorije`);
+    }
+
+    await okidac.hover();
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.locator('.zaglavlje-desktop [data-pretraga-polje]').focus();
+    await page.locator('[data-pretraga-sloj]').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.keyboard.press('Escape');
+    const pretragaZatvorena = await page.evaluate(() => document.querySelector('[data-pretraga-sloj]')?.hidden === true);
+    if (!pretragaZatvorena) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio overlay pretrage dok je mega izbornik bio otvoren`);
+    }
+
+    await page.keyboard.press('Escape');
+    await page.locator('[aria-controls="zaglavlje-racun-izbornik"]').click();
+    await okidac.hover();
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.locator('#zaglavlje-racun-izbornik a').first().focus();
+    await page.keyboard.press('Escape');
+    const fokusNaRacunu = await page.evaluate(() => document.activeElement?.getAttribute('aria-controls') === 'zaglavlje-racun-izbornik');
+    if (!fokusNaRacunu) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije vratio fokus na gumb računa`);
+    }
+    const racunZatvoren = await page.evaluate(() => document.querySelector('#zaglavlje-racun-izbornik')?.hidden === true);
+    if (!racunZatvoren) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio padajući izbornik računa`);
+    }
+    await page.keyboard.press('Escape');
+    if (await ploca.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: drugi Escape nije zatvorio mega izbornik nakon zatvaranja računa`);
+    }
+
+    await page.locator('[aria-controls="zaglavlje-racun-izbornik"]').focus();
+    await okidac.hover();
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.keyboard.press('Escape');
+    if (await ploca.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio mega izbornik dok je fokus bio na zatvorenom gumbu računa`);
+    }
+  }
+
+  if (sirina.width < 1024 && stranica.id === 'pocetna') {
+    await page.locator('[data-otvori-izbornik]').click();
+    const izbornik = page.locator('#zaglavlje-izbornik');
+    await izbornik.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    const kategorija = page.locator('[data-izbornik-drill-otvori="kategorije"]');
+    const stil = await kategorija.evaluate((el) => {
+      const izracun = getComputedStyle(el);
+      return {
+        borderTop: izracun.borderTopWidth,
+        background: izracun.backgroundColor,
+        paddingTop: izracun.paddingTop,
+      };
+    });
+    if (stil.borderTop !== '0px' || stil.paddingTop !== '0px') {
+      zapis(`${stranica.id} @ ${sirina.naziv}: mobilni gumb kategorije zadržava zadani stil gumba`);
+    }
+    await kategorija.click();
+    const drill = page.locator('[data-izbornik-drill]');
+    if (!(await drill.isVisible())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: mobilni drill kategorija se nije otvorio`);
+    }
+    const fokusNatrag = await page.evaluate(() => document.activeElement?.hasAttribute('data-izbornik-natrag'));
+    if (!fokusNatrag) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: drill nije premjestio fokus na gumb Natrag`);
+    }
+    const dijete = page.locator('[data-izbornik-drill] button.zaglavlje-izbornik__drill-stavka').first();
+    if ((await dijete.count()) > 0) {
+      const id = await dijete.getAttribute('data-izbornik-drill-id');
+      await dijete.click();
+      await page.locator('[data-izbornik-natrag]').click();
+      const vraceni = await page.evaluate((ocekivani) => document.activeElement?.getAttribute('data-izbornik-drill-id') === ocekivani, id);
+      if (!vraceni) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: korak natrag nije vratio fokus na stavku kategorije`);
+      }
+    }
+    await page.locator('[data-izbornik-natrag]').click();
+    const fokusKorijen = await page.evaluate(() => document.activeElement?.getAttribute('data-izbornik-drill-otvori') === 'kategorije');
+    if (!fokusKorijen) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: povratak na korijen nije vratio fokus na Dodaci prehrani`);
+    }
+    await page.locator('[data-zatvori-izbornik]').click();
+  }
+
   if (stranica.id && stranica.id.startsWith('proizvod-')) {
     const galerija = page.locator('[data-pdp-galerija]');
     if ((await galerija.count()) < 1) {
