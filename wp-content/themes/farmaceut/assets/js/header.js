@@ -75,6 +75,9 @@
 		if (dogadaj.key !== 'Escape') {
 			return;
 		}
+		if (document.querySelector('[data-mega]:not([hidden])')) {
+			return;
+		}
 		var otvoreni = document.querySelector('[data-padajuci-gumb][aria-expanded="true"]');
 		zatvoriSve(null);
 		if (otvoreni) {

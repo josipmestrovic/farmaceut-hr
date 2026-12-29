@@ -253,6 +253,14 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if (await ploca.isVisible()) {
       zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio mega izbornik`);
     }
+    await page.locator('[data-padajuci-gumb]').first().click();
+    await okidac.focus();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    const fokusNakonPadajuceg = await page.evaluate(() => document.activeElement?.getAttribute('data-mega-okidac') === 'kategorije');
+    if (!fokusNakonPadajuceg) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape uz otvoreni padajući izbornik nije vratio fokus na kategorije`);
+    }
   }
 
   if (sirina.width < 1024 && stranica.id === 'pocetna') {

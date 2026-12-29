@@ -83,6 +83,9 @@
 		okidac.addEventListener('pointerdown', function () {
 			prviDodir = window.matchMedia('(hover: none)').matches && aktivni !== ime;
 		});
+		okidac.addEventListener('pointercancel', function () {
+			prviDodir = false;
+		});
 		okidac.addEventListener('focus', function () {
 			if (zanemariFokus) {
 				return;
@@ -135,11 +138,33 @@
 		okidac.addEventListener('mouseleave', zakaziZatvaranje);
 	});
 
-	document.addEventListener('keydown', function (dogadaj) {
-		if (dogadaj.key === 'Escape' && aktivni) {
-			zatvori(true);
-		}
+	document.addEventListener('pointerup', function () {
+		window.setTimeout(function () {
+			prviDodir = false;
+		}, 0);
 	});
+
+	document.addEventListener(
+		'keydown',
+		function (dogadaj) {
+			if (dogadaj.key !== 'Escape' || !aktivni) {
+				return;
+			}
+			dogadaj.stopImmediatePropagation();
+			document.querySelectorAll('[data-padajuci]').forEach(function (blok) {
+				var gumb = blok.querySelector('[data-padajuci-gumb]');
+				var plocaPadajuca = blok.querySelector('[data-padajuci-ploca]');
+				if (gumb) {
+					gumb.setAttribute('aria-expanded', 'false');
+				}
+				if (plocaPadajuca) {
+					plocaPadajuca.hidden = true;
+				}
+			});
+			zatvori(true);
+		},
+		true
+	);
 
 	document.addEventListener('click', function (dogadaj) {
 		if (!aktivni) {
