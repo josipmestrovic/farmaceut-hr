@@ -1,0 +1,218 @@
+/**
+ * Mega izbornik i mobilni drill-down.
+ * Sirove vrijednosti žive samo u tokeni.css.
+ */
+
+.mega-izbornik {
+	display: none;
+}
+
+.zaglavlje-izbornik__natrag {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	border: 0;
+	border-radius: var(--radius-lg);
+	background: var(--boja-gray-150);
+	cursor: pointer;
+}
+
+.zaglavlje-izbornik__drill {
+	display: none;
+}
+
+.zaglavlje-izbornik.je-drill .zaglavlje-izbornik__natrag {
+	display: inline-flex;
+}
+
+.zaglavlje-izbornik.je-drill .zaglavlje-izbornik__naslov,
+.zaglavlje-izbornik.je-drill .zaglavlje-izbornik__sadrzaj,
+.zaglavlje-izbornik.je-drill .zaglavlje-izbornik__dno {
+	display: none;
+}
+
+.zaglavlje-izbornik.je-drill .zaglavlje-izbornik__drill {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-250);
+	padding: var(--razmak-250);
+}
+
+.zaglavlje-izbornik__drill-glava {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-150);
+}
+
+.zaglavlje-izbornik__drill-naslov {
+	margin: 0;
+	font-family: var(--tekst-mobile-h4-family);
+	font-size: var(--tekst-mobile-h4-size);
+	font-weight: var(--tekst-mobile-h4-weight);
+	line-height: var(--tekst-mobile-h4-line-height);
+	color: var(--boja-naslov);
+}
+
+.zaglavlje-izbornik__drill-sve {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--razmak-100);
+	min-height: var(--dodir-44);
+	color: var(--boja-blue-600);
+	text-decoration: none;
+}
+
+.zaglavlje-izbornik__drill-popis {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zaglavlje-izbornik__drill-stavka {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-height: var(--dodir-44);
+	padding: var(--razmak-200) 0;
+	border: 0;
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+	background: transparent;
+	color: var(--boja-tekst);
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+@media (width >= 1024px) {
+	.zaglavlje-kategorije {
+		position: relative;
+	}
+
+	.mega-izbornik:not([hidden]) {
+		display: block;
+		position: absolute;
+		top: 100%;
+		left: 0;
+		z-index: var(--sloj-toast);
+		width: min(var(--sadrzaj-najvise), 100%);
+	}
+
+	.mega-izbornik__ploca {
+		display: flex;
+		gap: var(--razmak-200);
+		align-items: stretch;
+		max-height: calc(100vh - var(--razmak-500));
+		padding: var(--razmak-300) var(--razmak-300) var(--razmak-400);
+		overflow: auto;
+		background: var(--boja-gray-100);
+		border-radius: var(--radius-xl);
+	}
+
+	.mega-izbornik__ploca[hidden] {
+		display: none;
+	}
+
+	.mega-izbornik__stupci {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		gap: var(--razmak-300);
+		align-items: flex-start;
+	}
+
+	.mega-izbornik__stupac {
+		display: flex;
+		flex-direction: column;
+		min-width: calc(var(--razmak-500) * 2);
+	}
+
+	.mega-izbornik__naslov {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--dodir-44);
+		padding-left: var(--razmak-200);
+		color: var(--boja-naslov);
+		font-family: var(--tekst-mobile-h5-family);
+		font-size: var(--tekst-mobile-h5-size);
+		font-weight: var(--tekst-mobile-h5-weight);
+		line-height: var(--tekst-mobile-h5-line-height);
+		text-decoration: none;
+	}
+
+	.mega-izbornik__popis {
+		margin: 0;
+		padding: 0 0 0 var(--razmak-200);
+		list-style: none;
+	}
+
+	.mega-izbornik__stavka {
+		display: flex;
+		align-items: center;
+		min-height: var(--dodir-44);
+		padding: 0 var(--razmak-200);
+		color: var(--boja-tekst);
+		text-decoration: none;
+	}
+
+	.mega-izbornik__stavka:hover,
+	.mega-izbornik__naslov:hover {
+		color: var(--boja-green-dark-800);
+	}
+
+	.mega-izbornik__bocno {
+		display: flex;
+		flex: 0 0 auto;
+		flex-direction: column;
+		gap: var(--razmak-200);
+		padding-left: var(--razmak-200);
+		border-left: var(--rub-1) solid var(--boja-gray-200);
+	}
+
+	.mega-izbornik__oznaka {
+		margin: 0;
+		padding-left: var(--razmak-200);
+		color: var(--boja-podrska);
+		font-size: var(--tekst-mobile-ps-regular-size);
+	}
+
+	.mega-izbornik__posebno {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--razmak-150);
+		min-height: var(--dodir-44);
+		padding: var(--razmak-250);
+		border-radius: var(--radius-lg);
+		color: var(--boja-tekst);
+		text-decoration: none;
+	}
+
+	.mega-izbornik__posebno--akcija {
+		background: linear-gradient(to right, var(--boja-gray-white), var(--boja-red-150));
+	}
+
+	.mega-izbornik__posebno--akcija:hover {
+		background: linear-gradient(to right, var(--boja-gray-white), var(--boja-red-200));
+	}
+
+	.mega-izbornik__posebno--naj {
+		background: linear-gradient(to right, var(--boja-gray-white), var(--boja-orange-150));
+	}
+
+	.mega-izbornik__posebno--naj:hover {
+		background: linear-gradient(to right, var(--boja-gray-white), var(--boja-orange-200));
+	}
+
+	.mega-izbornik__posebno--brend {
+		background: linear-gradient(to right, var(--boja-gray-white), var(--boja-yellow-150));
+	}
+
+	.mega-izbornik__posebno--brend:hover {
+		background: linear-gradient(to right, var(--boja-gray-white), var(--boja-yellow-200));
+	}
+}
