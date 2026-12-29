@@ -72,10 +72,17 @@
 	});
 
 	document.addEventListener('keydown', function (dogadaj) {
+		var sloj;
+		var uPadajucem;
 		if (dogadaj.key !== 'Escape') {
 			return;
 		}
-		if (document.querySelector('[data-mega]:not([hidden])')) {
+		sloj = document.querySelector('[data-pretraga-sloj]');
+		if (sloj && !sloj.hidden) {
+			return;
+		}
+		uPadajucem = document.activeElement && document.activeElement.closest('[data-padajuci]');
+		if (document.querySelector('[data-mega]:not([hidden])') && !uPadajucem) {
 			return;
 		}
 		var otvoreni = document.querySelector('[data-padajuci-gumb][aria-expanded="true"]');

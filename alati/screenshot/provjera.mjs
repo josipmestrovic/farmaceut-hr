@@ -261,6 +261,31 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if (!fokusNakonPadajuceg) {
       zapis(`${stranica.id} @ ${sirina.naziv}: Escape uz otvoreni padajući izbornik nije vratio fokus na kategorije`);
     }
+
+    await okidac.hover();
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.locator('.zaglavlje-desktop [data-pretraga-polje]').focus();
+    await page.locator('[data-pretraga-sloj]').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.keyboard.press('Escape');
+    const pretragaZatvorena = await page.evaluate(() => document.querySelector('[data-pretraga-sloj]')?.hidden === true);
+    if (!pretragaZatvorena) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio overlay pretrage dok je mega izbornik bio otvoren`);
+    }
+
+    await page.keyboard.press('Escape');
+    await page.locator('[aria-controls="zaglavlje-racun-izbornik"]').click();
+    await okidac.hover();
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.locator('#zaglavlje-racun-izbornik a').first().focus();
+    await page.keyboard.press('Escape');
+    const fokusNaRacunu = await page.evaluate(() => document.activeElement?.getAttribute('aria-controls') === 'zaglavlje-racun-izbornik');
+    if (!fokusNaRacunu) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije vratio fokus na gumb računa`);
+    }
+    const racunZatvoren = await page.evaluate(() => document.querySelector('#zaglavlje-racun-izbornik')?.hidden === true);
+    if (!racunZatvoren) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio padajući izbornik računa`);
+    }
   }
 
   if (sirina.width < 1024 && stranica.id === 'pocetna') {

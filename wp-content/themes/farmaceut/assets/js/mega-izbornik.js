@@ -142,7 +142,15 @@
 	document.addEventListener(
 		'keydown',
 		function (dogadaj) {
+			var sloj;
 			if (dogadaj.key !== 'Escape' || !aktivni) {
+				return;
+			}
+			sloj = document.querySelector('[data-pretraga-sloj]');
+			if (sloj && !sloj.hidden) {
+				return;
+			}
+			if (document.activeElement && document.activeElement.closest('[data-padajuci]')) {
 				return;
 			}
 			dogadaj.stopImmediatePropagation();
