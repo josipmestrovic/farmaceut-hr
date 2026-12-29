@@ -39,7 +39,7 @@ $farmaceut_prva  = $farmaceut_slike ? $farmaceut_slike[0] : 0;
 			?>
 		</button>
 		<div class="pdp-galerija__akcije">
-			<button class="pdp-galerija__akcija" type="button" data-pdp-zelja aria-pressed="false" aria-label="<?php esc_attr_e( 'Dodaj na listu želja', 'farmaceut' ); ?>">
+			<button class="pdp-galerija__akcija" type="button" data-pdp-zelja data-zelja-gumb data-proizvod="<?php echo esc_attr( (string) $farmaceut_proizvod->get_id() ); ?>" aria-pressed="<?php echo function_exists( 'farmaceut_wishlist_ima' ) && farmaceut_wishlist_ima( (int) $farmaceut_proizvod->get_id() ) ? 'true' : 'false'; ?>" aria-label="<?php echo esc_attr( function_exists( 'farmaceut_wishlist_ima' ) && farmaceut_wishlist_ima( (int) $farmaceut_proizvod->get_id() ) ? __( 'Ukloni s liste želja', 'farmaceut' ) : __( 'Dodaj na listu želja', 'farmaceut' ) ); ?>">
 				<span class="pdp-galerija__akcija-krug"><?php farmaceut_ikona( 'heart-18.svg', 18, 18 ); ?></span>
 			</button>
 			<button class="pdp-galerija__akcija" type="button" data-pdp-podijeli aria-label="<?php esc_attr_e( 'Kopiraj poveznicu proizvoda', 'farmaceut' ); ?>">

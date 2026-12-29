@@ -72,6 +72,24 @@ async function otvori(page, url) {
   throw zadnja;
 }
 
+async function dodajUZelje(page) {
+  await otvori(page, `${baza}/product/vitamin-c-1000-mg/`);
+  const srce = page.locator('[data-pdp-zelja]');
+  if ((await srce.count()) < 1) {
+    throw new Error('Na stranici proizvoda nema gumba liste želja.');
+  }
+  if ((await srce.getAttribute('aria-pressed')) !== 'true') {
+    await srce.click();
+    await page.waitForFunction(() => document.querySelector('[data-pdp-zelja]')?.getAttribute('aria-pressed') === 'true');
+  }
+  await otvori(page, `${baza}/product/magnezij-citrat/`);
+  const drugo = page.locator('[data-pdp-zelja]');
+  if ((await drugo.getAttribute('aria-pressed')) !== 'true') {
+    await drugo.click();
+    await page.waitForFunction(() => document.querySelector('[data-pdp-zelja]')?.getAttribute('aria-pressed') === 'true');
+  }
+}
+
 async function dodajUKosaricu(page) {
   await otvori(page, `${baza}/product/vitamin-c-1000-mg/`);
   const glavni = page.locator('button.single_add_to_cart_button');
@@ -128,6 +146,9 @@ async function urlNarudzbe(page) {
 async function provjeriStranicu(page, stranica, sirina, konzola) {
   if (stranica.kosarica) {
     await dodajUKosaricu(page);
+  }
+  if (stranica.zelja) {
+    await dodajUZelje(page);
   }
   if (stranica.prijava) {
     await prijaviSe(page);
@@ -335,6 +356,9 @@ try {
       osigurajPosluzitelj();
       if (stranica.kosarica) {
         await dodajUKosaricu(page);
+      }
+      if (stranica.zelja) {
+        await dodajUZelje(page);
       }
       if (stranica.prijava) {
         await prijaviSe(page);

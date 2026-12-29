@@ -38,6 +38,11 @@ $farmaceut_prijavljen = is_user_logged_in();
 			<a class="zaglavlje-izbornik__brza" href="<?php echo esc_url( home_url( '/lista-zelja/' ) ); ?>">
 				<span class="zaglavlje-izbornik__brza-ikona"><?php farmaceut_ikona( 'heart-menu.svg', 18, 18 ); ?></span>
 				<?php esc_html_e( 'Lista želja', 'farmaceut' ); ?>
+				<?php
+				$farmaceut_zelja_broj   = function_exists( 'farmaceut_wishlist_broj' ) ? farmaceut_wishlist_broj() : 0;
+				$farmaceut_zelja_oznaka = function_exists( 'farmaceut_oznaka_broja' ) ? farmaceut_oznaka_broja( $farmaceut_zelja_broj ) : '';
+				?>
+				<span class="zaglavlje-zelja-broj" data-zelja-broj-zaglavlje<?php echo '' === $farmaceut_zelja_oznaka ? ' hidden' : ''; ?>><?php echo esc_html( $farmaceut_zelja_oznaka ); ?></span>
 			</a>
 		</div>
 

@@ -58,7 +58,11 @@ $farmaceut_dashboard = 'dashboard' === $farmaceut_endpoint;
 							<span class="racun-izbornik__broj"><?php echo esc_html( (string) $farmaceut_stavka['broj'] ); ?></span>
 						<?php endif; ?>
 						<?php if ( ! empty( $farmaceut_stavka['zelja'] ) ) : ?>
-							<span class="racun-izbornik__broj" data-racun-zelja-broj hidden></span>
+							<?php
+							$farmaceut_zelja_broj   = function_exists( 'farmaceut_wishlist_broj' ) ? farmaceut_wishlist_broj() : 0;
+							$farmaceut_zelja_oznaka = function_exists( 'farmaceut_oznaka_broja' ) ? farmaceut_oznaka_broja( $farmaceut_zelja_broj ) : (string) $farmaceut_zelja_broj;
+							?>
+							<span class="racun-izbornik__broj" data-racun-zelja-broj<?php echo '' === $farmaceut_zelja_oznaka ? ' hidden' : ''; ?>><?php echo esc_html( $farmaceut_zelja_oznaka ); ?></span>
 						<?php endif; ?>
 						<?php farmaceut_ikona( 'chevron-right-menu.svg', 18, 18 ); ?>
 					</span>

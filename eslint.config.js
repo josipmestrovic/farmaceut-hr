@@ -5,6 +5,7 @@ export default [
     files: [
       'wp-content/themes/farmaceut/**/*.js',
       'wp-content/plugins/farmaceut-cjenik/**/*.js',
+      'wp-content/plugins/farmaceut-wishlist/**/*.js',
     ],
     languageOptions: {
       ecmaVersion: 2022,

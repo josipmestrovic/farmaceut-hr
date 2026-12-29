@@ -29,37 +29,40 @@ $farmaceut_razina       = in_array( $farmaceut_razina, array( 2, 3 ), true ) ? $
 $farmaceut_naslov_tag   = 'h' . (string) $farmaceut_razina;
 ?>
 <article class="kartica-proizvoda">
-	<a class="kartica-proizvoda__medij" href="<?php echo esc_url( $farmaceut_url ); ?>">
-		<span class="kartica-proizvoda__slika">
-			<?php
-			echo wp_kses_post(
-				$farmaceut_proizvod->get_image(
-					'woocommerce_thumbnail',
-					array(
-						'loading' => 'lazy',
-						'alt'     => $farmaceut_proizvod->get_name(),
+	<div class="kartica-proizvoda__okvir-medija">
+		<a class="kartica-proizvoda__medij" href="<?php echo esc_url( $farmaceut_url ); ?>">
+			<span class="kartica-proizvoda__slika">
+				<?php
+				echo wp_kses_post(
+					$farmaceut_proizvod->get_image(
+						'woocommerce_thumbnail',
+						array(
+							'loading' => 'lazy',
+							'alt'     => $farmaceut_proizvod->get_name(),
+						)
 					)
-				)
-			);
-			?>
-		</span>
-		<?php if ( $farmaceut_oznake['niska_zaliha'] ) : ?>
-			<span class="kartica-proizvoda__zaliha"><?php esc_html_e( 'Zalihe pri kraju', 'farmaceut' ); ?></span>
-		<?php endif; ?>
-		<?php if ( $farmaceut_oznake['postotak'] || $farmaceut_oznake['najprodavanije'] || $farmaceut_oznake['novo'] ) : ?>
-			<span class="kartica-proizvoda__oznake">
-				<?php if ( $farmaceut_oznake['postotak'] ) : ?>
-					<span class="kartica-proizvoda__oznaka kartica-proizvoda__oznaka--akcija"><?php echo esc_html( '-' . (string) $farmaceut_oznake['postotak'] . ' %' ); ?></span>
-				<?php endif; ?>
-				<?php if ( $farmaceut_oznake['najprodavanije'] ) : ?>
-					<span class="kartica-proizvoda__oznaka kartica-proizvoda__oznaka--najprodavanije"><?php esc_html_e( 'Najprodavanije', 'farmaceut' ); ?></span>
-				<?php endif; ?>
-				<?php if ( $farmaceut_oznake['novo'] ) : ?>
-					<span class="kartica-proizvoda__oznaka kartica-proizvoda__oznaka--novo"><?php esc_html_e( 'Novo u ponudi', 'farmaceut' ); ?></span>
-				<?php endif; ?>
+				);
+				?>
 			</span>
-		<?php endif; ?>
-	</a>
+			<?php if ( $farmaceut_oznake['niska_zaliha'] ) : ?>
+				<span class="kartica-proizvoda__zaliha"><?php esc_html_e( 'Zalihe pri kraju', 'farmaceut' ); ?></span>
+			<?php endif; ?>
+			<?php if ( $farmaceut_oznake['postotak'] || $farmaceut_oznake['najprodavanije'] || $farmaceut_oznake['novo'] ) : ?>
+				<span class="kartica-proizvoda__oznake">
+					<?php if ( $farmaceut_oznake['postotak'] ) : ?>
+						<span class="kartica-proizvoda__oznaka kartica-proizvoda__oznaka--akcija"><?php echo esc_html( '-' . (string) $farmaceut_oznake['postotak'] . ' %' ); ?></span>
+					<?php endif; ?>
+					<?php if ( $farmaceut_oznake['najprodavanije'] ) : ?>
+						<span class="kartica-proizvoda__oznaka kartica-proizvoda__oznaka--najprodavanije"><?php esc_html_e( 'Najprodavanije', 'farmaceut' ); ?></span>
+					<?php endif; ?>
+					<?php if ( $farmaceut_oznake['novo'] ) : ?>
+						<span class="kartica-proizvoda__oznaka kartica-proizvoda__oznaka--novo"><?php esc_html_e( 'Novo u ponudi', 'farmaceut' ); ?></span>
+					<?php endif; ?>
+				</span>
+			<?php endif; ?>
+		</a>
+		<?php do_action( 'farmaceut_kartica_zelja', $farmaceut_proizvod ); ?>
+	</div>
 	<div class="kartica-proizvoda__sadrzaj">
 		<?php if ( 3 === $farmaceut_razina ) : ?>
 			<h3 class="kartica-proizvoda__naslov">

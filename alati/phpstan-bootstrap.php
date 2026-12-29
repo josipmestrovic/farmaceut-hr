@@ -37,4 +37,19 @@ if ( ! defined( 'FARMACEUT_SHOP_PUTANJA' ) ) {
 	define( 'FARMACEUT_SHOP_PUTANJA', $farmaceut_shop_korijen );
 }
 
+$farmaceut_wishlist_korijen = dirname( __DIR__ ) . '/wp-content/plugins/farmaceut-wishlist/';
+
+if ( ! defined( 'FARMACEUT_WISHLIST_VERZIJA' ) ) {
+	define( 'FARMACEUT_WISHLIST_VERZIJA', '1.0.0' );
+}
+if ( ! defined( 'FARMACEUT_WISHLIST_DATOTEKA' ) ) {
+	define( 'FARMACEUT_WISHLIST_DATOTEKA', $farmaceut_wishlist_korijen . 'farmaceut-wishlist.php' );
+}
+if ( ! defined( 'FARMACEUT_WISHLIST_PUTANJA' ) ) {
+	define( 'FARMACEUT_WISHLIST_PUTANJA', $farmaceut_wishlist_korijen );
+}
+if ( ! defined( 'FARMACEUT_WISHLIST_URL' ) ) {
+	define( 'FARMACEUT_WISHLIST_URL', '' );
+}
+
 require_once __DIR__ . '/phpstan-action-scheduler-stubs.php';

@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Stylelint, ESLint i Playwright alati za Farmaceut.hr",
   "scripts": {
-    "lint-css": "stylelint \"wp-content/themes/farmaceut/**/*.css\" \"wp-content/plugins/farmaceut-cjenik/**/*.css\"",
-    "lint-js": "eslint wp-content/themes/farmaceut/assets/js wp-content/plugins/farmaceut-cjenik/assets/js alati/screenshot alati/vizualna-usporedba alati/audit-tokena.mjs",
+    "lint-css": "stylelint \"wp-content/themes/farmaceut/**/*.css\" \"wp-content/plugins/farmaceut-cjenik/**/*.css\" \"wp-content/plugins/farmaceut-wishlist/**/*.css\"",
+    "lint-js": "eslint wp-content/themes/farmaceut/assets/js wp-content/plugins/farmaceut-cjenik/assets/js wp-content/plugins/farmaceut-wishlist/assets/js alati/screenshot alati/vizualna-usporedba alati/audit-tokena.mjs",
     "test-pregled": "bash alati/pokreni-pregled-stranica.sh",
     "audit-tokena": "node alati/audit-tokena.mjs",
     "vizualna-usporedba": "bash alati/pokreni-vizualnu-usporedbu.sh"

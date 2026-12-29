@@ -126,20 +126,6 @@
 		});
 	});
 
-	var zeljaBroj = document.querySelector('[data-racun-zelja-broj]');
-	if (zeljaBroj) {
-		try {
-			var lista = JSON.parse(window.localStorage.getItem('farmaceut_lista_zelja') || '[]');
-			if (Array.isArray(lista) && lista.length) {
-				zeljaBroj.hidden = false;
-				zeljaBroj.textContent = String(lista.length);
-			}
-		} catch (greska) {
-			zeljaBroj.hidden = true;
-			void greska;
-		}
-	}
-
 	document.querySelectorAll('[data-racun-info]').forEach(function (gumb) {
 		gumb.addEventListener('click', function () {
 			var popup = document.getElementById(gumb.getAttribute('data-racun-info') || '');
