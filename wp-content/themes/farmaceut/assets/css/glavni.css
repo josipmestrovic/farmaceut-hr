@@ -47,7 +47,8 @@ textarea:focus-visible {
 	z-index: var(--sloj-toast);
 }
 
-.preskoci-navigaciju:focus {
+.preskoci-navigaciju:focus,
+.preskoci-navigaciju:focus-visible {
 	left: var(--razmak-250);
 	top: var(--razmak-250);
 	width: auto;

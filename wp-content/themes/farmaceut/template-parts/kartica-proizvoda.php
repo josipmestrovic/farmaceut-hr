@@ -39,6 +39,7 @@ $farmaceut_naslov_tag   = 'h' . (string) $farmaceut_razina;
 						array(
 							'loading' => 'lazy',
 							'alt'     => $farmaceut_proizvod->get_name(),
+							'sizes'   => '(min-width: 1024px) 25vw, 50vw',
 						)
 					)
 				);

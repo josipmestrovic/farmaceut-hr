@@ -67,7 +67,7 @@
 			<nav class="podnozje__stupac" aria-label="<?php esc_attr_e( 'Podrška', 'farmaceut' ); ?>">
 				<p class="podnozje__naslov"><?php esc_html_e( 'Podrška', 'farmaceut' ); ?></p>
 				<a href="<?php echo esc_url( home_url( '/refund_returns/' ) ); ?>"><?php esc_html_e( 'Povrati i reklamacije', 'farmaceut' ); ?></a>
-				<span><?php esc_html_e( 'Dostava', 'farmaceut' ); ?></span>
+				<a href="<?php echo esc_url( home_url( '/dostava/' ) ); ?>"><?php esc_html_e( 'Dostava', 'farmaceut' ); ?></a>
 				<span><?php esc_html_e( 'Kako kupiti', 'farmaceut' ); ?></span>
 				<span><?php esc_html_e( 'Pitaj ljekarnika', 'farmaceut' ); ?></span>
 				<a class="podnozje__podrska-link" href="<?php echo esc_url( home_url( '/podrska/' ) ); ?>">
@@ -78,10 +78,10 @@
 
 			<nav class="podnozje__stupac" aria-label="<?php esc_attr_e( 'Uvjeti i pravila', 'farmaceut' ); ?>">
 				<p class="podnozje__naslov"><?php esc_html_e( 'Uvjeti i pravila', 'farmaceut' ); ?></p>
-				<span><?php esc_html_e( 'Uvjeti poslovanja', 'farmaceut' ); ?></span>
-				<span><?php esc_html_e( 'Uvjeti korištenja', 'farmaceut' ); ?></span>
+				<a href="<?php echo esc_url( home_url( '/uvjeti-poslovanja/' ) ); ?>"><?php esc_html_e( 'Uvjeti poslovanja', 'farmaceut' ); ?></a>
+				<a href="<?php echo esc_url( home_url( '/uvjeti-koristenja/' ) ); ?>"><?php esc_html_e( 'Uvjeti korištenja', 'farmaceut' ); ?></a>
 				<a href="<?php echo esc_url( home_url( '/pravila-privatnosti/' ) ); ?>"><?php esc_html_e( 'Politika privatnosti', 'farmaceut' ); ?></a>
-				<span><?php esc_html_e( 'Politika kolačića', 'farmaceut' ); ?></span>
+				<a href="<?php echo esc_url( home_url( '/politika-kolacica/' ) ); ?>"><?php esc_html_e( 'Politika kolačića', 'farmaceut' ); ?></a>
 			</nav>
 		</div>
 

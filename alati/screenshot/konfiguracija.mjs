@@ -33,5 +33,7 @@ export const stranice = [
   { id: 'racun-podaci', putanja: '/my-account/edit-account/', cijena: false, prijava: true },
   { id: 'lista-zelja', putanja: '/lista-zelja/', cijena: true, zelja: true },
   { id: 'cjenici', putanja: '/cjenici/', cijena: false },
+  { id: 'greska-404', putanja: '/ova-stranica-ne-postoji-farmaceut/', cijena: false, status: 404 },
+  { id: 'pravila-privatnosti', putanja: '/pravila-privatnosti/', cijena: false },
   { id: 'dizajn-sustav', putanja: '/dizajn-sustav/', cijena: false },
 ];

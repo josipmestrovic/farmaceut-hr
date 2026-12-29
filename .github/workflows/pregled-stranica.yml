@@ -135,6 +135,13 @@ jobs:
             cp /tmp/farmaceut-dev-server.log playwright-snimke/php-posluzitelj.log
           fi
 
+      - name: Lighthouse i axe na razvojnoj stranici
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          FARMACEUT_LAUNCH_DIR: ${{ github.workspace }}/playwright-snimke/launch
+        run: node alati/pokreni-lighthouse-axe.mjs
+
       - name: Vizualna usporedba s Figmom
         continue-on-error: true
         # Korak je savjetodavan. Spori apt ne smije pojesti timeout cijelog posla.

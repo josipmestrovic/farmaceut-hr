@@ -31,6 +31,7 @@ $farmaceut_prva  = $farmaceut_slike ? $farmaceut_slike[0] : 0;
 					array(
 						'class' => 'pdp-galerija__slika',
 						'alt'   => $farmaceut_proizvod->get_name(),
+						'sizes' => '(min-width: 1024px) 50vw, 100vw',
 					)
 				);
 			} else {
