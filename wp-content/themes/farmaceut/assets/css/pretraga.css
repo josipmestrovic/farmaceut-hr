@@ -89,6 +89,10 @@ body.pretraga-otvorena {
 	z-index: var(--sloj-modal);
 }
 
+body:has([data-preklop]:not([hidden])) .pretraga-sloj {
+	z-index: var(--sloj-zaglavlje);
+}
+
 .pretraga-sloj__preklop {
 	position: absolute;
 	inset: 0;
@@ -409,7 +413,7 @@ body.pretraga-otvorena {
 	}
 
 	.pretraga-prijedlozi__stavka {
-		flex: 0 0 calc((100% - var(--razmak-500)) / 3);
+		flex: 0 0 calc((100% - var(--razmak-350)) / 3);
 		scroll-snap-align: start;
 	}
 

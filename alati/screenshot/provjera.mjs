@@ -372,6 +372,27 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if (await sloj.isVisible()) {
       zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio overlay pretrage`);
     }
+
+    await polje.click();
+    await sloj.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await unos.evaluate((el) => {
+      el.value = 'mag';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    if (sirina.width < 1024) {
+      await page.locator('[data-pretraga-ocisti]').click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await page.waitForTimeout(450);
+    const tipkanjeNakonPrekida = await page.locator('[data-pretraga-tipkanje]').evaluate((el) => !el.hidden);
+    if (tipkanjeNakonPrekida) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: prekid unosa nije zaustavio zakašnjele prijedloge`);
+    }
+    if (await sloj.isVisible()) {
+      await page.keyboard.press('Escape');
+    }
+
     await page.goto(baza + '/', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => {
       window.localStorage.setItem('farmaceut_nedavne_pretrage', JSON.stringify(['magnezij', 'cink']));
@@ -393,6 +414,54 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
       zapis(`${stranica.id} @ ${sirina.naziv}: gumb Izbriši sve nije vidljiv`);
     }
     await page.keyboard.press('Escape');
+
+    if (sirina.width >= 1024) {
+      await polje.click();
+      await unos.fill('mag');
+      await page.locator('[data-pretraga-proizvodi] .kartica-proizvoda').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+      const sirineKartica = await page.evaluate(() => {
+        const popis = document.querySelector('[data-pretraga-proizvodi]');
+        const stavka = popis && popis.querySelector('.pretraga-prijedlozi__stavka');
+        if (!popis || !stavka) {
+          return null;
+        }
+        return {
+          popis: popis.getBoundingClientRect().width,
+          stavka: stavka.getBoundingClientRect().width,
+        };
+      });
+      if (!sirineKartica || Math.abs(sirineKartica.stavka - (sirineKartica.popis - 32) / 3) > 2) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: desktop kartica prijedloga ne zauzima trećinu reda`);
+      }
+
+      const dodaj = page.locator('[data-pretraga-proizvodi] [data-kartica-dodaj]').first();
+      if ((await dodaj.count()) > 0) {
+        await dodaj.click();
+        const dodano = page.locator('[data-dodano]');
+        await dodano.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+        if (await dodano.isVisible()) {
+          await dodano.locator('[data-dodano-zatvori]').first().click();
+          await dodano.waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {});
+          if (!(await sloj.isVisible())) {
+            zapis(`${stranica.id} @ ${sirina.naziv}: zatvaranje potvrde košarice zatvorilo je pretragu`);
+          }
+          await dodaj.click();
+          await dodano.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+          if (!(await sloj.isVisible())) {
+            zapis(`${stranica.id} @ ${sirina.naziv}: klik na potvrdu košarice zatvorio je pretragu`);
+          }
+          await page.keyboard.press('Escape');
+          const dodanoZatvoreno = await dodano.evaluate((el) => el.hidden);
+          if (!dodanoZatvoreno) {
+            zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio potvrdu košarice`);
+          }
+          if (!(await sloj.isVisible())) {
+            zapis(`${stranica.id} @ ${sirina.naziv}: Escape je zatvorio pretragu dok je potvrda košarice bila otvorena`);
+          }
+        }
+      }
+      await page.keyboard.press('Escape');
+    }
   }
 
   if (stranica.id && stranica.id.startsWith('proizvod-')) {
