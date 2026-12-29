@@ -236,6 +236,66 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if (!(await ploca.isVisible())) {
       zapis(`${stranica.id} @ ${sirina.naziv}: mega izbornik kategorija se nije otvorio`);
     }
+    await okidac.focus();
+    await page.keyboard.press('ArrowDown');
+    const fokusUPloci = await page.evaluate(() => {
+      const aktivni = document.activeElement;
+      return Boolean(aktivni && aktivni.closest('[data-mega-ploca="kategorije"]'));
+    });
+    if (!fokusUPloci) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: strelica nije premjestila fokus u mega izbornik`);
+    }
+    await page.keyboard.press('Escape');
+    const fokusNaOkidacu = await page.evaluate(() => document.activeElement?.getAttribute('data-mega-okidac') === 'kategorije');
+    if (!fokusNaOkidacu) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije vratio fokus na stavku kategorija`);
+    }
+    if (await ploca.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio mega izbornik`);
+    }
+  }
+
+  if (sirina.width < 1024 && stranica.id === 'pocetna') {
+    await page.locator('[data-otvori-izbornik]').click();
+    const izbornik = page.locator('#zaglavlje-izbornik');
+    await izbornik.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    const kategorija = page.locator('[data-izbornik-drill-otvori="kategorije"]');
+    const stil = await kategorija.evaluate((el) => {
+      const izracun = getComputedStyle(el);
+      return {
+        borderTop: izracun.borderTopWidth,
+        background: izracun.backgroundColor,
+        paddingTop: izracun.paddingTop,
+      };
+    });
+    if (stil.borderTop !== '0px' || stil.paddingTop !== '0px') {
+      zapis(`${stranica.id} @ ${sirina.naziv}: mobilni gumb kategorije zadržava zadani stil gumba`);
+    }
+    await kategorija.click();
+    const drill = page.locator('[data-izbornik-drill]');
+    if (!(await drill.isVisible())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: mobilni drill kategorija se nije otvorio`);
+    }
+    const fokusNatrag = await page.evaluate(() => document.activeElement?.hasAttribute('data-izbornik-natrag'));
+    if (!fokusNatrag) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: drill nije premjestio fokus na gumb Natrag`);
+    }
+    const dijete = page.locator('[data-izbornik-drill] button.zaglavlje-izbornik__drill-stavka').first();
+    if ((await dijete.count()) > 0) {
+      const id = await dijete.getAttribute('data-izbornik-drill-id');
+      await dijete.click();
+      await page.locator('[data-izbornik-natrag]').click();
+      const vraceni = await page.evaluate((ocekivani) => document.activeElement?.getAttribute('data-izbornik-drill-id') === ocekivani, id);
+      if (!vraceni) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: korak natrag nije vratio fokus na stavku kategorije`);
+      }
+    }
+    await page.locator('[data-izbornik-natrag]').click();
+    const fokusKorijen = await page.evaluate(() => document.activeElement?.getAttribute('data-izbornik-drill-otvori') === 'kategorije');
+    if (!fokusKorijen) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: povratak na korijen nije vratio fokus na Dodaci prehrani`);
+    }
+    await page.locator('[data-zatvori-izbornik]').click();
   }
 
   if (stranica.id && stranica.id.startsWith('proizvod-')) {

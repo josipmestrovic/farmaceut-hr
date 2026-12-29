@@ -266,6 +266,7 @@ html:has(.admin-bar) {
 .zaglavlje-izbornik[open] {
 	display: flex;
 	flex-direction: column;
+	overflow: hidden;
 }
 
 .zaglavlje-izbornik::backdrop {
@@ -344,6 +345,17 @@ html:has(.admin-bar) {
 .zaglavlje-izbornik__stavka {
 	justify-content: space-between;
 	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+button.zaglavlje-izbornik__stavka {
+	width: 100%;
+	padding: 0;
+	border: 0;
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+	background: transparent;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
 }
 
 .zaglavlje-izbornik__stavka--uskoro,

@@ -4,15 +4,24 @@
 	var otvaranje = 0;
 	var zatvaranje = 0;
 	var aktivni = '';
+	var prviDodir = false;
+	var zanemariFokus = false;
 
 	function ploca(ime) {
 		return korijen ? korijen.querySelector('[data-mega-ploca="' + ime + '"]') : null;
 	}
 
-	function zatvori() {
+	function okidacZa(ime) {
+		return document.querySelector('[data-mega-okidac="' + ime + '"]');
+	}
+
+	function zatvori(vratiFokus) {
+		var prethodni = aktivni;
+		var unutra = !!(korijen && document.activeElement && korijen.contains(document.activeElement));
 		window.clearTimeout(otvaranje);
 		window.clearTimeout(zatvaranje);
 		aktivni = '';
+		prviDodir = false;
 		if (!korijen) {
 			return;
 		}
@@ -23,6 +32,14 @@
 		okidaci.forEach(function (okidac) {
 			okidac.setAttribute('aria-expanded', 'false');
 		});
+		if (vratiFokus && unutra && prethodni) {
+			var okidac = okidacZa(prethodni);
+			if (okidac) {
+				zanemariFokus = true;
+				okidac.focus();
+				zanemariFokus = false;
+			}
+		}
 	}
 
 	function otvori(ime) {
@@ -50,7 +67,9 @@
 	function zakaziZatvaranje() {
 		window.clearTimeout(otvaranje);
 		window.clearTimeout(zatvaranje);
-		zatvaranje = window.setTimeout(zatvori, 250);
+		zatvaranje = window.setTimeout(function () {
+			zatvori(false);
+		}, 250);
 	}
 
 	okidaci.forEach(function (okidac) {
@@ -61,14 +80,21 @@
 		okidac.addEventListener('mouseenter', function () {
 			zakaziOtvaranje(ime);
 		});
+		okidac.addEventListener('pointerdown', function () {
+			prviDodir = window.matchMedia('(hover: none)').matches && aktivni !== ime;
+		});
 		okidac.addEventListener('focus', function () {
+			if (zanemariFokus) {
+				return;
+			}
 			otvori(ime);
 		});
 		okidac.addEventListener('click', function (dogadaj) {
-			if (window.matchMedia('(hover: none)').matches && aktivni !== ime) {
+			if (window.matchMedia('(hover: none)').matches && prviDodir) {
 				dogadaj.preventDefault();
 				otvori(ime);
 			}
+			prviDodir = false;
 		});
 		okidac.addEventListener('keydown', function (dogadaj) {
 			if (dogadaj.key === 'ArrowDown') {
@@ -111,7 +137,7 @@
 
 	document.addEventListener('keydown', function (dogadaj) {
 		if (dogadaj.key === 'Escape' && aktivni) {
-			zatvori();
+			zatvori(true);
 		}
 	});
 
@@ -122,7 +148,7 @@
 		if (dogadaj.target.closest('[data-mega]') || dogadaj.target.closest('[data-mega-okidac]')) {
 			return;
 		}
-		zatvori();
+		zatvori(false);
 	});
 
 	var izbornik = document.getElementById('zaglavlje-izbornik');
@@ -137,6 +163,7 @@
 		void e;
 	}
 	var put = [];
+	var okidaciDrilla = [];
 
 	function trenutnaRazina() {
 		var razina = stablo;
@@ -144,6 +171,12 @@
 			razina = korak.djeca || [];
 		});
 		return razina;
+	}
+
+	function fokusirajNatrag() {
+		if (natrag) {
+			natrag.focus();
+		}
 	}
 
 	function crtajDrill() {
@@ -171,11 +204,14 @@
 				var gumb = document.createElement('button');
 				gumb.type = 'button';
 				gumb.className = 'zaglavlje-izbornik__drill-stavka';
+				gumb.setAttribute('data-izbornik-drill-id', String(stavka.id));
 				gumb.textContent = stavka.naziv;
 				gumb.insertAdjacentHTML('beforeend', '<span aria-hidden="true">›</span>');
 				gumb.addEventListener('click', function () {
+					okidaciDrilla.push(String(stavka.id));
 					put.push(stavka);
 					crtajDrill();
+					fokusirajNatrag();
 				});
 				li.appendChild(gumb);
 			} else {
@@ -194,8 +230,10 @@
 			return;
 		}
 		put = [{ naziv: naslov, url: url, djeca: stavke }];
+		okidaciDrilla = [];
 		izbornik.classList.add('je-drill');
 		crtajDrill();
+		fokusirajNatrag();
 	}
 
 	document.querySelectorAll('[data-izbornik-drill-otvori]').forEach(function (gumb) {
@@ -210,13 +248,25 @@
 	if (natrag) {
 		natrag.addEventListener('click', function () {
 			if (put.length > 1) {
+				var vraceni = okidaciDrilla.pop();
 				put.pop();
 				crtajDrill();
+				var gumb = vraceni && drill ? drill.querySelector('[data-izbornik-drill-id="' + vraceni + '"]') : null;
+				if (gumb) {
+					gumb.focus();
+				} else {
+					fokusirajNatrag();
+				}
 				return;
 			}
 			put = [];
+			okidaciDrilla = [];
 			if (izbornik) {
 				izbornik.classList.remove('je-drill');
+			}
+			var korijenGumb = document.querySelector('[data-izbornik-drill-otvori="kategorije"]');
+			if (korijenGumb) {
+				korijenGumb.focus();
 			}
 		});
 	}
@@ -224,6 +274,7 @@
 	if (izbornik) {
 		izbornik.addEventListener('close', function () {
 			put = [];
+			okidaciDrilla = [];
 			izbornik.classList.remove('je-drill');
 		});
 	}

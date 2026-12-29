@@ -23,6 +23,37 @@ add_action( 'delete_product_cat', 'farmaceut_mega_obrisi_kes' );
 add_action( 'created_product_brand', 'farmaceut_mega_obrisi_kes' );
 add_action( 'edited_product_brand', 'farmaceut_mega_obrisi_kes' );
 add_action( 'delete_product_brand', 'farmaceut_mega_obrisi_kes' );
+add_action( 'save_post_product', 'farmaceut_mega_obrisi_kes' );
+
+/**
+ * Obriši keš nakon brisanja proizvoda.
+ *
+ * @param int          $post_id ID objave.
+ * @param WP_Post|null $post    Objava.
+ */
+function farmaceut_mega_obrisi_kes_obrisanog_proizvoda( $post_id, $post = null ): void {
+	unset( $post_id );
+	if ( $post instanceof WP_Post && in_array( $post->post_type, array( 'product', 'product_variation' ), true ) ) {
+		farmaceut_mega_obrisi_kes();
+	}
+}
+add_action( 'deleted_post', 'farmaceut_mega_obrisi_kes_obrisanog_proizvoda', 10, 2 );
+
+/**
+ * Obriši keš kad se proizvodu dodijele kategorija ili brend.
+ *
+ * @param int    $object_id ID objekta.
+ * @param array  $terms     Pojmovi.
+ * @param array  $tt_ids    ID-jevi veza.
+ * @param string $taxonomy  Taksonomija.
+ */
+function farmaceut_mega_obrisi_kes_odnosa( $object_id, $terms, $tt_ids, $taxonomy ): void {
+	unset( $object_id, $terms, $tt_ids );
+	if ( in_array( $taxonomy, array( 'product_cat', 'product_brand' ), true ) ) {
+		farmaceut_mega_obrisi_kes();
+	}
+}
+add_action( 'set_object_terms', 'farmaceut_mega_obrisi_kes_odnosa', 10, 4 );
 
 /**
  * Taksonomija ili atribut zdravstvenog cilja, ako postoji.

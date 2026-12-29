@@ -91,4 +91,36 @@ class Test_Mega_Menu extends WP_UnitTestCase {
 		wp_update_term( $id, 'product_cat', array( 'name' => 'Minerali izbornik 2' ) );
 		$this->assertFalse( get_transient( FARMACEUT_MEGA_KES ) );
 	}
+
+	/**
+	 * Keš se briše kad se proizvod dodijeli brendu.
+	 */
+	public function test_kes_se_brise_na_dodjelu_brenda() {
+		if ( ! taxonomy_exists( 'product_brand' ) ) {
+			$this->markTestSkipped( 'Taksonomija brenda nije dostupna.' );
+		}
+
+		$pojam = wp_insert_term( 'Brend izbornik', 'product_brand', array( 'slug' => 'brend-izbornik' ) );
+		$this->assertIsArray( $pojam );
+
+		farmaceut_mega_podaci();
+		$this->assertIsArray( get_transient( FARMACEUT_MEGA_KES ) );
+
+		$proizvod = new WC_Product_Simple();
+		$proizvod->set_name( 'Proizvod izbornik brend' );
+		$proizvod->set_status( 'publish' );
+		$proizvod->set_regular_price( '9.90' );
+		$id = $proizvod->save();
+		$this->assertFalse( get_transient( FARMACEUT_MEGA_KES ) );
+
+		farmaceut_mega_podaci();
+		$this->assertIsArray( get_transient( FARMACEUT_MEGA_KES ) );
+
+		wp_set_object_terms( $id, (int) $pojam['term_id'], 'product_brand' );
+		$this->assertFalse( get_transient( FARMACEUT_MEGA_KES ) );
+
+		$podaci = farmaceut_mega_podaci();
+		$nazivi = wp_list_pluck( $podaci['brendovi'], 'naziv' );
+		$this->assertContains( 'Brend izbornik', $nazivi );
+	}
 }
