@@ -155,6 +155,7 @@
 	var stabloEl = document.querySelector('[data-mega-stablo]');
 	var drill = document.querySelector('[data-izbornik-drill]');
 	var natrag = document.querySelector('[data-izbornik-natrag]');
+	var chevron = document.getElementById('izbornik-drill-chevron');
 	var stablo = [];
 	try {
 		stablo = stabloEl ? JSON.parse(stabloEl.textContent || '[]') : [];
@@ -206,7 +207,9 @@
 				gumb.className = 'zaglavlje-izbornik__drill-stavka';
 				gumb.setAttribute('data-izbornik-drill-id', String(stavka.id));
 				gumb.textContent = stavka.naziv;
-				gumb.insertAdjacentHTML('beforeend', '<span aria-hidden="true">›</span>');
+				if (chevron) {
+					gumb.appendChild(chevron.content.cloneNode(true));
+				}
 				gumb.addEventListener('click', function () {
 					okidaciDrilla.push(String(stavka.id));
 					put.push(stavka);

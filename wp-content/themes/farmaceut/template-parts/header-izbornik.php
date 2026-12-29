@@ -11,7 +11,9 @@ $farmaceut_prijavljen = is_user_logged_in();
 	<div class="zaglavlje-izbornik__zaglavlje">
 		<p class="zaglavlje-izbornik__naslov" id="zaglavlje-izbornik-naslov"><?php esc_html_e( 'Menu', 'farmaceut' ); ?></p>
 		<button class="zaglavlje-izbornik__natrag" type="button" data-izbornik-natrag>
-			<?php farmaceut_ikona( 'chevron-left.svg', 18, 18 ); ?>
+			<span class="zaglavlje-izbornik__natrag-krug">
+				<?php farmaceut_ikona( 'chevron-left.svg', 18, 18 ); ?>
+			</span>
 			<span class="screen-reader-text"><?php esc_html_e( 'Natrag', 'farmaceut' ); ?></span>
 		</button>
 		<button class="zaglavlje-izbornik__zatvori" type="button" data-zatvori-izbornik>
@@ -114,6 +116,8 @@ $farmaceut_prijavljen = is_user_logged_in();
 				<?php farmaceut_ikona( 'chevron-right-menu.svg', 18, 18 ); ?>
 			</a>
 		</div>
+		<div class="zaglavlje-izbornik__drill-razdjelnik" aria-hidden="true"></div>
+		<template id="izbornik-drill-chevron"><?php farmaceut_ikona( 'chevron-right-menu.svg', 18, 18 ); ?></template>
 		<ul class="zaglavlje-izbornik__drill-popis" data-izbornik-drill-popis></ul>
 	</div>
 	<div class="zaglavlje-izbornik__dno">

@@ -32,6 +32,7 @@ $farmaceut_mega = farmaceut_mega_podaci();
 				</div>
 			<?php endforeach; ?>
 		</div>
+		<span class="mega-izbornik__razdjelnik" aria-hidden="true"></span>
 		<aside class="mega-izbornik__bocno">
 			<a class="mega-izbornik__naslov" href="<?php echo esc_url( $farmaceut_mega['trgovina'] ); ?>">
 				<?php esc_html_e( 'Pogledaj sve', 'farmaceut' ); ?>
@@ -65,6 +66,7 @@ $farmaceut_mega = farmaceut_mega_podaci();
 				</ul>
 			<?php endforeach; ?>
 		</div>
+		<span class="mega-izbornik__razdjelnik" aria-hidden="true"></span>
 		<aside class="mega-izbornik__bocno">
 			<a class="mega-izbornik__naslov" href="<?php echo esc_url( $farmaceut_mega['trgovina'] ); ?>">
 				<?php esc_html_e( 'Pogledaj sve', 'farmaceut' ); ?>
