@@ -228,6 +228,16 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     }
   }
 
+  if (sirina.width >= 1024 && stranica.id === 'pocetna') {
+    const okidac = page.locator('[data-mega-okidac="kategorije"]');
+    await okidac.hover();
+    const ploca = page.locator('[data-mega-ploca="kategorije"]');
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    if (!(await ploca.isVisible())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: mega izbornik kategorija se nije otvorio`);
+    }
+  }
+
   if (stranica.id && stranica.id.startsWith('proizvod-')) {
     const galerija = page.locator('[data-pdp-galerija]');
     if ((await galerija.count()) < 1) {
