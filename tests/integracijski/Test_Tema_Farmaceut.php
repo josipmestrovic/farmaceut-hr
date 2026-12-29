@@ -139,7 +139,7 @@ class Test_Tema_Farmaceut extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Kartica proizvoda se ne učitava na tekstualnoj stranici.
+	 * Mreža kartica nije na tekstualnoj stranici, ali stil kartice treba overlayu pretrage.
 	 */
 	public function test_kartica_nije_na_tekstualnoj_stranici() {
 		$stranica_id = self::factory()->post->create(
@@ -161,7 +161,7 @@ class Test_Tema_Farmaceut extends WP_UnitTestCase {
 
 		$this->assertTrue( is_page() );
 		$this->assertFalse( farmaceut_treba_karticu() );
-		$this->assertFalse( wp_style_is( 'farmaceut-kartica', 'enqueued' ) );
+		$this->assertTrue( wp_style_is( 'farmaceut-kartica', 'enqueued' ) );
 		$this->assertTrue( wp_style_is( 'farmaceut-stranica', 'enqueued' ) );
 	}
 

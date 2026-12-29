@@ -30,6 +30,9 @@ class Farmaceut_Shop_Pretraga {
 		add_filter( 'template_include', array( __CLASS__, 'predlozak_rezultata' ), 20 );
 		add_filter( 'posts_search', array( __CLASS__, 'bez_wp_pretrage' ), 20, 2 );
 		add_action( 'rest_api_init', array( __CLASS__, 'registriraj_rutu' ) );
+		add_action( 'save_post_product', array( __CLASS__, 'ponisti_kes_prijedloga' ) );
+		add_action( 'deleted_post', array( __CLASS__, 'ponisti_kes_prijedloga' ) );
+		add_action( 'woocommerce_update_product', array( __CLASS__, 'ponisti_kes_prijedloga' ) );
 	}
 
 	/**
@@ -192,22 +195,65 @@ class Farmaceut_Shop_Pretraga {
 	 * Prijedlozi dok kupac tipka.
 	 */
 	public static function registriraj_rutu(): void {
-		register_rest_route(
-			'farmaceut/v1',
-			'/pretraga',
-			array(
-				'methods'             => 'GET',
-				'permission_callback' => '__return_true',
-				'callback'            => array( __CLASS__, 'rest_prijedlozi' ),
-				'args'                => array(
-					'q' => array(
-						'type'              => 'string',
-						'required'          => false,
-						'sanitize_callback' => 'sanitize_text_field',
-					),
+		$args = array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => array( __CLASS__, 'rest_prijedlozi' ),
+			'args'                => array(
+				'q'     => array(
+					'type'              => 'string',
+					'required'          => false,
+					'sanitize_callback' => array( __CLASS__, 'sanitiziraj_pojam' ),
 				),
-			)
+				'limit' => array(
+					'type'              => 'integer',
+					'required'          => false,
+					'default'           => 6,
+					'sanitize_callback' => array( __CLASS__, 'sanitiziraj_limit' ),
+				),
+			),
 		);
+
+		register_rest_route( 'farmaceut/v1', '/prijedlozi', $args );
+		register_rest_route( 'farmaceut/v1', '/pretraga', $args );
+	}
+
+	/**
+	 * Očisti pojam prijedloga.
+	 *
+	 * @param mixed $vrijednost Raw query.
+	 */
+	public static function sanitiziraj_pojam( $vrijednost ): string {
+		$pojam = sanitize_text_field( (string) $vrijednost );
+		$pojam = trim( $pojam );
+		if ( function_exists( 'mb_substr' ) ) {
+			return mb_substr( $pojam, 0, 80 );
+		}
+
+		return substr( $pojam, 0, 80 );
+	}
+
+	/**
+	 * Ograniči broj proizvoda u prijedlozima.
+	 *
+	 * @param mixed $vrijednost Raw limit.
+	 */
+	public static function sanitiziraj_limit( $vrijednost ): int {
+		$limit = absint( $vrijednost );
+		if ( $limit < 1 ) {
+			return 6;
+		}
+
+		return min( 9, $limit );
+	}
+
+	/**
+	 * Poništi kratki keš prijedloga.
+	 */
+	public static function ponisti_kes_prijedloga(): void {
+		self::$kes_ids = array();
+		$verzija       = (int) get_option( 'farmaceut_prijedlozi_verzija', 1 );
+		update_option( 'farmaceut_prijedlozi_verzija', $verzija + 1, false );
 	}
 
 	/**
@@ -217,76 +263,148 @@ class Farmaceut_Shop_Pretraga {
 	 * @return WP_REST_Response
 	 */
 	public static function rest_prijedlozi( WP_REST_Request $zahtjev ) {
-		$pojam = trim( (string) $zahtjev->get_param( 'q' ) );
-		if ( '' === $pojam ) {
-			return rest_ensure_response(
-				array(
-					'pojmovi'   => array(),
-					'proizvodi' => array(),
-				)
-			);
+		$pojam  = self::sanitiziraj_pojam( $zahtjev->get_param( 'q' ) );
+		$limit  = self::sanitiziraj_limit( $zahtjev->get_param( 'limit' ) );
+		$prazno = array(
+			'pojmovi'   => array(),
+			'proizvodi' => array(),
+			'sve'       => '',
+			'broj'      => 0,
+		);
+
+		if ( '' === $pojam || self::duljina( $pojam ) < 2 ) {
+			return rest_ensure_response( $prazno );
 		}
 
-		$ids       = array_slice( self::ids_pojma( $pojam ), 0, 12 );
+		$kljuc = 'farmaceut_prijedlozi_v2_' . md5( (string) get_option( 'farmaceut_prijedlozi_verzija', 1 ) . '|' . self::bez_dijakritika( $pojam ) . '|' . (string) $limit );
+		$kes   = get_transient( $kljuc );
+		if ( is_array( $kes ) ) {
+			return rest_ensure_response( $kes );
+		}
+
+		$ids       = self::ids_pojma( $pojam );
 		$pojmovi   = array();
 		$vidjeni   = array();
 		$proizvodi = array();
 
 		foreach ( $ids as $id ) {
-			$naziv = get_the_title( $id );
-			$kljuc = self::bez_dijakritika( $naziv );
-			if ( '' !== $naziv && ! isset( $vidjeni[ $kljuc ] ) && count( $pojmovi ) < 6 ) {
-				$pojmovi[]         = array(
-					'tekst'      => $naziv,
-					'kategorija' => '',
-					'url'        => self::url_rezultata( $naziv ),
-				);
-				$vidjeni[ $kljuc ] = true;
+			$naziv  = get_the_title( $id );
+			$kratki = self::kratki_pojam( $naziv, $pojam );
+			$puni   = self::mali_pojam( $naziv );
+			foreach ( array( $kratki, $puni ) as $tekst ) {
+				$kljuc_naziva = self::bez_dijakritika( $tekst );
+				if ( '' !== $tekst && ! isset( $vidjeni[ $kljuc_naziva ] ) && count( $pojmovi ) < 6 ) {
+					$pojmovi[]                = array(
+						'tekst'           => $tekst,
+						'kategorija'      => '',
+						'kategorija_slug' => '',
+						'url'             => self::url_rezultata( $tekst ),
+					);
+					$vidjeni[ $kljuc_naziva ] = true;
+				}
 			}
 
 			$kategorija = self::prva_kategorija( $id );
-			if ( $kategorija && count( $pojmovi ) < 7 ) {
-				$kat_kljuc = $kljuc . '|' . $kategorija['slug'];
+			if ( $kategorija && count( $pojmovi ) < 6 ) {
+				$kat_kljuc = self::bez_dijakritika( $pojam ) . '|' . $kategorija['slug'];
 				if ( ! isset( $vidjeni[ $kat_kljuc ] ) ) {
+					$tekst_kategorije      = '' !== $kratki ? $kratki : $pojam;
 					$pojmovi[]             = array(
-						'tekst'      => $naziv,
-						'kategorija' => $kategorija['naziv'],
-						'url'        => $kategorija['url'],
+						'tekst'           => $tekst_kategorije,
+						'kategorija'      => $kategorija['naziv'],
+						'kategorija_slug' => $kategorija['slug'],
+						'url'             => self::url_rezultata( $tekst_kategorije, $kategorija['slug'] ),
 					);
 					$vidjeni[ $kat_kljuc ] = true;
 				}
 			}
 
-			if ( count( $proizvodi ) < 6 ) {
+			if ( count( $proizvodi ) < $limit ) {
 				$kartica = self::kartica( $id );
 				if ( $kartica ) {
+					/**
+					 * Kartica prijedloga proizvoda.
+					 *
+					 * @param array<string, mixed> $kartica Card data.
+					 * @param int                  $id      Product ID.
+					 */
+					$kartica     = apply_filters( 'farmaceut_prijedlog_proizvoda', $kartica, $id );
 					$proizvodi[] = $kartica;
 				}
 			}
+
+			if ( count( $pojmovi ) >= 6 && count( $proizvodi ) >= $limit ) {
+				break;
+			}
 		}
 
-		return rest_ensure_response(
-			array(
-				'pojmovi'   => $pojmovi,
-				'proizvodi' => $proizvodi,
-				'sve'       => self::url_rezultata( $pojam ),
-			)
+		$odgovor = array(
+			'pojmovi'   => $pojmovi,
+			'proizvodi' => $proizvodi,
+			'sve'       => $ids ? self::url_rezultata( $pojam ) : '',
+			'broj'      => count( $ids ),
 		);
+		set_transient( $kljuc, $odgovor, MINUTE_IN_SECONDS );
+
+		return rest_ensure_response( $odgovor );
+	}
+
+	/**
+	 * Pojam prijedloga malim slovima.
+	 *
+	 * @param string $tekst Source text.
+	 */
+	private static function mali_pojam( string $tekst ): string {
+		$tekst = trim( $tekst );
+		if ( function_exists( 'mb_strtolower' ) ) {
+			return mb_strtolower( $tekst, 'UTF-8' );
+		}
+
+		return strtolower( $tekst );
+	}
+
+	/**
+	 * Kratki pojam prijedloga: prva riječ ako dovršava upit, inače cijeli naziv.
+	 *
+	 * @param string $naziv Product title.
+	 * @param string $pojam Typed query.
+	 */
+	private static function kratki_pojam( string $naziv, string $pojam ): string {
+		$mali     = self::mali_pojam( $naziv );
+		$dijelovi = preg_split( '/\s+/', $mali, -1, PREG_SPLIT_NO_EMPTY );
+		$rijec    = is_array( $dijelovi ) && isset( $dijelovi[0] ) ? (string) $dijelovi[0] : $mali;
+		if ( '' !== $rijec && str_starts_with( self::bez_dijakritika( $rijec ), self::bez_dijakritika( $pojam ) ) ) {
+			return $rijec;
+		}
+
+		return $mali;
+	}
+
+	/**
+	 * Duljina pojma.
+	 *
+	 * @param string $pojam Search term.
+	 */
+	private static function duljina( string $pojam ): int {
+		return function_exists( 'mb_strlen' ) ? mb_strlen( $pojam ) : strlen( $pojam );
 	}
 
 	/**
 	 * URL stranice rezultata.
 	 *
-	 * @param string $pojam Search term.
+	 * @param string $pojam     Search term.
+	 * @param string $kategorija Optional category slug.
 	 */
-	public static function url_rezultata( string $pojam ): string {
-		return add_query_arg(
-			array(
-				's'         => $pojam,
-				'post_type' => 'product',
-			),
-			home_url( '/' )
+	public static function url_rezultata( string $pojam, string $kategorija = '' ): string {
+		$args = array(
+			's'         => $pojam,
+			'post_type' => 'product',
 		);
+		if ( '' !== $kategorija ) {
+			$args['kategorija'] = $kategorija;
+		}
+
+		return add_query_arg( $args, home_url( '/' ) );
 	}
 
 	/**
