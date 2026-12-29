@@ -93,13 +93,14 @@
 			otvori(ime);
 		});
 		okidac.addEventListener('click', function (dogadaj) {
-			if (window.matchMedia('(hover: none)').matches && prviDodir) {
+			if (window.matchMedia('(hover: none)').matches && prviDodir && dogadaj.detail !== 0) {
 				dogadaj.preventDefault();
 				otvori(ime);
 			}
 			prviDodir = false;
 		});
 		okidac.addEventListener('keydown', function (dogadaj) {
+			prviDodir = false;
 			if (dogadaj.key === 'ArrowDown') {
 				dogadaj.preventDefault();
 				otvori(ime);
@@ -136,12 +137,6 @@
 
 	okidaci.forEach(function (okidac) {
 		okidac.addEventListener('mouseleave', zakaziZatvaranje);
-	});
-
-	document.addEventListener('pointerup', function () {
-		window.setTimeout(function () {
-			prviDodir = false;
-		}, 0);
 	});
 
 	document.addEventListener(
