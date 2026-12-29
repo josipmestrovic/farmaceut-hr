@@ -10,6 +10,10 @@ $farmaceut_prijavljen = is_user_logged_in();
 <dialog class="zaglavlje-izbornik" id="zaglavlje-izbornik" aria-labelledby="zaglavlje-izbornik-naslov">
 	<div class="zaglavlje-izbornik__zaglavlje">
 		<p class="zaglavlje-izbornik__naslov" id="zaglavlje-izbornik-naslov"><?php esc_html_e( 'Menu', 'farmaceut' ); ?></p>
+		<button class="zaglavlje-izbornik__natrag" type="button" data-izbornik-natrag>
+			<?php farmaceut_ikona( 'chevron-left.svg', 18, 18 ); ?>
+			<span class="screen-reader-text"><?php esc_html_e( 'Natrag', 'farmaceut' ); ?></span>
+		</button>
 		<button class="zaglavlje-izbornik__zatvori" type="button" data-zatvori-izbornik>
 			<span class="zaglavlje-izbornik__zatvori-krug">
 				<?php farmaceut_ikona( 'x-close-menu.svg', 18, 18 ); ?>
@@ -47,10 +51,10 @@ $farmaceut_prijavljen = is_user_logged_in();
 		</div>
 
 		<div class="zaglavlje-izbornik__popis">
-			<a class="zaglavlje-izbornik__stavka" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>">
+			<button class="zaglavlje-izbornik__stavka" type="button" data-izbornik-drill-otvori="kategorije" data-naslov="<?php esc_attr_e( 'Dodaci prehrani', 'farmaceut' ); ?>" data-url="<?php echo esc_url( farmaceut_url_trgovine() ); ?>">
 				<?php esc_html_e( 'Dodaci prehrani', 'farmaceut' ); ?>
 				<?php farmaceut_ikona( 'chevron-right-menu.svg', 18, 18 ); ?>
-			</a>
+			</button>
 			<span class="zaglavlje-izbornik__stavka zaglavlje-izbornik__stavka--uskoro" aria-disabled="true">
 				<?php esc_html_e( 'Kozmetika', 'farmaceut' ); ?>
 				<span class="oznaka-uskoro"><?php esc_html_e( 'Uskoro', 'farmaceut' ); ?></span>
@@ -102,6 +106,16 @@ $farmaceut_prijavljen = is_user_logged_in();
 			</span>
 		</div>
 	</div>
+	<div class="zaglavlje-izbornik__drill" data-izbornik-drill>
+		<div class="zaglavlje-izbornik__drill-glava">
+			<p class="zaglavlje-izbornik__drill-naslov" data-izbornik-drill-naslov></p>
+			<a class="zaglavlje-izbornik__drill-sve" href="<?php echo esc_url( farmaceut_url_trgovine() ); ?>" data-izbornik-drill-sve>
+				<?php esc_html_e( 'Pogledaj sve', 'farmaceut' ); ?>
+				<?php farmaceut_ikona( 'chevron-right-menu.svg', 18, 18 ); ?>
+			</a>
+		</div>
+		<ul class="zaglavlje-izbornik__drill-popis" data-izbornik-drill-popis></ul>
+	</div>
 	<div class="zaglavlje-izbornik__dno">
 		<?php if ( $farmaceut_prijavljen ) : ?>
 			<a class="gumb gumb--outline zaglavlje-izbornik__odjava" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Odjava', 'farmaceut' ); ?></a>
@@ -113,3 +127,4 @@ $farmaceut_prijavljen = is_user_logged_in();
 		<?php endif; ?>
 	</div>
 </dialog>
+<script type="application/json" data-mega-stablo><?php echo wp_json_encode( farmaceut_mega_podaci()['kategorije'], JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
