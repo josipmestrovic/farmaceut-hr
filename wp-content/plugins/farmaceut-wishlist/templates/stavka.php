@@ -20,7 +20,7 @@ $farmaceut_wishlist_url      = get_permalink( $farmaceut_wishlist_id );
 $farmaceut_wishlist_dostupan = Farmaceut_Wishlist_Kosarica::dostupan( $farmaceut_wishlist_stavka );
 $farmaceut_wishlist_u_kos    = Farmaceut_Wishlist_Kosarica::kolicina_u_kosarici( $farmaceut_wishlist_id );
 $farmaceut_wishlist_zaliha   = Farmaceut_Wishlist_Prikaz::zaliha( $farmaceut_wishlist_stavka );
-$farmaceut_wishlist_izvor    = function_exists( 'farmaceut_kartica_proizvod_cijene' ) ? farmaceut_kartica_proizvod_cijene( $farmaceut_wishlist_stavka ) : $farmaceut_wishlist_stavka;
+$farmaceut_wishlist_izvor    = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( $farmaceut_wishlist_stavka );
 $farmaceut_wishlist_akcija   = $farmaceut_wishlist_izvor->is_on_sale();
 $farmaceut_wishlist_cijena   = wc_price( (float) wc_get_price_to_display( $farmaceut_wishlist_izvor ) );
 $farmaceut_wishlist_stara    = $farmaceut_wishlist_akcija ? wc_price( (float) wc_get_price_to_display( $farmaceut_wishlist_izvor, array( 'price' => $farmaceut_wishlist_izvor->get_regular_price() ) ) ) : '';

@@ -42,11 +42,14 @@ class Farmaceut_Wishlist_Spremiste {
 	 * @return int[]
 	 */
 	public static function idovi(): array {
-		if ( is_user_logged_in() ) {
-			return self::procitaj_meta( get_current_user_id() );
+		$sirovi = is_user_logged_in() ? self::procitaj_meta( get_current_user_id() ) : self::procitaj_kolacic();
+		$cisti  = self::samo_objavljeni( $sirovi );
+
+		if ( $cisti !== $sirovi ) {
+			self::spremi( $cisti );
 		}
 
-		return self::procitaj_kolacic();
+		return $cisti;
 	}
 
 	/**
@@ -81,14 +84,14 @@ class Farmaceut_Wishlist_Spremiste {
 		}
 
 		$idovi = self::idovi();
-		if ( in_array( $proizvod_id, $idovi, true ) ) {
+		if ( in_array( $proizvod_id, $idovi, true ) || count( $idovi ) >= self::NAJVISE ) {
 			return false;
 		}
 
 		$idovi[] = $proizvod_id;
 		self::spremi( $idovi );
 
-		return true;
+		return in_array( $proizvod_id, self::idovi(), true );
 	}
 
 	/**
@@ -301,6 +304,28 @@ class Farmaceut_Wishlist_Spremiste {
 		}
 
 		return (int) $proizvod->get_id();
+	}
+
+	/**
+	 * Zadržava samo objavljene proizvode. Obrisani i skriveni ne ulaze u broj.
+	 *
+	 * @param int[] $idovi Product ids.
+	 * @return int[]
+	 */
+	private static function samo_objavljeni( array $idovi ): array {
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return $idovi;
+		}
+
+		$cisti = array();
+		foreach ( $idovi as $id ) {
+			$proizvod = wc_get_product( $id );
+			if ( $proizvod instanceof WC_Product && 'publish' === $proizvod->get_status() && ! $proizvod->is_type( 'variation' ) ) {
+				$cisti[] = $id;
+			}
+		}
+
+		return $cisti;
 	}
 
 	/**

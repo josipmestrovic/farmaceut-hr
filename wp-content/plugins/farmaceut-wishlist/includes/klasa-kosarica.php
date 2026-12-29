@@ -50,10 +50,69 @@ class Farmaceut_Wishlist_Kosarica {
 	 */
 	public static function dostupan( WC_Product $proizvod ): bool {
 		if ( $proizvod->is_type( 'variable' ) ) {
-			return null !== self::prva_varijacija( $proizvod );
+			return null !== self::varijacija_za_dodavanje( $proizvod );
 		}
 
-		return $proizvod->is_purchasable() && $proizvod->is_in_stock();
+		if ( ! $proizvod->is_purchasable() || ! $proizvod->is_in_stock() ) {
+			return false;
+		}
+
+		$u_kosarici = self::kolicina_u_kosarici( $proizvod->get_id() );
+		if ( $proizvod->is_sold_individually() && $u_kosarici > 0 ) {
+			return false;
+		}
+
+		return $proizvod->has_enough_stock( $u_kosarici + 1 );
+	}
+
+	/**
+	 * Varijacija koju lista dodaje u košaricu. Ista se koristi za cijenu i zalihu.
+	 *
+	 * @param WC_Product $proizvod Variable product.
+	 * @return WC_Product_Variation|null
+	 */
+	public static function varijacija_za_dodavanje( WC_Product $proizvod ): ?WC_Product_Variation {
+		if ( ! $proizvod instanceof WC_Product_Variable ) {
+			return null;
+		}
+
+		foreach ( $proizvod->get_children() as $id ) {
+			$varijacija = wc_get_product( $id );
+			if ( ! $varijacija instanceof WC_Product_Variation ) {
+				continue;
+			}
+			if ( ! $varijacija->variation_is_visible() || ! $varijacija->is_purchasable() || ! $varijacija->is_in_stock() ) {
+				continue;
+			}
+			$u_kosarici = self::kolicina_varijacije( $varijacija->get_id() );
+			if ( $varijacija->is_sold_individually() && $u_kosarici > 0 ) {
+				continue;
+			}
+			if ( $varijacija->has_enough_stock( $u_kosarici + 1 ) ) {
+				return $varijacija;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Proizvod čija se cijena prikazuje na listi. Za varijabilni je to varijacija koja ide u košaricu.
+	 *
+	 * @param WC_Product $proizvod Product.
+	 * @return WC_Product
+	 */
+	public static function proizvod_za_prikaz( WC_Product $proizvod ): WC_Product {
+		$varijacija = self::varijacija_za_dodavanje( $proizvod );
+		if ( $varijacija instanceof WC_Product_Variation ) {
+			return $varijacija;
+		}
+
+		if ( function_exists( 'farmaceut_kartica_proizvod_cijene' ) ) {
+			return farmaceut_kartica_proizvod_cijene( $proizvod );
+		}
+
+		return $proizvod;
 	}
 
 	/**
@@ -73,8 +132,10 @@ class Farmaceut_Wishlist_Kosarica {
 			return new WP_Error( 'nedostupan', __( 'Proizvod trenutno nije dostupan.', 'farmaceut-wishlist' ) );
 		}
 
+		$prije = function_exists( 'wc_get_notices' ) ? wc_get_notices() : array();
+
 		if ( $proizvod->is_type( 'variable' ) ) {
-			$varijacija = self::prva_varijacija( $proizvod );
+			$varijacija = self::varijacija_za_dodavanje( $proizvod );
 			if ( ! $varijacija instanceof WC_Product_Variation ) {
 				return new WP_Error( 'nedostupan', __( 'Proizvod trenutno nije dostupan.', 'farmaceut-wishlist' ) );
 			}
@@ -84,6 +145,9 @@ class Farmaceut_Wishlist_Kosarica {
 		}
 
 		if ( ! $dodano ) {
+			if ( function_exists( 'wc_set_notices' ) && is_array( $prije ) ) {
+				wc_set_notices( $prije );
+			}
 			return new WP_Error( 'nije_dodano', __( 'Proizvod nije dodan u košaricu.', 'farmaceut-wishlist' ) );
 		}
 
@@ -121,26 +185,24 @@ class Farmaceut_Wishlist_Kosarica {
 	}
 
 	/**
-	 * Prva kupiva varijacija na zalihi.
+	 * Količina jedne varijacije u košarici.
 	 *
-	 * @param WC_Product $proizvod Variable product.
-	 * @return WC_Product_Variation|null
+	 * @param int $varijacija_id Variation id.
+	 * @return int
 	 */
-	private static function prva_varijacija( WC_Product $proizvod ): ?WC_Product_Variation {
-		if ( ! $proizvod instanceof WC_Product_Variable ) {
-			return null;
+	private static function kolicina_varijacije( int $varijacija_id ): int {
+		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->cart ) {
+			return 0;
 		}
 
-		foreach ( $proizvod->get_children() as $id ) {
-			$varijacija = wc_get_product( $id );
-			if ( ! $varijacija instanceof WC_Product_Variation ) {
-				continue;
-			}
-			if ( $varijacija->variation_is_visible() && $varijacija->is_purchasable() && $varijacija->is_in_stock() ) {
-				return $varijacija;
+		$kolicina = 0;
+		foreach ( WC()->cart->get_cart() as $stavka ) {
+			$varijacija = isset( $stavka['variation_id'] ) ? (int) $stavka['variation_id'] : 0;
+			if ( $varijacija === $varijacija_id ) {
+				$kolicina += isset( $stavka['quantity'] ) ? (int) $stavka['quantity'] : 0;
 			}
 		}
 
-		return null;
+		return $kolicina;
 	}
 }

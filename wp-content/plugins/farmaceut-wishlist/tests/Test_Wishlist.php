@@ -117,4 +117,140 @@ class Test_Wishlist extends WP_UnitTestCase {
 		$this->assertStringContainsString( 'Lista želja', $html );
 		$this->assertStringContainsString( 'Na listi želja još nema proizvoda.', $html );
 	}
+
+	/**
+	 * Obrisani proizvod ne ulazi u broj i nestaje s liste.
+	 */
+	public function test_obrisani_proizvod_ne_ulazi_u_broj() {
+		$zivi = $this->proizvod( 'Živi' );
+		$id   = $zivi->get_id();
+		Farmaceut_Wishlist_Spremiste::spremi( array( $id, 999999 ) );
+
+		$this->assertSame( array( $id ), Farmaceut_Wishlist_Spremiste::idovi() );
+		$this->assertSame( 1, Farmaceut_Wishlist_Spremiste::broj() );
+	}
+
+	/**
+	 * Puna lista ne prihvaća novi proizvod.
+	 */
+	public function test_puna_lista_ne_prihvaca_novi() {
+		$idovi = array();
+		for ( $i = 0; $i < Farmaceut_Wishlist_Spremiste::NAJVISE; $i++ ) {
+			$idovi[] = $this->proizvod( 'Puna ' . $i )->get_id();
+		}
+		Farmaceut_Wishlist_Spremiste::spremi( $idovi );
+
+		$novi = $this->proizvod( 'Preko limita' );
+		$this->assertFalse( Farmaceut_Wishlist_Spremiste::dodaj( $novi->get_id() ) );
+		$this->assertSame( Farmaceut_Wishlist_Spremiste::NAJVISE, Farmaceut_Wishlist_Spremiste::broj() );
+		$this->assertFalse( Farmaceut_Wishlist_Spremiste::ima( $novi->get_id() ) );
+	}
+
+	/**
+	 * Kad je zaliha već u košarici, proizvod više nije dostupan za dodavanje.
+	 */
+	public function test_zaliha_vec_u_kosarici_nije_dostupna() {
+		$proizvod = $this->proizvod( 'Jedan komad' );
+		$proizvod->set_manage_stock( true );
+		$proizvod->set_stock_quantity( 1 );
+		$proizvod->save();
+
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$this->assertFalse( Farmaceut_Wishlist_Kosarica::dostupan( wc_get_product( $proizvod->get_id() ) ) );
+		$this->assertWPError( Farmaceut_Wishlist_Kosarica::dodaj_jedan( $proizvod->get_id() ) );
+		$this->assertSame( 1, WC()->cart->get_cart_contents_count() );
+	}
+
+	/**
+	 * Neuspjelo dodavanje vraća prethodne WooCommerce obavijesti.
+	 */
+	public function test_neuspjelo_dodavanje_ne_ostavlja_obavijesti() {
+		$proizvod = $this->proizvod( 'Validacija' );
+		wc_clear_notices();
+		wc_add_notice( 'Postojeća poruka', 'success' );
+
+		$odbij = static function () {
+			wc_add_notice( 'Nova greška', 'error' );
+			return 0;
+		};
+		add_filter( 'woocommerce_add_to_cart_quantity', $odbij );
+
+		$ishod = Farmaceut_Wishlist_Kosarica::dodaj_jedan( $proizvod->get_id() );
+
+		remove_filter( 'woocommerce_add_to_cart_quantity', $odbij );
+
+		$this->assertWPError( $ishod );
+		$obavijesti = wc_get_notices();
+		$this->assertCount( 1, $obavijesti['success'] );
+		$this->assertSame( 'Postojeća poruka', $obavijesti['success'][0]['notice'] );
+		$this->assertEmpty( $obavijesti['error'] ?? array() );
+	}
+
+	/**
+	 * Varijabilni proizvod dodaje sljedeću varijaciju kad je prva već u košarici.
+	 */
+	public function test_varijacija_preskace_iscrpljenu_zalihu() {
+		list( $roditelj, $prva, $druga ) = $this->varijabilni();
+
+		WC()->cart->add_to_cart( $roditelj->get_id(), 1, $prva->get_id(), $prva->get_variation_attributes() );
+
+		$odabrana = Farmaceut_Wishlist_Kosarica::varijacija_za_dodavanje( wc_get_product( $roditelj->get_id() ) );
+		$this->assertInstanceOf( WC_Product_Variation::class, $odabrana );
+		$this->assertSame( $druga->get_id(), $odabrana->get_id() );
+
+		$prikaz = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( wc_get_product( $roditelj->get_id() ) );
+		$this->assertSame( $druga->get_id(), $prikaz->get_id() );
+
+		$zaliha = Farmaceut_Wishlist_Prikaz::zaliha( wc_get_product( $roditelj->get_id() ) );
+		$this->assertSame( 'niska', $zaliha['kljuc'] );
+		$this->assertStringContainsString( '2', $zaliha['broj'] );
+
+		$this->assertTrue( Farmaceut_Wishlist_Kosarica::dodaj_jedan( $roditelj->get_id() ) );
+		$this->assertNotEmpty( WC()->cart->find_product_in_cart( WC()->cart->generate_cart_id( $roditelj->get_id(), $druga->get_id(), $druga->get_variation_attributes() ) ) );
+	}
+
+	/**
+	 * Varijabilni proizvod s dvije varijacije na zalihi.
+	 *
+	 * @return array{0:WC_Product_Variable,1:WC_Product_Variation,2:WC_Product_Variation}
+	 */
+	private function varijabilni(): array {
+		$roditelj = new WC_Product_Variable();
+		$roditelj->set_name( 'Želja varijacija' );
+		$roditelj->set_status( 'publish' );
+		$atribut = new WC_Product_Attribute();
+		$atribut->set_name( 'okus' );
+		$atribut->set_options( array( 'tamna', 'mlijecna' ) );
+		$atribut->set_visible( true );
+		$atribut->set_variation( true );
+		$roditelj->set_attributes( array( $atribut ) );
+		$roditelj->save();
+
+		$prva = new WC_Product_Variation();
+		$prva->set_parent_id( $roditelj->get_id() );
+		$prva->set_attributes( array( 'okus' => 'tamna' ) );
+		$prva->set_regular_price( '8' );
+		$prva->set_manage_stock( true );
+		$prva->set_stock_quantity( 1 );
+		$prva->set_status( 'publish' );
+		$prva->save();
+
+		$druga = new WC_Product_Variation();
+		$druga->set_parent_id( $roditelj->get_id() );
+		$druga->set_attributes( array( 'okus' => 'mlijecna' ) );
+		$druga->set_regular_price( '14' );
+		$druga->set_manage_stock( true );
+		$druga->set_stock_quantity( 2 );
+		$druga->set_status( 'publish' );
+		$druga->save();
+
+		WC_Product_Variable::sync( $roditelj->get_id() );
+
+		return array(
+			wc_get_product( $roditelj->get_id() ),
+			wc_get_product( $prva->get_id() ),
+			wc_get_product( $druga->get_id() ),
+		);
+	}
 }

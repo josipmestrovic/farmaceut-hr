@@ -109,18 +109,20 @@ class Farmaceut_Wishlist_Prikaz {
 			'farmaceut-wishlist',
 			'farmaceutWishlist',
 			array(
-				'ajax'       => admin_url( 'admin-ajax.php' ),
-				'nonce'      => wp_create_nonce( 'farmaceut-wishlist' ),
-				'idovi'      => Farmaceut_Wishlist_Spremiste::idovi(),
-				'prijavljen' => is_user_logged_in(),
-				'dodano'     => __( 'Dodano na listu želja', 'farmaceut-wishlist' ),
-				'uklonjeno'  => __( 'Uklonjeno s liste želja', 'farmaceut-wishlist' ),
-				'sveDodano'  => __( 'Dostupni proizvodi s liste želja dodani su u košaricu.', 'farmaceut-wishlist' ),
-				'nema'       => __( 'Nema dostupnih proizvoda na listi želja za dodavanje u košaricu.', 'farmaceut-wishlist' ),
-				'greska'     => __( 'Lista želja trenutno nije dostupna.', 'farmaceut-wishlist' ),
-				'dodaj'      => __( 'Dodaj u košaricu', 'farmaceut-wishlist' ),
-				'josJedan'   => __( 'Dodaj još jedan', 'farmaceut-wishlist' ),
-				'nedostupno' => __( 'Trenutno nedostupno', 'farmaceut-wishlist' ),
+				'ajax'         => admin_url( 'admin-ajax.php' ),
+				'nonce'        => wp_create_nonce( 'farmaceut-wishlist' ),
+				'idovi'        => Farmaceut_Wishlist_Spremiste::idovi(),
+				'prijavljen'   => is_user_logged_in(),
+				'dodano'       => __( 'Dodano na listu želja', 'farmaceut-wishlist' ),
+				'uklonjeno'    => __( 'Uklonjeno s liste želja', 'farmaceut-wishlist' ),
+				'sveDodano'    => __( 'Dostupni proizvodi s liste želja dodani su u košaricu.', 'farmaceut-wishlist' ),
+				'nema'         => __( 'Nema dostupnih proizvoda na listi želja za dodavanje u košaricu.', 'farmaceut-wishlist' ),
+				'greska'       => __( 'Lista želja trenutno nije dostupna.', 'farmaceut-wishlist' ),
+				'dodaj'        => __( 'Dodaj u košaricu', 'farmaceut-wishlist' ),
+				'josJedan'     => __( 'Dodaj još jedan', 'farmaceut-wishlist' ),
+				'nedostupno'   => __( 'Trenutno nedostupno', 'farmaceut-wishlist' ),
+				'dodajOznaka'  => __( 'Dodaj na listu želja', 'farmaceut-wishlist' ),
+				'ukloniOznaka' => __( 'Ukloni s liste želja', 'farmaceut-wishlist' ),
 			)
 		);
 	}
@@ -215,8 +217,9 @@ class Farmaceut_Wishlist_Prikaz {
 			Farmaceut_Wishlist_Spremiste::ukloni( $id );
 			$poruka = __( 'Uklonjeno s liste želja', 'farmaceut-wishlist' );
 			$ima    = false;
+		} elseif ( ! Farmaceut_Wishlist_Spremiste::dodaj( $id ) ) {
+			wp_send_json_error( array( 'poruka' => __( 'Lista želja je puna.', 'farmaceut-wishlist' ) ), 400 );
 		} else {
-			Farmaceut_Wishlist_Spremiste::dodaj( $id );
 			$poruka = __( 'Dodano na listu želja', 'farmaceut-wishlist' );
 			$ima    = true;
 		}
@@ -331,7 +334,7 @@ class Farmaceut_Wishlist_Prikaz {
 			if ( ! Farmaceut_Wishlist_Kosarica::dostupan( $proizvod ) ) {
 				continue;
 			}
-			$izvor   = function_exists( 'farmaceut_kartica_proizvod_cijene' ) ? farmaceut_kartica_proizvod_cijene( $proizvod ) : $proizvod;
+			$izvor   = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( $proizvod );
 			$ukupno += (float) wc_get_price_to_display( $izvor );
 		}
 		return $ukupno;
@@ -352,7 +355,8 @@ class Farmaceut_Wishlist_Prikaz {
 			);
 		}
 
-		$kolicina = $proizvod->managing_stock() ? $proizvod->get_stock_quantity() : null;
+		$izvor    = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( $proizvod );
+		$kolicina = $izvor->managing_stock() ? $izvor->get_stock_quantity() : null;
 		if ( null !== $kolicina && $kolicina > 0 && $kolicina < 5 ) {
 			return array(
 				'kljuc' => 'niska',
