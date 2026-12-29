@@ -521,7 +521,7 @@
 			return;
 		}
 		if (dogadaj.key === 'Escape') {
-			if (document.querySelector('[data-preklop]:not([hidden])')) {
+			if (document.querySelector('[data-preklop]:not([hidden]), [data-preklop-toast]:not([hidden])')) {
 				return;
 			}
 			dogadaj.stopImmediatePropagation();

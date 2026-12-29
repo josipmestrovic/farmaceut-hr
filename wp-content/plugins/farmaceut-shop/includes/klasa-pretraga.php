@@ -276,7 +276,7 @@ class Farmaceut_Shop_Pretraga {
 			return rest_ensure_response( $prazno );
 		}
 
-		$kljuc = 'farmaceut_prijedlozi_' . md5( (string) get_option( 'farmaceut_prijedlozi_verzija', 1 ) . '|' . self::bez_dijakritika( $pojam ) . '|' . (string) $limit );
+		$kljuc = 'farmaceut_prijedlozi_v2_' . md5( (string) get_option( 'farmaceut_prijedlozi_verzija', 1 ) . '|' . self::bez_dijakritika( $pojam ) . '|' . (string) $limit );
 		$kes   = get_transient( $kljuc );
 		if ( is_array( $kes ) ) {
 			return rest_ensure_response( $kes );
@@ -288,27 +288,32 @@ class Farmaceut_Shop_Pretraga {
 		$proizvodi = array();
 
 		foreach ( $ids as $id ) {
-			$naziv        = get_the_title( $id );
-			$kljuc_naziva = self::bez_dijakritika( $naziv );
-			if ( '' !== $naziv && ! isset( $vidjeni[ $kljuc_naziva ] ) && count( $pojmovi ) < 6 ) {
-				$pojmovi[]                = array(
-					'tekst'           => $naziv,
-					'kategorija'      => '',
-					'kategorija_slug' => '',
-					'url'             => self::url_rezultata( $naziv ),
-				);
-				$vidjeni[ $kljuc_naziva ] = true;
+			$naziv  = get_the_title( $id );
+			$kratki = self::kratki_pojam( $naziv, $pojam );
+			$puni   = self::mali_pojam( $naziv );
+			foreach ( array( $kratki, $puni ) as $tekst ) {
+				$kljuc_naziva = self::bez_dijakritika( $tekst );
+				if ( '' !== $tekst && ! isset( $vidjeni[ $kljuc_naziva ] ) && count( $pojmovi ) < 6 ) {
+					$pojmovi[]                = array(
+						'tekst'           => $tekst,
+						'kategorija'      => '',
+						'kategorija_slug' => '',
+						'url'             => self::url_rezultata( $tekst ),
+					);
+					$vidjeni[ $kljuc_naziva ] = true;
+				}
 			}
 
 			$kategorija = self::prva_kategorija( $id );
 			if ( $kategorija && count( $pojmovi ) < 6 ) {
 				$kat_kljuc = self::bez_dijakritika( $pojam ) . '|' . $kategorija['slug'];
 				if ( ! isset( $vidjeni[ $kat_kljuc ] ) ) {
+					$tekst_kategorije      = '' !== $kratki ? $kratki : $pojam;
 					$pojmovi[]             = array(
-						'tekst'           => '' !== $naziv ? $naziv : $pojam,
+						'tekst'           => $tekst_kategorije,
 						'kategorija'      => $kategorija['naziv'],
 						'kategorija_slug' => $kategorija['slug'],
-						'url'             => self::url_rezultata( '' !== $naziv ? $naziv : $pojam, $kategorija['slug'] ),
+						'url'             => self::url_rezultata( $tekst_kategorije, $kategorija['slug'] ),
 					);
 					$vidjeni[ $kat_kljuc ] = true;
 				}
@@ -342,6 +347,37 @@ class Farmaceut_Shop_Pretraga {
 		set_transient( $kljuc, $odgovor, MINUTE_IN_SECONDS );
 
 		return rest_ensure_response( $odgovor );
+	}
+
+	/**
+	 * Pojam prijedloga malim slovima.
+	 *
+	 * @param string $tekst Source text.
+	 */
+	private static function mali_pojam( string $tekst ): string {
+		$tekst = trim( $tekst );
+		if ( function_exists( 'mb_strtolower' ) ) {
+			return mb_strtolower( $tekst, 'UTF-8' );
+		}
+
+		return strtolower( $tekst );
+	}
+
+	/**
+	 * Kratki pojam prijedloga: prva riječ ako dovršava upit, inače cijeli naziv.
+	 *
+	 * @param string $naziv Product title.
+	 * @param string $pojam Typed query.
+	 */
+	private static function kratki_pojam( string $naziv, string $pojam ): string {
+		$mali     = self::mali_pojam( $naziv );
+		$dijelovi = preg_split( '/\s+/', $mali, -1, PREG_SPLIT_NO_EMPTY );
+		$rijec    = is_array( $dijelovi ) && isset( $dijelovi[0] ) ? (string) $dijelovi[0] : $mali;
+		if ( '' !== $rijec && str_starts_with( self::bez_dijakritika( $rijec ), self::bez_dijakritika( $pojam ) ) ) {
+			return $rijec;
+		}
+
+		return $mali;
 	}
 
 	/**

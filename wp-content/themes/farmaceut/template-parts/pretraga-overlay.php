@@ -24,7 +24,7 @@ $farmaceut_popularne = farmaceut_pretraga_popularne();
 				<input id="pretraga-sloj-polje" class="pretraga-sloj__polje" type="search" name="s" placeholder="<?php esc_attr_e( 'Pretraži...', 'farmaceut' ); ?>" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pretraga-pojmovi" data-pretraga-overlay-polje>
 				<input type="hidden" name="post_type" value="product">
 				<button class="pretraga-sloj__ocisti" type="button" data-pretraga-ocisti hidden aria-label="<?php esc_attr_e( 'Obriši unos', 'farmaceut' ); ?>">
-					<?php farmaceut_ikona( 'x-close.svg', 18, 18 ); ?>
+					<?php farmaceut_ikona( 'x-close-polje.svg', 24, 24 ); ?>
 				</button>
 			</form>
 		</div>
@@ -53,7 +53,7 @@ $farmaceut_popularne = farmaceut_pretraga_popularne();
 			</section>
 		</div>
 
-		<div class="pretraga-sloj__tijelo" data-pretraga-tipkanje hidden>
+		<div class="pretraga-sloj__tijelo pretraga-sloj__tijelo--tipkanje" data-pretraga-tipkanje hidden>
 			<ul class="pretraga-pojmovi" id="pretraga-pojmovi" role="listbox" aria-label="<?php esc_attr_e( 'Prijedlozi pretrage', 'farmaceut' ); ?>" data-pretraga-pojmovi></ul>
 			<a class="pretraga-sve" data-pretraga-sve href="<?php echo esc_url( home_url( '/' ) ); ?>" hidden>
 				<?php farmaceut_ikona( 'search-sm-plavi.svg', 18, 18 ); ?>

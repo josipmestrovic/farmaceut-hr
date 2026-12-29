@@ -176,11 +176,25 @@ body:has([data-preklop]:not([hidden])) .pretraga-sloj {
 	outline: none;
 }
 
+.pretraga-sloj__ikona,
+.pretraga-sloj__ikona svg,
+.pretraga-sloj__ocisti svg {
+	display: block;
+	flex: 0 0 var(--ikona-24);
+	width: var(--ikona-24);
+	height: var(--ikona-24);
+}
+
 .pretraga-sloj__tijelo {
 	display: flex;
 	flex-direction: column;
 	gap: var(--razmak-350);
 	padding: var(--razmak-250);
+}
+
+.pretraga-sloj__tijelo--tipkanje {
+	gap: 0;
+	padding: var(--razmak-150) var(--razmak-250) 0;
 }
 
 .pretraga-sloj__naslov {
@@ -241,14 +255,21 @@ body:has([data-preklop]:not([hidden])) .pretraga-sloj {
 	flex-direction: column;
 }
 
-.pretraga-pojam__tekst strong,
-.pretraga-pojam__kategorija strong {
+.pretraga-pojam__tekst strong {
 	font-weight: var(--tekst-mobile-h5-weight);
 }
 
+.pretraga-pojam__kategorija strong {
+	font-weight: var(--tekst-mobile-ps-medium-weight);
+}
+
 .pretraga-pojam__kategorija {
+	display: flex;
+	gap: var(--razmak-100);
 	color: var(--boja-tekst);
 	font-size: var(--tekst-mobile-pxs-regular-size);
+	font-weight: var(--tekst-mobile-pxs-regular-weight);
+	line-height: var(--tekst-mobile-pxs-regular-line-height);
 }
 
 .pretraga-pojam--aktivan,
@@ -294,6 +315,8 @@ body:has([data-preklop]:not([hidden])) .pretraga-sloj {
 }
 
 .pretraga-sve {
+	min-height: var(--pretraga-red-visina);
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
 	color: var(--boja-blue-600);
 }
 
@@ -301,6 +324,7 @@ body:has([data-preklop]:not([hidden])) .pretraga-sloj {
 	display: flex;
 	flex-direction: column;
 	gap: var(--razmak-250);
+	padding-top: var(--razmak-300);
 }
 
 .pretraga-prijedlozi__okvir {

@@ -110,6 +110,11 @@ class Test_Pretraga_Prijedlozi extends WP_UnitTestCase {
 		$this->assertLessThanOrEqual( 2, count( $podaci['proizvodi'] ) );
 		$this->assertGreaterThan( 0, $podaci['broj'] );
 		$this->assertLessThanOrEqual( 6, count( $podaci['pojmovi'] ) );
+		$this->assertNotEmpty( $podaci['pojmovi'] );
+		foreach ( $podaci['pojmovi'] as $pojam ) {
+			$this->assertSame( $pojam['tekst'], mb_strtolower( (string) $pojam['tekst'], 'UTF-8' ) );
+		}
+		$this->assertContains( 'limit magnezij 1', array_column( $podaci['pojmovi'], 'tekst' ) );
 	}
 
 	/**

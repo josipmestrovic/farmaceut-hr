@@ -381,13 +381,17 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     });
     if (sirina.width < 1024) {
       await page.locator('[data-pretraga-ocisti]').click();
+      await page.waitForTimeout(450);
+      const tipkanjeNakonPrekida = await page.locator('[data-pretraga-tipkanje]').evaluate((el) => !el.hidden);
+      if (tipkanjeNakonPrekida) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: prekid unosa nije zaustavio zakašnjele prijedloge`);
+      }
     } else {
       await page.keyboard.press('Escape');
-    }
-    await page.waitForTimeout(450);
-    const tipkanjeNakonPrekida = await page.locator('[data-pretraga-tipkanje]').evaluate((el) => !el.hidden);
-    if (tipkanjeNakonPrekida) {
-      zapis(`${stranica.id} @ ${sirina.naziv}: prekid unosa nije zaustavio zakašnjele prijedloge`);
+      await page.waitForTimeout(450);
+      if (await sloj.isVisible()) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: zakašnjeli prijedlozi ponovno su otvorili pretragu`);
+      }
     }
     if (await sloj.isVisible()) {
       await page.keyboard.press('Escape');
