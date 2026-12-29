@@ -163,8 +163,9 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     ).catch(() => {});
   }
   const status = odgovor ? odgovor.status() : 0;
-  if (status !== 200) {
-    zapis(`${stranica.id} @ ${sirina.naziv}: HTTP ${status}, očekivano 200`);
+  const ocekivaniStatus = stranica.status || 200;
+  if (status !== ocekivaniStatus) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: HTTP ${status}, očekivano ${ocekivaniStatus}`);
   }
 
   const html = await page.content();
@@ -172,8 +173,9 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     zapis(`${stranica.id} @ ${sirina.naziv}: u HTML-u piše PHP greška`);
   }
 
-  if (konzola.length) {
-    zapis(`${stranica.id} @ ${sirina.naziv}: JS greške: ${konzola.join(' | ')}`);
+  const jsGreske = konzola.filter((tekst) => !(stranica.status === 404 && /status of 404/.test(tekst)));
+  if (jsGreske.length) {
+    zapis(`${stranica.id} @ ${sirina.naziv}: JS greške: ${jsGreske.join(' | ')}`);
   }
 
   const sirinaDokumenta = await page.evaluate(() => document.documentElement.scrollWidth);
