@@ -15,20 +15,21 @@ if ( ! isset( $farmaceut_wishlist_stavka ) || ! $farmaceut_wishlist_stavka insta
 	return;
 }
 
-$farmaceut_wishlist_id       = (int) $farmaceut_wishlist_stavka->get_id();
-$farmaceut_wishlist_url      = get_permalink( $farmaceut_wishlist_id );
-$farmaceut_wishlist_dostupan = Farmaceut_Wishlist_Kosarica::dostupan( $farmaceut_wishlist_stavka );
-$farmaceut_wishlist_u_kos    = Farmaceut_Wishlist_Kosarica::kolicina_u_kosarici( $farmaceut_wishlist_id );
-$farmaceut_wishlist_zaliha   = Farmaceut_Wishlist_Prikaz::zaliha( $farmaceut_wishlist_stavka );
-$farmaceut_wishlist_izvor    = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( $farmaceut_wishlist_stavka );
-$farmaceut_wishlist_akcija   = $farmaceut_wishlist_izvor->is_on_sale();
-$farmaceut_wishlist_cijena   = wc_price( (float) wc_get_price_to_display( $farmaceut_wishlist_izvor ) );
-$farmaceut_wishlist_stara    = $farmaceut_wishlist_akcija ? wc_price( (float) wc_get_price_to_display( $farmaceut_wishlist_izvor, array( 'price' => $farmaceut_wishlist_izvor->get_regular_price() ) ) ) : '';
-$farmaceut_wishlist_gumb     = ! $farmaceut_wishlist_dostupan
+$farmaceut_wishlist_id         = (int) $farmaceut_wishlist_stavka->get_id();
+$farmaceut_wishlist_url        = get_permalink( $farmaceut_wishlist_id );
+$farmaceut_wishlist_dostupan   = Farmaceut_Wishlist_Kosarica::dostupan( $farmaceut_wishlist_stavka );
+$farmaceut_wishlist_zaliha_ima = Farmaceut_Wishlist_Kosarica::na_zalihi( $farmaceut_wishlist_stavka );
+$farmaceut_wishlist_u_kos      = Farmaceut_Wishlist_Kosarica::kolicina_u_kosarici( $farmaceut_wishlist_id );
+$farmaceut_wishlist_zaliha     = Farmaceut_Wishlist_Prikaz::zaliha( $farmaceut_wishlist_stavka );
+$farmaceut_wishlist_izvor      = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( $farmaceut_wishlist_stavka );
+$farmaceut_wishlist_akcija     = $farmaceut_wishlist_izvor->is_on_sale();
+$farmaceut_wishlist_cijena     = wc_price( (float) wc_get_price_to_display( $farmaceut_wishlist_izvor ) );
+$farmaceut_wishlist_stara      = $farmaceut_wishlist_akcija ? wc_price( (float) wc_get_price_to_display( $farmaceut_wishlist_izvor, array( 'price' => $farmaceut_wishlist_izvor->get_regular_price() ) ) ) : '';
+$farmaceut_wishlist_gumb       = ! $farmaceut_wishlist_dostupan
 	? __( 'Trenutno nedostupno', 'farmaceut-wishlist' )
 	: ( $farmaceut_wishlist_u_kos > 0 ? __( 'Dodaj još jedan', 'farmaceut-wishlist' ) : __( 'Dodaj u košaricu', 'farmaceut-wishlist' ) );
 ?>
-<article class="lista-zelja-stavka" data-zelja-stavka data-dostupno="<?php echo $farmaceut_wishlist_dostupan ? '1' : '0'; ?>">
+<article class="lista-zelja-stavka" data-zelja-stavka data-dostupno="<?php echo $farmaceut_wishlist_zaliha_ima ? '1' : '0'; ?>">
 	<a class="lista-zelja-stavka__sadrzaj" href="<?php echo esc_url( $farmaceut_wishlist_url ); ?>">
 		<span class="lista-zelja-stavka__medij">
 			<?php

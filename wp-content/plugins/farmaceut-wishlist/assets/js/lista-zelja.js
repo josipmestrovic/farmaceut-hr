@@ -184,6 +184,9 @@
 				if (podaci && preklop) {
 					var popup = document.querySelector('[data-dodano]');
 					var fokus = document.querySelector('[data-zelja-kosarica][data-proizvod="' + proizvodId + '"]');
+					if (fokus && fokus.disabled) {
+						fokus = document.querySelector('[data-zelja-ukloni][data-proizvod="' + proizvodId + '"]') || fokus;
+					}
 					if (popup) {
 						preklop.otvori(popup, fokus || uKosaricu);
 					}

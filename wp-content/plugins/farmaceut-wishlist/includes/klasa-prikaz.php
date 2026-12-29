@@ -331,7 +331,7 @@ class Farmaceut_Wishlist_Prikaz {
 	public static function ukupno_dostupnih( array $proizvodi ): float {
 		$ukupno = 0.0;
 		foreach ( $proizvodi as $proizvod ) {
-			if ( ! Farmaceut_Wishlist_Kosarica::dostupan( $proizvod ) ) {
+			if ( ! Farmaceut_Wishlist_Kosarica::na_zalihi( $proizvod ) ) {
 				continue;
 			}
 			$izvor   = Farmaceut_Wishlist_Kosarica::proizvod_za_prikaz( $proizvod );
@@ -347,7 +347,7 @@ class Farmaceut_Wishlist_Prikaz {
 	 * @return array{kljuc:string,tekst:string,broj:string}
 	 */
 	public static function zaliha( WC_Product $proizvod ): array {
-		if ( ! Farmaceut_Wishlist_Kosarica::dostupan( $proizvod ) ) {
+		if ( ! Farmaceut_Wishlist_Kosarica::na_zalihi( $proizvod ) ) {
 			return array(
 				'kljuc' => 'nema',
 				'tekst' => __( 'Rasprodano', 'farmaceut-wishlist' ),

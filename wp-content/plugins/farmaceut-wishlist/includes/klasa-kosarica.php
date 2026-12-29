@@ -57,12 +57,26 @@ class Farmaceut_Wishlist_Kosarica {
 			return false;
 		}
 
-		$u_kosarici = self::kolicina_u_kosarici( $proizvod->get_id() );
+		$u_kosarici = self::kolicina_za_zalihu( $proizvod );
 		if ( $proizvod->is_sold_individually() && $u_kosarici > 0 ) {
 			return false;
 		}
 
 		return $proizvod->has_enough_stock( $u_kosarici + 1 );
+	}
+
+	/**
+	 * Je li proizvod na zalihi, neovisno o količini već u košarici.
+	 *
+	 * @param WC_Product $proizvod Product.
+	 * @return bool
+	 */
+	public static function na_zalihi( WC_Product $proizvod ): bool {
+		if ( $proizvod->is_type( 'variable' ) ) {
+			return null !== self::varijacija_na_zalihi( $proizvod );
+		}
+
+		return $proizvod->is_purchasable() && $proizvod->is_in_stock();
 	}
 
 	/**
@@ -84,11 +98,35 @@ class Farmaceut_Wishlist_Kosarica {
 			if ( ! $varijacija->variation_is_visible() || ! $varijacija->is_purchasable() || ! $varijacija->is_in_stock() ) {
 				continue;
 			}
-			$u_kosarici = self::kolicina_varijacije( $varijacija->get_id() );
-			if ( $varijacija->is_sold_individually() && $u_kosarici > 0 ) {
+			$u_kosarici = self::kolicina_za_zalihu( $varijacija );
+			if ( $varijacija->is_sold_individually() && self::kolicina_varijacije( $varijacija->get_id() ) > 0 ) {
 				continue;
 			}
 			if ( $varijacija->has_enough_stock( $u_kosarici + 1 ) ) {
+				return $varijacija;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Prva vidljiva varijacija na zalihi, i kad je preostala količina već u košarici.
+	 *
+	 * @param WC_Product $proizvod Variable product.
+	 * @return WC_Product_Variation|null
+	 */
+	public static function varijacija_na_zalihi( WC_Product $proizvod ): ?WC_Product_Variation {
+		if ( ! $proizvod instanceof WC_Product_Variable ) {
+			return null;
+		}
+
+		foreach ( $proizvod->get_children() as $id ) {
+			$varijacija = wc_get_product( $id );
+			if ( ! $varijacija instanceof WC_Product_Variation ) {
+				continue;
+			}
+			if ( $varijacija->variation_is_visible() && $varijacija->is_purchasable() && $varijacija->is_in_stock() ) {
 				return $varijacija;
 			}
 		}
@@ -104,6 +142,9 @@ class Farmaceut_Wishlist_Kosarica {
 	 */
 	public static function proizvod_za_prikaz( WC_Product $proizvod ): WC_Product {
 		$varijacija = self::varijacija_za_dodavanje( $proizvod );
+		if ( ! $varijacija instanceof WC_Product_Variation ) {
+			$varijacija = self::varijacija_na_zalihi( $proizvod );
+		}
 		if ( $varijacija instanceof WC_Product_Variation ) {
 			return $varijacija;
 		}
@@ -182,6 +223,23 @@ class Farmaceut_Wishlist_Kosarica {
 			'dodano'     => $dodano,
 			'preskoceno' => $preskoceno,
 		);
+	}
+
+	/**
+	 * Količina u košarici koja troši istu zalihu kao ovaj proizvod.
+	 *
+	 * @param WC_Product $proizvod Product or variation.
+	 * @return int
+	 */
+	private static function kolicina_za_zalihu( WC_Product $proizvod ): int {
+		if ( ! function_exists( 'WC' ) || ! WC() || ! WC()->cart ) {
+			return 0;
+		}
+
+		$kolicine = WC()->cart->get_cart_item_quantities();
+		$kljuc    = $proizvod->get_stock_managed_by_id();
+
+		return isset( $kolicine[ $kljuc ] ) ? (int) $kolicine[ $kljuc ] : 0;
 	}
 
 	/**

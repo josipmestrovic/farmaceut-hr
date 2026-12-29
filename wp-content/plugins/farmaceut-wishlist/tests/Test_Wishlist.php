@@ -131,6 +131,28 @@ class Test_Wishlist extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Skica ostaje spremljena i vraća se na listu kad se ponovno objavi.
+	 */
+	public function test_skica_ostaje_spremljena() {
+		$proizvod = $this->proizvod( 'Skica' );
+		$id       = $proizvod->get_id();
+		Farmaceut_Wishlist_Spremiste::spremi( array( $id ) );
+
+		$proizvod->set_status( 'draft' );
+		$proizvod->save();
+
+		$this->assertSame( array( $id ), Farmaceut_Wishlist_Spremiste::idovi() );
+		$this->assertSame( 0, Farmaceut_Wishlist_Spremiste::broj() );
+		$this->assertSame( array(), Farmaceut_Wishlist_Prikaz::proizvodi() );
+
+		$proizvod->set_status( 'publish' );
+		$proizvod->save();
+
+		$this->assertSame( 1, Farmaceut_Wishlist_Spremiste::broj() );
+		$this->assertCount( 1, Farmaceut_Wishlist_Prikaz::proizvodi() );
+	}
+
+	/**
 	 * Puna lista ne prihvaća novi proizvod.
 	 */
 	public function test_puna_lista_ne_prihvaca_novi() {
@@ -157,9 +179,37 @@ class Test_Wishlist extends WP_UnitTestCase {
 
 		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
 
-		$this->assertFalse( Farmaceut_Wishlist_Kosarica::dostupan( wc_get_product( $proizvod->get_id() ) ) );
+		$svjezi = wc_get_product( $proizvod->get_id() );
+		$this->assertFalse( Farmaceut_Wishlist_Kosarica::dostupan( $svjezi ) );
+		$this->assertTrue( Farmaceut_Wishlist_Kosarica::na_zalihi( $svjezi ) );
+		$this->assertNotSame( 'nema', Farmaceut_Wishlist_Prikaz::zaliha( $svjezi )['kljuc'] );
 		$this->assertWPError( Farmaceut_Wishlist_Kosarica::dodaj_jedan( $proizvod->get_id() ) );
 		$this->assertSame( 1, WC()->cart->get_cart_contents_count() );
+	}
+
+	/**
+	 * Zajednička zaliha roditelja vrijedi za sve varijacije.
+	 */
+	public function test_zajednicka_zaliha_roditelja() {
+		list( $roditelj, $prva, $druga ) = $this->varijabilni();
+		$roditelj->set_manage_stock( true );
+		$roditelj->set_stock_quantity( 1 );
+		$roditelj->save();
+
+		$prva->set_manage_stock( false );
+		$prva->set_stock_quantity( null );
+		$prva->save();
+		$druga->set_manage_stock( false );
+		$druga->set_stock_quantity( null );
+		$druga->save();
+		WC_Product_Variable::sync( $roditelj->get_id() );
+
+		WC()->cart->add_to_cart( $roditelj->get_id(), 1, $prva->get_id(), $prva->get_variation_attributes() );
+
+		$svjezi = wc_get_product( $roditelj->get_id() );
+		$this->assertTrue( Farmaceut_Wishlist_Kosarica::na_zalihi( $svjezi ) );
+		$this->assertFalse( Farmaceut_Wishlist_Kosarica::dostupan( $svjezi ) );
+		$this->assertNull( Farmaceut_Wishlist_Kosarica::varijacija_za_dodavanje( $svjezi ) );
 	}
 
 	/**

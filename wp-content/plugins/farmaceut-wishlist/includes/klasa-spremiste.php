@@ -43,7 +43,7 @@ class Farmaceut_Wishlist_Spremiste {
 	 */
 	public static function idovi(): array {
 		$sirovi = is_user_logged_in() ? self::procitaj_meta( get_current_user_id() ) : self::procitaj_kolacic();
-		$cisti  = self::samo_objavljeni( $sirovi );
+		$cisti  = self::samo_postojece( $sirovi );
 
 		if ( $cisti !== $sirovi ) {
 			self::spremi( $cisti );
@@ -53,12 +53,12 @@ class Farmaceut_Wishlist_Spremiste {
 	}
 
 	/**
-	 * Broj proizvoda na listi.
+	 * Broj objavljenih proizvoda na listi.
 	 *
 	 * @return int
 	 */
 	public static function broj(): int {
-		return count( self::idovi() );
+		return count( self::samo_objavljeni( self::idovi() ) );
 	}
 
 	/**
@@ -307,7 +307,29 @@ class Farmaceut_Wishlist_Spremiste {
 	}
 
 	/**
-	 * Zadržava samo objavljene proizvode. Obrisani i skriveni ne ulaze u broj.
+	 * Miče samo ID-eve čiji proizvod više ne postoji. Skica i privatni ostaju spremljeni.
+	 *
+	 * @param int[] $idovi Product ids.
+	 * @return int[]
+	 */
+	private static function samo_postojece( array $idovi ): array {
+		if ( ! function_exists( 'wc_get_product' ) ) {
+			return $idovi;
+		}
+
+		$cisti = array();
+		foreach ( $idovi as $id ) {
+			$proizvod = wc_get_product( $id );
+			if ( $proizvod instanceof WC_Product && ! $proizvod->is_type( 'variation' ) ) {
+				$cisti[] = $id;
+			}
+		}
+
+		return $cisti;
+	}
+
+	/**
+	 * Zadržava samo objavljene proizvode. Skriveni ne ulaze u broj.
 	 *
 	 * @param int[] $idovi Product ids.
 	 * @return int[]
