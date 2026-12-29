@@ -82,7 +82,10 @@
 			return;
 		}
 		uPadajucem = document.activeElement && document.activeElement.closest('[data-padajuci]');
-		if (document.querySelector('[data-mega]:not([hidden])') && !uPadajucem) {
+		if (
+			document.querySelector('[data-mega]:not([hidden])') &&
+			(!uPadajucem || uPadajucem.querySelector('[data-padajuci-gumb]')?.getAttribute('aria-expanded') !== 'true')
+		) {
 			return;
 		}
 		var otvoreni = document.querySelector('[data-padajuci-gumb][aria-expanded="true"]');

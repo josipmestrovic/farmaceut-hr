@@ -150,7 +150,9 @@
 			if (sloj && !sloj.hidden) {
 				return;
 			}
-			if (document.activeElement && document.activeElement.closest('[data-padajuci]')) {
+			var padajuci = document.activeElement && document.activeElement.closest('[data-padajuci]');
+			var gumbPadajuci = padajuci ? padajuci.querySelector('[data-padajuci-gumb]') : null;
+			if (gumbPadajuci && gumbPadajuci.getAttribute('aria-expanded') === 'true') {
 				return;
 			}
 			dogadaj.stopImmediatePropagation();

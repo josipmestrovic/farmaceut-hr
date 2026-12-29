@@ -286,6 +286,18 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if (!racunZatvoren) {
       zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio padajući izbornik računa`);
     }
+    await page.keyboard.press('Escape');
+    if (await ploca.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: drugi Escape nije zatvorio mega izbornik nakon zatvaranja računa`);
+    }
+
+    await page.locator('[aria-controls="zaglavlje-racun-izbornik"]').focus();
+    await okidac.hover();
+    await ploca.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.keyboard.press('Escape');
+    if (await ploca.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio mega izbornik dok je fokus bio na zatvorenom gumbu računa`);
+    }
   }
 
   if (sirina.width < 1024 && stranica.id === 'pocetna') {
