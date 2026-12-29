@@ -192,6 +192,31 @@ if [ -z "$DIZAJN_ID" ]; then
 fi
 wp_dev post meta update "$DIZAJN_ID" _wp_page_template page-dizajn-sustav.php >/dev/null
 
+# Pravne i info stranice za predložak tekstualnog sadržaja.
+osiguraj_stranicu() {
+	local slug=$1
+	local naslov=$2
+	local id
+	id=$(wp_dev post list --post_type=page --name="$slug" --post_status=any --field=ID --format=ids)
+	if [ -z "$id" ]; then
+		wp_dev post create \
+			--post_type=page \
+			--post_status=publish \
+			--post_title="$naslov" \
+			--post_name="$slug" \
+			--post_content="<p>Sadržaj stranice ${naslov} bit će dopunjen prije javnog pokretanja.</p>" \
+			--porcelain >/dev/null
+	else
+		wp_dev post update "$id" --post_status=publish --post_title="$naslov" >/dev/null
+	fi
+}
+osiguraj_stranicu uvjeti-poslovanja 'Uvjeti poslovanja'
+osiguraj_stranicu uvjeti-koristenja 'Uvjeti korištenja'
+osiguraj_stranicu pravila-privatnosti 'Politika privatnosti'
+osiguraj_stranicu politika-kolacica 'Politika kolačića'
+osiguraj_stranicu dostava 'Dostava'
+osiguraj_stranicu refund_returns 'Povrati i reklamacije'
+
 # WooCommerce stranicama dodijeli predložak koji minimalna tema nema.
 # Vrati zadani predložak prije izmjene naslova, inače wp post update padne.
 for kljuc in woocommerce_shop_page_id woocommerce_cart_page_id woocommerce_checkout_page_id woocommerce_myaccount_page_id woocommerce_terms_page_id; do
