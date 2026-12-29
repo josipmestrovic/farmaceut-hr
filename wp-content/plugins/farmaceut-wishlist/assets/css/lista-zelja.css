@@ -1,0 +1,430 @@
+/**
+ * Lista želja. Sirove vrijednosti žive samo u tokeni.css.
+ */
+
+.lista-zelja__zaglavlje {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-150);
+	padding: var(--razmak-250) 0 var(--razmak-150);
+}
+
+.lista-zelja__naslov {
+	margin: 0;
+	color: var(--boja-naslov);
+	font-family: var(--tekst-mobile-h1-family);
+	font-size: var(--tekst-mobile-h1-size);
+	font-weight: var(--tekst-mobile-h1-weight);
+	line-height: var(--tekst-mobile-h1-line-height);
+	letter-spacing: var(--tekst-mobile-h1-letter-spacing);
+}
+
+.lista-zelja__info,
+.lista-zelja__ikona,
+.kartica-proizvoda__zelja {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.lista-zelja__ikona-okvir,
+.kartica-proizvoda__zelja-krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--ikona-32);
+	height: var(--ikona-32);
+	border-radius: var(--radius-md);
+	background: var(--boja-gray-150);
+}
+
+.lista-zelja__alatna {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-150);
+	padding: var(--razmak-250) 0;
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.lista-zelja__broj-red,
+.lista-zelja__filter {
+	display: flex;
+	align-items: center;
+	gap: var(--razmak-100);
+}
+
+.lista-zelja__broj,
+.lista-zelja__filter-tekst,
+.lista-zelja__ukupno-oznaka {
+	margin: 0;
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	font-weight: var(--tekst-mobile-ps-regular-weight);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+}
+
+.lista-zelja__filter-tekst--desk,
+.lista-zelja__sazetak {
+	display: none;
+}
+
+.lista-zelja__prekidac {
+	appearance: none;
+	position: relative;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	margin: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.lista-zelja__prekidac::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: var(--ikona-32);
+	height: var(--razmak-250);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-300);
+	transform: translate(-50%, -50%);
+}
+
+.lista-zelja__prekidac::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: var(--razmak-150);
+	width: var(--razmak-200);
+	height: var(--razmak-200);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-white);
+	transform: translateY(-50%);
+}
+
+.lista-zelja__prekidac:checked::before {
+	background: var(--boja-green-dark-800);
+}
+
+.lista-zelja__prekidac:checked::after {
+	left: auto;
+	right: var(--razmak-150);
+}
+
+.lista-zelja__stavke {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-350);
+	padding-top: var(--razmak-250);
+}
+
+.lista-zelja-stavka {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	padding-bottom: var(--razmak-200);
+	border-bottom: var(--rub-1) solid var(--boja-gray-150);
+}
+
+.lista-zelja-stavka__sadrzaj {
+	display: flex;
+	gap: var(--razmak-200);
+	align-items: flex-start;
+	color: inherit;
+	text-decoration: none;
+}
+
+.lista-zelja-stavka__medij {
+	position: relative;
+	flex: 0 0 var(--kartica-slika-vodoravno);
+	width: var(--kartica-slika-vodoravno);
+	height: var(--kartica-slika-vodoravno);
+	overflow: hidden;
+	border-radius: var(--radius-lg);
+	background: var(--boja-gray-125);
+}
+
+.lista-zelja-stavka__medij img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.lista-zelja-stavka__u-kosarici {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: flex;
+	gap: var(--razmak-100);
+	align-items: center;
+	padding: var(--razmak-100) var(--razmak-150);
+	border-radius: var(--radius-sm);
+	background: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-dark-150));
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+}
+
+.lista-zelja-stavka__detalji {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	min-width: 0;
+}
+
+.lista-zelja-stavka__naziv {
+	display: -webkit-box;
+	overflow: hidden;
+	color: var(--boja-naslov);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+}
+
+.lista-zelja-stavka__zaliha {
+	display: inline-flex;
+	gap: var(--razmak-100);
+	align-items: center;
+	align-self: flex-start;
+	padding: var(--razmak-100) var(--razmak-150);
+	border-radius: var(--radius-sm);
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-pxs-regular-family);
+	font-size: var(--tekst-mobile-pxs-regular-size);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+}
+
+.lista-zelja-stavka__zaliha--ima {
+	background: linear-gradient(to right, var(--boja-gray-white), var(--boja-green-light-200));
+}
+
+.lista-zelja-stavka__zaliha--niska {
+	background: linear-gradient(to right, var(--boja-gray-white), var(--boja-yellow-150));
+}
+
+.lista-zelja-stavka__zaliha--nema {
+	background: linear-gradient(to right, var(--boja-gray-white), var(--boja-red-150));
+}
+
+.lista-zelja-stavka__tocka {
+	width: var(--razmak-150);
+	height: var(--razmak-150);
+	border-radius: var(--radius-full);
+	background: var(--boja-green-dark-600);
+}
+
+.lista-zelja-stavka__zaliha--niska .lista-zelja-stavka__tocka {
+	background: var(--boja-yellow-600);
+}
+
+.lista-zelja-stavka__zaliha--nema .lista-zelja-stavka__tocka {
+	background: var(--boja-red-600);
+}
+
+.lista-zelja-stavka__cijene {
+	display: flex;
+	gap: var(--razmak-150);
+	align-items: flex-end;
+}
+
+.lista-zelja-stavka__cijena {
+	color: var(--boja-naslov);
+	font-family: var(--tekst-mobile-h2-family);
+	font-size: var(--tekst-mobile-h2-size);
+	font-weight: var(--tekst-mobile-h2-weight);
+	line-height: var(--tekst-mobile-h2-line-height);
+}
+
+.lista-zelja-stavka__cijena--akcija {
+	color: var(--boja-red-600);
+}
+
+.lista-zelja-stavka__stara {
+	color: var(--boja-podrska);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+	text-decoration: line-through;
+}
+
+.lista-zelja-stavka__akcije {
+	display: flex;
+	align-items: center;
+}
+
+.lista-zelja-stavka__kosarica {
+	flex: 1 1 auto;
+}
+
+.lista-zelja-stavka[hidden],
+.lista-zelja__prazno[hidden] {
+	display: none;
+}
+
+.lista-zelja__prazno {
+	margin: var(--razmak-300) 0;
+	color: var(--boja-tekst);
+}
+
+.lista-zelja__mobilni-sazetak {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	padding: var(--razmak-350) 0;
+}
+
+.lista-zelja__mobilni-red {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--razmak-200);
+}
+
+.lista-zelja__ukupno {
+	margin: 0;
+	color: var(--boja-naslov);
+	font-family: var(--tekst-mobile-h2-family);
+	font-size: var(--tekst-mobile-h2-size);
+	font-weight: var(--tekst-mobile-h2-weight);
+	line-height: var(--tekst-mobile-h2-line-height);
+}
+
+.lista-zelja__ukupno-oznaka {
+	display: flex;
+	flex-direction: column;
+}
+
+.lista-zelja-dijalog {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-300);
+	padding: var(--razmak-300) var(--razmak-250);
+}
+
+.lista-zelja-dijalog__tekst {
+	margin: 0;
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+}
+
+.lista-zelja-dijalog__tekst p {
+	margin: 0 0 var(--razmak-200);
+}
+
+.lista-zelja-dijalog__akcije {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+}
+
+.lista-zelja-dijalog__akcije .gumb {
+	width: 100%;
+}
+
+.kartica-proizvoda__okvir-medija {
+	position: relative;
+	flex: 0 0 var(--kartica-slika-vodoravno);
+}
+
+.kartica-proizvoda__zelja {
+	position: absolute;
+	top: 0;
+	right: 0;
+	z-index: 1;
+}
+
+@media (width >= 768px) {
+	.kartica-proizvoda__okvir-medija {
+		flex: 0 0 auto;
+		width: 100%;
+	}
+}
+
+.lista-zelja__sve svg path {
+	stroke: var(--boja-gray-white);
+}
+
+.kartica-proizvoda__zelja.je-spremljeno svg path,
+.pdp-galerija__akcija.je-spremljeno .pdp-galerija__akcija-krug svg path {
+	fill: var(--boja-tekst-headings);
+}
+
+.zaglavlje-zelja-broj {
+	margin-left: var(--razmak-100);
+}
+
+@media (width >= 768px) {
+	.lista-zelja__stavke {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--razmak-300);
+	}
+}
+
+@media (width >= 1024px) {
+	.lista-zelja__naslov {
+		font-family: var(--tekst-desktop-h1-family);
+		font-size: var(--tekst-desktop-h1-size);
+		font-weight: var(--tekst-desktop-h1-weight);
+		line-height: var(--tekst-desktop-h1-line-height);
+	}
+
+	.lista-zelja__zaglavlje {
+		justify-content: flex-start;
+		padding-top: var(--razmak-350);
+	}
+
+	.lista-zelja__filter-tekst--mob {
+		display: none;
+	}
+
+	.lista-zelja__filter-tekst--desk {
+		display: inline;
+	}
+
+	.lista-zelja__filter {
+		flex-direction: row;
+	}
+
+	.lista-zelja__alatna {
+		flex-wrap: nowrap;
+		border-bottom: 0;
+	}
+
+	.lista-zelja__sazetak {
+		display: flex;
+		align-items: center;
+		gap: var(--razmak-250);
+		margin-left: auto;
+	}
+
+	.lista-zelja__mobilni-sazetak {
+		display: none;
+	}
+
+	.lista-zelja__stavke {
+		grid-template-columns: 1fr 1fr 1fr;
+		padding-top: var(--razmak-350);
+	}
+
+	.lista-zelja-stavka {
+		border-bottom: 0;
+	}
+}

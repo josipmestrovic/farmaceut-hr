@@ -56,40 +56,6 @@
 		});
 	}
 
-	var zelja = document.querySelector('[data-pdp-zelja]');
-	if (zelja) {
-		var kljuc = 'farmaceut_lista_zelja';
-		var id = document.querySelector('.pdp-proizvod');
-		var proizvodId = id ? (id.getAttribute('id') || '').replace('product-', '') : '';
-		function procitaj() {
-			try {
-				var spremljeno = JSON.parse(window.localStorage.getItem(kljuc) || '[]');
-				return Array.isArray(spremljeno) ? spremljeno : [];
-			} catch (greska) {
-				return [];
-			}
-		}
-		function osvjezi() {
-			var ima = procitaj().indexOf(proizvodId) !== -1;
-			zelja.setAttribute('aria-pressed', ima ? 'true' : 'false');
-			zelja.classList.toggle('je-spremljeno', ima);
-		}
-		osvjezi();
-		zelja.addEventListener('click', function () {
-			var lista = procitaj();
-			var mjesto = lista.indexOf(proizvodId);
-			if (mjesto === -1) {
-				lista.push(proizvodId);
-				pokaziToast(tekst.zeljaDodaj || '');
-			} else {
-				lista.splice(mjesto, 1);
-				pokaziToast(tekst.zeljaMakni || '');
-			}
-			window.localStorage.setItem(kljuc, JSON.stringify(lista));
-			osvjezi();
-		});
-	}
-
 	var popup = document.querySelector('[data-pdp-mrvice-popup]');
 	var otvoriMrvice = document.querySelector('[data-pdp-mrvice-otvori]');
 	var zatvoriMrvice = document.querySelector('[data-pdp-mrvice-zatvori]');

@@ -29,6 +29,7 @@
 }
 
 .kartica-proizvoda {
+	position: relative;
 	display: flex;
 	gap: var(--razmak-250);
 	align-items: flex-start;
