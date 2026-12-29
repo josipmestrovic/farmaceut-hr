@@ -392,7 +392,7 @@ function farmaceut_ucitaj_kosaricu() {
 	wp_enqueue_style(
 		'farmaceut-kosarica',
 		$uri . '/assets/css/kosarica.css',
-		array( 'farmaceut-kartica', 'farmaceut-preklop' ),
+		array( 'farmaceut-preklop' ),
 		farmaceut_verzija_datoteke( '/assets/css/kosarica.css' )
 	);
 
