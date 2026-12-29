@@ -276,5 +276,5 @@
 	});
 
 	osvjeziSrca();
-	osvjeziBroj(idovi.length);
+	osvjeziBroj(Number(tekst.broj || 0));
 })();

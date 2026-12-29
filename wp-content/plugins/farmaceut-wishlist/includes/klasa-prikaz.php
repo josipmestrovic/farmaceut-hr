@@ -112,6 +112,7 @@ class Farmaceut_Wishlist_Prikaz {
 				'ajax'         => admin_url( 'admin-ajax.php' ),
 				'nonce'        => wp_create_nonce( 'farmaceut-wishlist' ),
 				'idovi'        => Farmaceut_Wishlist_Spremiste::idovi(),
+				'broj'         => Farmaceut_Wishlist_Spremiste::broj(),
 				'prijavljen'   => is_user_logged_in(),
 				'dodano'       => __( 'Dodano na listu želja', 'farmaceut-wishlist' ),
 				'uklonjeno'    => __( 'Uklonjeno s liste želja', 'farmaceut-wishlist' ),
