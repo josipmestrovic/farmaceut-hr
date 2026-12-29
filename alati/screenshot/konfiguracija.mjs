@@ -31,6 +31,7 @@ export const stranice = [
   { id: 'racun-adrese', putanja: '/my-account/edit-address/', cijena: false, prijava: true },
   { id: 'racun-adresa', putanja: '/my-account/edit-address/billing/', cijena: false, prijava: true },
   { id: 'racun-podaci', putanja: '/my-account/edit-account/', cijena: false, prijava: true },
+  { id: 'lista-zelja', putanja: '/lista-zelja/', cijena: true, zelja: true },
   { id: 'cjenici', putanja: '/cjenici/', cijena: false },
   { id: 'dizajn-sustav', putanja: '/dizajn-sustav/', cijena: false },
 ];

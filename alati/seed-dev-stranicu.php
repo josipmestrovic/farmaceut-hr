@@ -933,4 +933,16 @@ if ( ! $farmaceut_dev_ishod['ok'] ) {
 	farmaceut_dev_prekini( $farmaceut_dev_ishod['poruka'] );
 }
 
+if ( farmaceut_dev_smije_lokalne_postavke( $farmaceut_dev_okolina ) ) {
+	$farmaceut_dev_plugin = WP_PLUGIN_DIR . '/farmaceut-wishlist/farmaceut-wishlist.php';
+	if ( file_exists( $farmaceut_dev_plugin ) ) {
+		if ( ! function_exists( 'activate_plugin' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! is_plugin_active( 'farmaceut-wishlist/farmaceut-wishlist.php' ) ) {
+			activate_plugin( 'farmaceut-wishlist/farmaceut-wishlist.php' );
+		}
+	}
+}
+
 echo $farmaceut_dev_ishod['poruka'] . "\n";

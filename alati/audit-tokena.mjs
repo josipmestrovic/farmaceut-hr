@@ -20,6 +20,7 @@ const privremeneIznimke = new Set();
 const cssMape = [
   path.join(korijen, 'wp-content', 'themes', 'farmaceut'),
   path.join(korijen, 'wp-content', 'plugins', 'farmaceut-cjenik'),
+  path.join(korijen, 'wp-content', 'plugins', 'farmaceut-wishlist'),
 ];
 
 const svojstvoMjere = /^(color|background(-color)?|border(-(top|right|bottom|left))?(-color)?|fill|stroke|font-size|border-radius|gap|row-gap|column-gap|margin(-(top|right|bottom|left))?|padding(-(top|right|bottom|left))?)$/i;

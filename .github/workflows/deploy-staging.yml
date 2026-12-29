@@ -82,7 +82,7 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
-      - name: Sinkroniziraj temu i plugin farmaceut-cjenik
+      - name: Sinkroniziraj temu i plugine farmaceut-cjenik i farmaceut-wishlist
         env:
           MODE: ${{ inputs.nacin }}
           HOST: ${{ vars.STAGING_HOST }}
@@ -95,8 +95,10 @@ jobs:
           EXPECTED="/home/u1624-l711kuy5f9ig/www/staging.farmaceut.hr/public_html"
           THEME="wp-content/themes/farmaceut"
           PLUGIN="wp-content/plugins/farmaceut-cjenik"
+          WISHLIST="wp-content/plugins/farmaceut-wishlist"
           REMOTE_THEME="$TARGET/$THEME"
           REMOTE_PLUGIN="$TARGET/$PLUGIN"
+          REMOTE_WISHLIST="$TARGET/$WISHLIST"
 
           if [[ "$TARGET" != "$EXPECTED" ]]; then
             echo "Zaštita: staging putanja nije očekivana."
@@ -110,6 +112,11 @@ jobs:
 
           if [[ ! -f "$PLUGIN/farmaceut-cjenik.php" ]]; then
             echo "Zaštita: nedostaje plugin farmaceut-cjenik u odabranom commitu."
+            exit 1
+          fi
+
+          if [[ ! -f "$WISHLIST/farmaceut-wishlist.php" ]]; then
+            echo "Zaštita: nedostaje plugin farmaceut-wishlist u odabranom commitu."
             exit 1
           fi
 
@@ -127,7 +134,13 @@ jobs:
             exit 1
           fi
 
-          "${SSH[@]}" "$USERNAME@$HOST" "mkdir -p '$REMOTE_PLUGIN'"
+          "${SSH[@]}" "$USERNAME@$HOST" "mkdir -p '$REMOTE_PLUGIN' '$REMOTE_WISHLIST'"
+
+          if ! "${SSH[@]}" "$USERNAME@$HOST" \
+            "test -d '$REMOTE_PLUGIN' && test ! -L '$REMOTE_PLUGIN' && test -d '$REMOTE_WISHLIST' && test ! -L '$REMOTE_WISHLIST'"; then
+            echo "Zaštita: direktorij plugina na stagingu nije pronađen ili je poveznica."
+            exit 1
+          fi
 
           ARGS=(-avz --itemize-changes --no-perms --no-owner --no-group --delete-delay)
 
@@ -146,3 +159,4 @@ jobs:
 
           rsync "${ARGS[@]}" -e "$RSYNC_E" "$THEME/" "$USERNAME@$HOST:$REMOTE_THEME/"
           rsync "${ARGS[@]}" -e "$RSYNC_E" "$PLUGIN/" "$USERNAME@$HOST:$REMOTE_PLUGIN/"
+          rsync "${ARGS[@]}" -e "$RSYNC_E" "$WISHLIST/" "$USERNAME@$HOST:$REMOTE_WISHLIST/"
