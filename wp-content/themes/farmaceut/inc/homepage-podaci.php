@@ -242,21 +242,7 @@ add_action( 'pre_get_posts', 'farmaceut_home_filtar_akcije' );
  * @return string[]
  */
 function farmaceut_home_pretrage(): array {
-	return array(
-		'magnezij',
-		'cink',
-		'imunitet',
-		'vitamini',
-		'minerali',
-		'kalcij',
-		'željezo',
-		'antioksidansi',
-		'multivitamini',
-		'proteini',
-		'whey',
-		'kreatin',
-		'kazein',
-	);
+	return farmaceut_pretraga_popularne();
 }
 
 /**

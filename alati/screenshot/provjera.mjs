@@ -343,6 +343,58 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     await page.locator('[data-zatvori-izbornik]').click();
   }
 
+  if (stranica.id === 'pocetna') {
+    const polje = page.locator('[data-pretraga-polje]:visible').first();
+    await polje.click();
+    const sloj = page.locator('[data-pretraga-sloj]');
+    await sloj.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    if (!(await sloj.isVisible())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: fokus na pretragu nije otvorio overlay`);
+    }
+    const unos = sirina.width >= 1024 ? polje : page.locator('[data-pretraga-overlay-polje]');
+    await unos.fill('mag');
+    await page.locator('[data-pretraga-tipkanje]').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const prijedlog = page.locator('[data-pretraga-pojmovi] [role="option"]').first();
+    if ((await prijedlog.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: tipkanje nije prikazalo prijedloge`);
+    }
+    await unos.press('ArrowDown');
+    const oznacen = await page.evaluate(() => document.querySelector('[data-pretraga-pojmovi] [aria-selected="true"]') !== null);
+    if (!oznacen) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: strelica nije označila prijedlog`);
+    }
+    const najava = await page.locator('[data-pretraga-najava]').textContent();
+    if (!najava || !najava.includes('rezultat')) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: aria-live nije najavio broj rezultata`);
+    }
+    await page.keyboard.press('Escape');
+    if (await sloj.isVisible()) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: Escape nije zatvorio overlay pretrage`);
+    }
+    await page.goto(baza + '/', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => {
+      window.localStorage.setItem('farmaceut_nedavne_pretrage', JSON.stringify(['magnezij', 'cink']));
+    });
+    await polje.click();
+    await sloj.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+    const nedavna = page.locator('[data-pretraga-nedavne]:not([hidden]) [data-pretraga-nedavne-popis] li');
+    if ((await nedavna.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nedavne pretrage nisu prikazane`);
+    }
+    const izbrisiSve = page.locator('[data-pretraga-izbrisi-sve]');
+    if (await izbrisiSve.isVisible()) {
+      await izbrisiSve.click();
+      const skrivene = await page.locator('[data-pretraga-nedavne]').evaluate((el) => el.hidden);
+      if (!skrivene) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: Izbriši sve nije sakrio nedavne pretrage`);
+      }
+    } else {
+      zapis(`${stranica.id} @ ${sirina.naziv}: gumb Izbriši sve nije vidljiv`);
+    }
+    await page.keyboard.press('Escape');
+  }
+
   if (stranica.id && stranica.id.startsWith('proizvod-')) {
     const galerija = page.locator('[data-pdp-galerija]');
     if ((await galerija.count()) < 1) {
