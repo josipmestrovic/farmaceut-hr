@@ -68,6 +68,18 @@ do_action( 'woocommerce_before_cart' );
 					<?php esc_html_e( 'Dodaj kod za popust', 'farmaceut' ); ?>
 				</button>
 			</div>
+			<noscript>
+				<form class="kosarica-kupon-bez-js" method="post" action="<?php echo esc_url( wc_get_cart_url() ); ?>">
+					<?php wp_nonce_field( 'farmaceut-kupon', 'farmaceut_kupon_nonce' ); ?>
+					<label class="screen-reader-text" for="kosarica-kupon-bez-js"><?php esc_html_e( 'Kod za popust', 'farmaceut' ); ?></label>
+					<input id="kosarica-kupon-bez-js" class="polje__unos" type="text" name="farmaceut_kupon" autocomplete="off" placeholder="<?php esc_attr_e( 'npr. ZIMA20', 'farmaceut' ); ?>">
+					<?php if ( '' !== farmaceut_kosarica_primijenjeni_kupon() ) : ?>
+						<button class="gumb gumb--outline" type="submit" name="farmaceut_kupon_akcija" value="ukloni"><?php esc_html_e( 'Ukloni kod', 'farmaceut' ); ?></button>
+					<?php else : ?>
+						<button class="gumb" type="submit" name="farmaceut_kupon_akcija" value="primijeni"><?php esc_html_e( 'Primijeni', 'farmaceut' ); ?></button>
+					<?php endif; ?>
+				</form>
+			</noscript>
 
 			<form class="kosarica-stavke" action="<?php echo esc_url( wc_get_cart_url() ); ?>" method="post" data-kosarica-stavke>
 				<?php do_action( 'woocommerce_before_cart_contents' ); ?>

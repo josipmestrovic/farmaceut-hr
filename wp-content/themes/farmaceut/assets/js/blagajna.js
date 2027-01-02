@@ -211,8 +211,24 @@
 	});
 
 	var primijeni = forma.querySelector('[data-blagajna-kupon-primijeni]');
+	var poljeKupona = forma.querySelector('[data-blagajna-kupon-polje]');
+	var kuponUToku = false;
+	if (poljeKupona && primijeni) {
+		poljeKupona.addEventListener('keydown', function (dogadaj) {
+			if (dogadaj.key === 'Enter' && !dogadaj.repeat) {
+				dogadaj.preventDefault();
+				primijeni.click();
+			}
+		});
+	}
 	if (primijeni) {
-		primijeni.addEventListener('click', function () {
+		primijeni.addEventListener('click', function (dogadaj) {
+			dogadaj.preventDefault();
+			if (kuponUToku) {
+				return;
+			}
+			kuponUToku = true;
+			primijeni.disabled = true;
 			var polje = forma.querySelector('[data-blagajna-kupon-polje]');
 			var greska = forma.querySelector('[data-blagajna-kupon-greska]');
 			posalji(tekst.kupon, {
@@ -224,16 +240,26 @@
 						greska.hidden = false;
 						greska.textContent = (podaci && podaci.poruka) || tekst.greska;
 					}
+					kuponUToku = false;
+					primijeni.disabled = false;
 					return;
 				}
 				window.location.reload();
+			}).catch(function () {
+				if (greska) {
+					greska.hidden = false;
+					greska.textContent = tekst.greska || '';
+				}
+				kuponUToku = false;
+				primijeni.disabled = false;
 			});
 		});
 	}
 
 	var ukloni = forma.querySelector('[data-blagajna-kupon-ukloni]');
 	if (ukloni) {
-		ukloni.addEventListener('click', function () {
+		ukloni.addEventListener('click', function (dogadaj) {
+			dogadaj.preventDefault();
 			var kod = forma.querySelector('.blagajna-kupon__uspjeh strong');
 			posalji(tekst.bezKupona, {
 				nonce: tekst.nonceKosarica,

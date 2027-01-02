@@ -27,6 +27,7 @@ class Test_Kosarica extends WP_UnitTestCase {
 		WC()->cart->empty_cart();
 		WC()->cart->remove_coupons();
 		update_option( 'woocommerce_enable_coupons', 'yes' );
+		delete_transient( farmaceut_kupon_limit_kljuc() );
 		wp_set_current_user( 0 );
 	}
 
@@ -261,6 +262,59 @@ class Test_Kosarica extends WP_UnitTestCase {
 		$this->assertFalse( farmaceut_kosarica_primijeni_kupon( 'nepostojeci-kod' ) );
 		$this->assertSame( array( 'zima20' ), array_values( WC()->cart->get_applied_coupons() ) );
 		$this->assertSame( 'zima20', farmaceut_kosarica_primijenjeni_kupon() );
+	}
+
+	/**
+	 * Nepostojeći kod vraća hrvatsku poruku.
+	 */
+	public function test_nepostojeci_kupon_ima_hrvatsku_poruku() {
+		$proizvod = $this->proizvod( '20' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$this->assertFalse( farmaceut_kosarica_primijeni_kupon( 'nema-koda' ) );
+		$poruka = farmaceut_kupon_zadnja_poruka();
+		$this->assertSame( 'Kod za popust ne postoji.', $poruka );
+	}
+
+	/**
+	 * Previše neuspjelih pokušaja blokira pogađanje kodova.
+	 */
+	public function test_kupon_rate_limit() {
+		$proizvod = $this->proizvod( '20' );
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		for ( $i = 0; $i < 8; $i++ ) {
+			$this->assertFalse( farmaceut_kosarica_primijeni_kupon( 'pogodak-' . $i ) );
+		}
+
+		$this->assertFalse( farmaceut_kosarica_primijeni_kupon( 'pogodak-jos' ) );
+		$this->assertSame( 'Previše pokušaja. Pričekaj nekoliko minuta.', farmaceut_kupon_zadnja_poruka() );
+	}
+
+	/**
+	 * Kupon ne mijenja jediničnu cijenu stavke ni Omnibus iznos.
+	 */
+	public function test_kupon_ne_mijenja_cijenu_stavke() {
+		$proizvod = $this->proizvod( '20' );
+		$proizvod->set_sale_price( '16' );
+		$proizvod->save();
+		WC()->cart->add_to_cart( $proizvod->get_id(), 1 );
+
+		$kupon = new WC_Coupon();
+		$kupon->set_code( 'zima20' );
+		$kupon->set_discount_type( 'fixed_cart' );
+		$kupon->set_amount( 2 );
+		$kupon->save();
+
+		$prije = farmaceut_kosarica_cijena( $proizvod );
+		$this->assertTrue( farmaceut_kosarica_primijeni_kupon( 'zima20' ) );
+		$poslije = farmaceut_kosarica_cijena( wc_get_product( $proizvod->get_id() ) );
+		$this->assertSame( $prije, $poslije );
+
+		$sazetak = farmaceut_kosarica_sazetak();
+		$this->assertNotEmpty( $sazetak['kuponi'] );
+		$this->assertSame( 'zima20', $sazetak['kuponi'][0]['kod'] );
+		$this->assertGreaterThan( 0, $sazetak['kuponi'][0]['iznos'] );
 	}
 
 	/**

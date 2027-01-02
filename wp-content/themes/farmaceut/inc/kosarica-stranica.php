@@ -130,45 +130,14 @@ function farmaceut_kosarica_raspon_dostave(): string {
 /**
  * Preostalo vrijeme do dnevnog cutoffa dostave.
  *
- * Prikazuje se samo na radni dan, unutar 2 sata prije 14:00, i samo kad su sve stavke na zalihi.
- *
- * @return array{sati:int,minute:int,tekst:string}|null
+ * @return array{sati:int,minute:int,sekunde:int,tekst:string,kraj:int,sada:int}|null
  */
 function farmaceut_kosarica_rok_dostave() {
 	if ( farmaceut_kosarica_ima_rasprodano() || ! WC()->cart || WC()->cart->is_empty() ) {
 		return null;
 	}
 
-	$zona = new DateTimeZone( 'Europe/Zagreb' );
-	$sada = new DateTimeImmutable( 'now', $zona );
-	if ( farmaceut_pdp_neradni( $sada ) ) {
-		return null;
-	}
-
-	$sat = (int) $sada->format( 'G' );
-	if ( $sat < 12 || $sat >= 14 ) {
-		return null;
-	}
-
-	$kraj    = $sada->setTime( 14, 0 );
-	$sekunde = $kraj->getTimestamp() - $sada->getTimestamp();
-	if ( $sekunde <= 0 ) {
-		return null;
-	}
-
-	$sati     = intdiv( $sekunde, 3600 );
-	$minute   = intdiv( $sekunde % 3600, 60 );
-	$dijelovi = array();
-	if ( $sati > 0 ) {
-		$dijelovi[] = sprintf( '%d h', $sati );
-	}
-	$dijelovi[] = sprintf( '%d min', $minute );
-
-	return array(
-		'sati'   => $sati,
-		'minute' => $minute,
-		'tekst'  => implode( ' ', $dijelovi ),
-	);
+	return farmaceut_rok_dostave( null, true );
 }
 
 /**
@@ -339,6 +308,76 @@ function farmaceut_kosarica_postavi_kolicinu( string $kljuc, int $kolicina ): bo
 }
 
 /**
+ * Zadnja poruka o kuponu.
+ *
+ * @param string|null $poruka Message to store, or null to read.
+ * @return string
+ */
+function farmaceut_kupon_zadnja_poruka( $poruka = null ): string {
+	static $zadnja = '';
+	if ( is_string( $poruka ) ) {
+		$zadnja = $poruka;
+	}
+
+	return $zadnja;
+}
+
+/**
+ * Ključ ograničenja pokušaja koda.
+ *
+ * @return string
+ */
+function farmaceut_kupon_limit_kljuc(): string {
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'nepoznato';
+
+	return 'farmaceut_kupon_' . md5( $ip );
+}
+
+/**
+ * Je li pogađanje kodova privremeno zaustavljeno.
+ *
+ * @return bool
+ */
+function farmaceut_kupon_limit_aktivan(): bool {
+	return (int) get_transient( farmaceut_kupon_limit_kljuc() ) >= 8;
+}
+
+/**
+ * Bilježi neuspjeli pokušaj koda.
+ */
+function farmaceut_kupon_zabiljezi_neuspjeh(): void {
+	$kljuc = farmaceut_kupon_limit_kljuc();
+	$broj  = (int) get_transient( $kljuc );
+	set_transient( $kljuc, $broj + 1, 15 * MINUTE_IN_SECONDS );
+}
+
+/**
+ * Hrvatska poruka za neuspješan kupon.
+ *
+ * @param string $kod Coupon code.
+ * @return string
+ */
+function farmaceut_kupon_poruka_greske( string $kod ): string {
+	$kupon = new WC_Coupon( $kod );
+	if ( ! $kupon->get_id() ) {
+		return __( 'Kod za popust ne postoji.', 'farmaceut' );
+	}
+	if ( $kupon->get_date_expires() && $kupon->get_date_expires()->getTimestamp() < time() ) {
+		return __( 'Kod za popust je istekao.', 'farmaceut' );
+	}
+
+	$obavijesti = wc_get_notices( 'error' );
+	if ( isset( $obavijesti[0]['notice'] ) && is_string( $obavijesti[0]['notice'] ) ) {
+		$tekst = html_entity_decode( wp_strip_all_tags( $obavijesti[0]['notice'] ), ENT_QUOTES, 'UTF-8' );
+		if ( '' !== $tekst ) {
+			return $tekst;
+		}
+	}
+
+	return __( 'Kod za popust nije prihvaćen.', 'farmaceut' );
+}
+
+/**
  * Primijeni jedan kupon i ukloni prethodne.
  *
  * @param string $kod Coupon code.
@@ -349,8 +388,14 @@ function farmaceut_kosarica_primijeni_kupon( string $kod ): bool {
 		return false;
 	}
 
+	if ( farmaceut_kupon_limit_aktivan() ) {
+		farmaceut_kupon_zadnja_poruka( __( 'Previše pokušaja. Pričekaj nekoliko minuta.', 'farmaceut' ) );
+		return false;
+	}
+
 	$kod = wc_format_coupon_code( $kod );
 	if ( '' === $kod ) {
+		farmaceut_kupon_zadnja_poruka( __( 'Upiši kod za popust.', 'farmaceut' ) );
 		return false;
 	}
 
@@ -366,20 +411,19 @@ function farmaceut_kosarica_primijeni_kupon( string $kod ): bool {
 	$uspjeh = WC()->cart->apply_coupon( $kod );
 	if ( $uspjeh && in_array( $kod, WC()->cart->get_applied_coupons(), true ) ) {
 		WC()->cart->calculate_totals();
+		farmaceut_kupon_zadnja_poruka( '' );
 		return true;
 	}
 
-	$greske = wc_get_notices( 'error' );
+	$poruka = farmaceut_kupon_poruka_greske( $kod );
+	farmaceut_kupon_zabiljezi_neuspjeh();
+	farmaceut_kupon_zadnja_poruka( $poruka );
 	wc_clear_notices();
 	foreach ( $prethodni as $postojeci ) {
 		WC()->cart->apply_coupon( $postojeci );
 	}
 	wc_clear_notices();
-	foreach ( $greske as $greska ) {
-		if ( ! empty( $greska['notice'] ) ) {
-			wc_add_notice( (string) $greska['notice'], 'error' );
-		}
-	}
+	wc_add_notice( $poruka, 'error' );
 	WC()->cart->calculate_totals();
 
 	return false;
@@ -550,14 +594,11 @@ function farmaceut_ajax_kosarica_kupon() {
 	farmaceut_kosarica_provjeri_nonce();
 	$kod    = isset( $_POST['kupon'] ) ? wc_format_coupon_code( wp_unslash( $_POST['kupon'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$uspjeh = farmaceut_kosarica_primijeni_kupon( $kod );
-	$poruka = $uspjeh ? '' : __( 'Kod za popust nije prihvaćen.', 'farmaceut' );
-	if ( ! $uspjeh ) {
-		$obavijesti = array_values( wc_get_notices( 'error' ) );
-		wc_clear_notices();
-		if ( isset( $obavijesti[0]['notice'] ) && is_string( $obavijesti[0]['notice'] ) ) {
-			$poruka = html_entity_decode( wp_strip_all_tags( $obavijesti[0]['notice'] ), ENT_QUOTES, 'UTF-8' );
-		}
+	$poruka = $uspjeh ? '' : farmaceut_kupon_zadnja_poruka();
+	if ( ! $uspjeh && '' === $poruka ) {
+		$poruka = __( 'Kod za popust nije prihvaćen.', 'farmaceut' );
 	}
+	wc_clear_notices();
 	farmaceut_kosarica_odgovor( $uspjeh, $poruka );
 }
 add_action( 'wc_ajax_farmaceut_kosarica_kupon', 'farmaceut_ajax_kosarica_kupon' );
@@ -576,6 +617,44 @@ function farmaceut_ajax_kosarica_ukloni_kupon() {
 }
 add_action( 'wc_ajax_farmaceut_kosarica_ukloni_kupon', 'farmaceut_ajax_kosarica_ukloni_kupon' );
 add_action( 'wc_ajax_nopriv_farmaceut_kosarica_ukloni_kupon', 'farmaceut_ajax_kosarica_ukloni_kupon' );
+
+/**
+ * Primjena i uklanjanje koda bez JavaScripta.
+ */
+function farmaceut_kupon_bez_js(): void {
+	if ( empty( $_POST['farmaceut_kupon_akcija'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		return;
+	}
+
+	$na_kosarici = function_exists( 'is_cart' ) && is_cart();
+	$na_blagajni = function_exists( 'is_checkout' ) && is_checkout() && ! is_order_received_page();
+	if ( ! $na_kosarici && ! $na_blagajni ) {
+		return;
+	}
+
+	$nonce = isset( $_POST['farmaceut_kupon_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_kupon_nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'farmaceut-kupon' ) ) {
+		return;
+	}
+
+	$akcija = sanitize_key( wp_unslash( $_POST['farmaceut_kupon_akcija'] ) );
+	if ( 'ukloni' === $akcija && WC()->cart ) {
+		foreach ( WC()->cart->get_applied_coupons() as $kod ) {
+			WC()->cart->remove_coupon( $kod );
+		}
+		wc_add_notice( __( 'Kod za popust je uklonjen.', 'farmaceut' ), 'success' );
+	} elseif ( 'primijeni' === $akcija ) {
+		$kod = isset( $_POST['farmaceut_kupon'] ) ? wc_format_coupon_code( sanitize_text_field( wp_unslash( $_POST['farmaceut_kupon'] ) ) ) : '';
+		if ( farmaceut_kosarica_primijeni_kupon( $kod ) ) {
+			wc_add_notice( __( 'Kod za popust je primijenjen.', 'farmaceut' ), 'success' );
+		}
+	}
+
+	$cilj = $na_blagajni ? wc_get_checkout_url() : wc_get_cart_url();
+	wp_safe_redirect( $cilj );
+	exit;
+}
+add_action( 'template_redirect', 'farmaceut_kupon_bez_js', 5 );
 
 /**
  * AJAX: zamijeni varijaciju.
