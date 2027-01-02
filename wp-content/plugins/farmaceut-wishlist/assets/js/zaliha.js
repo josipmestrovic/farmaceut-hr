@@ -76,9 +76,10 @@
 			return;
 		}
 		obrazac.hidden = false;
+		obrazac.scrollIntoView({ block: 'center', behavior: 'smooth' });
 		var polje = obrazac.querySelector('input[type="email"]');
 		if (polje) {
-			polje.focus();
+			polje.focus({ preventScroll: true });
 		}
 	});
 
@@ -101,8 +102,16 @@
 			kolicina.hidden = nedostupna;
 		});
 		document.querySelectorAll('[data-pdp-sticky-dodaj]').forEach(function (gumb) {
+			var kosarica = gumb.querySelector('[data-pdp-ikona-kosarica]');
+			var zvono = gumb.querySelector('[data-pdp-ikona-zaliha]');
 			if (!nedostupna) {
 				gumb.removeAttribute('data-zaliha-otvori');
+				if (kosarica) {
+					kosarica.hidden = false;
+				}
+				if (zvono) {
+					zvono.hidden = true;
+				}
 				return;
 			}
 			gumb.disabled = false;
@@ -110,6 +119,12 @@
 			var label = gumb.querySelector('.pdp-dodaj__tekst');
 			if (label) {
 				label.textContent = tekst.obavijesti || 'Obavijesti me';
+			}
+			if (kosarica) {
+				kosarica.hidden = true;
+			}
+			if (zvono) {
+				zvono.hidden = false;
 			}
 		});
 	}
@@ -120,9 +135,10 @@
 		});
 		window.jQuery(document.body).on('reset_data hide_variation', function () {
 			var obrazac = obrazacProizvoda();
-			if (obrazac) {
-				obrazac.hidden = true;
+			if (!obrazac) {
+				return;
 			}
+			obrazac.hidden = obrazac.getAttribute('data-zaliha-roditelj-dostupan') === '1';
 		});
 	}
 

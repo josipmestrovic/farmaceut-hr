@@ -57,7 +57,7 @@ class Farmaceut_Zaliha {
 		add_action( 'woocommerce_product_set_stock_status', array( __CLASS__, 'na_status' ), 20, 3 );
 		add_action( 'woocommerce_variation_set_stock_status', array( __CLASS__, 'na_status' ), 20, 3 );
 
-		add_action( self::HOOK_POTVRDA, array( __CLASS__, 'posalji_potvrdu' ), 10, 1 );
+		add_action( self::HOOK_POTVRDA, array( __CLASS__, 'posalji_potvrdu' ), 10, 2 );
 		add_action( self::HOOK_OBAVIJEST, array( __CLASS__, 'obradi_obavijesti' ), 10, 2 );
 		add_action( self::HOOK_CISCENJE, array( __CLASS__, 'ocisti' ) );
 		add_action( 'init', array( __CLASS__, 'rasporedi_ciscenje' ) );
@@ -209,11 +209,12 @@ class Farmaceut_Zaliha {
 			$ok = Farmaceut_Zaliha_Mail::dostupno( (string) $red->email, $cilj, $token );
 			if ( ! $ok ) {
 				Farmaceut_Zaliha_Spremiste::vrati_aktivnu( (int) $red->id );
+				self::zakazi( self::HOOK_OBAVIJEST, array( $product_id, $variation_id ) );
 				continue;
 			}
 
 			self::zapisi_obavijest( (int) $red->user_id, $product_id, (string) $cilj->get_name() );
-			Farmaceut_Zaliha_Spremiste::obrisi( (int) $red->id );
+			Farmaceut_Zaliha_Spremiste::oznaci_poslano( (int) $red->id );
 			++$poslano;
 		}
 
@@ -229,7 +230,7 @@ class Farmaceut_Zaliha {
 	 *
 	 * @param int $id Subscription id.
 	 */
-	public static function posalji_potvrdu( $id ): void {
+	public static function posalji_potvrdu( $id, $hash = '' ): void {
 		global $wpdb;
 
 		$tablica = Farmaceut_Zaliha_Spremiste::tablica();
@@ -241,6 +242,9 @@ class Farmaceut_Zaliha {
 			)
 		);
 		if ( ! $red instanceof stdClass ) {
+			return;
+		}
+		if ( is_string( $hash ) && '' !== $hash && ! hash_equals( (string) $red->confirm_hash, $hash ) ) {
 			return;
 		}
 
@@ -306,6 +310,11 @@ class Farmaceut_Zaliha {
 			}
 			$odjava = Farmaceut_Zaliha_Spremiste::token();
 			Farmaceut_Zaliha_Spremiste::potvrdi( (int) $red->id, Farmaceut_Zaliha_Spremiste::hash( $odjava ) );
+			$cilj = wc_get_product( (int) $red->variation_id > 0 ? (int) $red->variation_id : (int) $red->product_id );
+			if ( $cilj instanceof WC_Product && self::sada_dostupan( $cilj ) ) {
+				self::zakazi_obavijesti( $cilj );
+				self::stranica_poruke( __( 'Prijava je potvrđena. Proizvod je već na zalihi, pa ti šaljemo obavijest.', 'farmaceut-wishlist' ) );
+			}
 			self::stranica_poruke( __( 'Prijava je potvrđena. Javit ćemo ti kad proizvod ponovno bude na zalihi.', 'farmaceut-wishlist' ) );
 		}
 
@@ -341,7 +350,7 @@ class Farmaceut_Zaliha {
 		}
 
 		$skriven = $product->is_in_stock();
-		self::ispisi_obrazac( $product, 0, $skriven );
+		self::ispisi_obrazac( $product, 0, $skriven, $product->is_in_stock() );
 	}
 
 	/**
@@ -498,7 +507,7 @@ class Farmaceut_Zaliha {
 		$cilj_proizvod = wc_get_product( $variation_id > 0 ? $variation_id : $product_id );
 		$poslano       = $cilj_proizvod instanceof WC_Product && Farmaceut_Zaliha_Mail::potvrda( $email, $cilj_proizvod, $token );
 		if ( ! $poslano ) {
-			self::zakazi( self::HOOK_POTVRDA, array( $id ) );
+			self::zakazi( self::HOOK_POTVRDA, array( $id, Farmaceut_Zaliha_Spremiste::hash( $token ) ) );
 			return new WP_Error( 'mail', __( 'Potvrda nije poslana. Pokušaj ponovno.', 'farmaceut-wishlist' ) );
 		}
 
@@ -512,10 +521,11 @@ class Farmaceut_Zaliha {
 	 * @param int        $variation_id Variation id.
 	 * @param bool       $skriven      Hidden until variation is unavailable.
 	 */
-	public static function ispisi_obrazac( WC_Product $proizvod, int $variation_id, bool $skriven ): void {
+	public static function ispisi_obrazac( WC_Product $proizvod, int $variation_id, bool $skriven, bool $roditelj_dostupan = false ): void {
 		$farmaceut_zaliha_proizvod   = $proizvod;
 		$farmaceut_zaliha_varijacija = $variation_id;
 		$farmaceut_zaliha_skriven    = $skriven;
+		$farmaceut_zaliha_dostupan   = $roditelj_dostupan;
 		include FARMACEUT_WISHLIST_PUTANJA . 'templates/zaliha-obrazac.php';
 	}
 
@@ -670,22 +680,28 @@ class Farmaceut_Zaliha {
 	 * @param string $naziv      Product name.
 	 */
 	private static function obavijesti_listu_zelja( int $product_id, string $naziv ): void {
-		$korisnici = get_users(
-			array(
-				'meta_key'     => Farmaceut_Wishlist_Spremiste::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-				'meta_compare' => 'EXISTS',
-				'fields'       => 'ID',
-				'number'       => 200,
-			)
-		);
+		$stranica = 1;
+		do {
+			$korisnici = get_users(
+				array(
+					'meta_key'     => Farmaceut_Wishlist_Spremiste::META, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+					'meta_compare' => 'EXISTS',
+					'fields'       => 'ID',
+					'number'       => 200,
+					'paged'        => $stranica,
+				)
+			);
 
-		foreach ( $korisnici as $user_id ) {
-			$lista = get_user_meta( (int) $user_id, Farmaceut_Wishlist_Spremiste::META, true );
-			if ( ! is_array( $lista ) || ! in_array( $product_id, array_map( 'intval', $lista ), true ) ) {
-				continue;
+			foreach ( $korisnici as $user_id ) {
+				$lista = get_user_meta( (int) $user_id, Farmaceut_Wishlist_Spremiste::META, true );
+				if ( ! is_array( $lista ) || ! in_array( $product_id, array_map( 'intval', $lista ), true ) ) {
+					continue;
+				}
+				self::zapisi_obavijest( (int) $user_id, $product_id, $naziv );
 			}
-			self::zapisi_obavijest( (int) $user_id, $product_id, $naziv );
-		}
+			++$stranica;
+			$broj_korisnika = count( $korisnici );
+		} while ( 200 === $broj_korisnika );
 	}
 
 	/**

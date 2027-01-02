@@ -52,7 +52,8 @@ $farmaceut_moze      = $farmaceut_proizvod->is_in_stock();
 			?>
 			<button type="button" class="pdp-dodaj pdp-sticky__dodaj" data-pdp-sticky-dodaj <?php echo $farmaceut_moze ? '' : 'data-zaliha-otvori'; ?>>
 				<span class="pdp-dodaj__tekst"><?php echo $farmaceut_moze ? esc_html__( 'Dodaj u košaricu', 'farmaceut' ) : esc_html__( 'Obavijesti me', 'farmaceut' ); ?></span>
-				<?php farmaceut_ikona( 'shopping-cart-01.svg', 18, 18 ); ?>
+				<span class="pdp-dodaj__ikona" data-pdp-ikona-kosarica <?php echo $farmaceut_moze ? '' : 'hidden'; ?>><?php farmaceut_ikona( 'shopping-cart-01.svg', 18, 18 ); ?></span>
+				<span class="pdp-dodaj__ikona" data-pdp-ikona-zaliha <?php echo $farmaceut_moze ? 'hidden' : ''; ?>><?php farmaceut_ikona( 'bell-01.svg', 18, 18 ); ?></span>
 			</button>
 		</div>
 	</div>

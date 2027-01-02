@@ -142,7 +142,12 @@ class Test_Zaliha extends WP_UnitTestCase {
 		$this->assertSame( 0, $drugo );
 		$this->assertCount( 1, $this->mailovi );
 		$this->assertSame( 'Proizvod je ponovno na stanju', $this->mailovi[0]['subject'] );
-		$this->assertNull( Farmaceut_Zaliha_Spremiste::nadji( $proizvod->get_id(), 0, 'kupac@example.com' ) );
+		$poslana = Farmaceut_Zaliha_Spremiste::nadji( $proizvod->get_id(), 0, 'kupac@example.com' );
+		$this->assertNotNull( $poslana );
+		$this->assertSame( 'notified', $poslana->status );
+		preg_match( '/token=([^"&]+)/', (string) $this->mailovi[0]['message'], $odjava );
+		$this->assertNotEmpty( $odjava[1] ?? '' );
+		$this->assertNotNull( Farmaceut_Zaliha_Spremiste::po_odjavi( Farmaceut_Zaliha_Spremiste::hash( rawurldecode( $odjava[1] ) ) ) );
 	}
 
 	/**

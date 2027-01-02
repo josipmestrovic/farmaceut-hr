@@ -305,7 +305,27 @@ class Farmaceut_Zaliha_Spremiste {
 	}
 
 	/**
-	 * Briše pretplatu nakon slanja ili odjave.
+	 * Označava pretplatu poslanom i ostavlja hash za odjavu.
+	 *
+	 * @param int $id Row id.
+	 */
+	public static function oznaci_poslano( int $id ): void {
+		global $wpdb;
+
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			self::tablica(),
+			array(
+				'status'      => 'notified',
+				'notified_at' => current_time( 'mysql', true ),
+			),
+			array( 'id' => $id ),
+			array( '%s', '%s' ),
+			array( '%d' )
+		);
+	}
+
+	/**
+	 * Briše pretplatu nakon odjave.
 	 *
 	 * @param int $id Row id.
 	 */

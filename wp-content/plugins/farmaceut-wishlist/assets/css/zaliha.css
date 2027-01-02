@@ -37,20 +37,56 @@
 }
 
 .zaliha-obrazac__privola {
+	position: relative;
 	display: flex;
 	align-items: flex-start;
-	gap: var(--razmak-100);
+	gap: var(--razmak-0);
 	min-height: var(--dodir-44);
 	color: var(--boja-tekst);
-	font-family: var(--tekst-mobile-ps-regular-family);
-	font-size: var(--tekst-mobile-ps-regular-size);
-	line-height: var(--tekst-mobile-ps-regular-line-height);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	cursor: pointer;
 }
 
 .zaliha-obrazac__privola input {
-	width: var(--razmak-250);
-	height: var(--razmak-250);
-	margin: var(--razmak-100) 0 0;
+	position: absolute;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	margin: 0;
+	opacity: 0;
+}
+
+.zaliha-obrazac__okvir {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+}
+
+.zaliha-obrazac__okvir::before {
+	content: "";
+	width: var(--ikona-18);
+	height: var(--ikona-18);
+	border: var(--rub-1) solid var(--boja-gray-300);
+	border-radius: var(--radius-sm);
+	background: var(--boja-gray-white);
+}
+
+.zaliha-obrazac__privola input:checked + .zaliha-obrazac__okvir::before {
+	border-color: var(--boja-primarna);
+	background: var(--boja-primarna);
+}
+
+.zaliha-obrazac__privola input:focus-visible + .zaliha-obrazac__okvir::before {
+	outline: var(--rub-1) solid var(--boja-primarna);
+	outline-offset: var(--razmak-50);
+}
+
+.zaliha-obrazac__privola-tekst {
+	padding-top: var(--razmak-200);
 }
 
 .zaliha-obrazac__privola a,

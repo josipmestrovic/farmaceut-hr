@@ -26,6 +26,7 @@ $farmaceut_zaliha_id       = 'zaliha-email-' . (int) $farmaceut_zaliha_proizvod-
 	method="post"
 	action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 	data-zaliha-obrazac
+	data-zaliha-roditelj-dostupan="<?php echo ! empty( $farmaceut_zaliha_dostupan ) ? '1' : '0'; ?>"
 	<?php echo ! empty( $farmaceut_zaliha_skriven ) ? 'hidden' : ''; ?>
 >
 	<input type="hidden" name="action" value="farmaceut_zaliha">
@@ -43,7 +44,8 @@ $farmaceut_zaliha_id       = 'zaliha-email-' . (int) $farmaceut_zaliha_proizvod-
 	</p>
 	<label class="zaliha-obrazac__privola">
 		<input type="checkbox" name="privola" value="1" required>
-		<span>
+		<span class="zaliha-obrazac__okvir" aria-hidden="true"></span>
+		<span class="zaliha-obrazac__privola-tekst">
 			<?php esc_html_e( 'Prihvaćam da se e-mail koristi samo za ovu obavijest.', 'farmaceut-wishlist' ); ?>
 			<a href="<?php echo esc_url( home_url( '/pravila-privatnosti/' ) ); ?>"><?php esc_html_e( 'Politika privatnosti', 'farmaceut-wishlist' ); ?></a>
 		</span>
