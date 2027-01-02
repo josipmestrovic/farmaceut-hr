@@ -162,6 +162,20 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
       { timeout: 15000 },
     ).catch(() => {});
   }
+
+  if (stranica.id === 'kosarica') {
+    const kupon = page.locator('[data-kosarica-kupon-otvori]');
+    if ((await kupon.count()) < 1 || (await kupon.first().innerText()).trim() !== 'Dodaj kod za popust') {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema gumba za kod za popust`);
+    }
+  }
+
+  if (stranica.id === 'naplata') {
+    const kupon = page.locator('[data-blagajna-kupon-kvacica]');
+    if ((await kupon.count()) < 1) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema kvačice za kod za popust`);
+    }
+  }
   const status = odgovor ? odgovor.status() : 0;
   const ocekivaniStatus = stranica.status || 200;
   if (status !== ocekivaniStatus) {
