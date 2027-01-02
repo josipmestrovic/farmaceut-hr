@@ -387,15 +387,21 @@
 		}
 	});
 
+	var promoUToku = false;
 	document.addEventListener('submit', function (dogadaj) {
 		var forma = dogadaj.target;
 		if (!(forma instanceof HTMLFormElement) || !forma.matches('[data-promo-forma]')) {
 			return;
 		}
 		dogadaj.preventDefault();
+		if (promoUToku) {
+			return;
+		}
+		promoUToku = true;
 		var polje = forma.querySelector('[name="kupon"]');
 		var greska = document.querySelector('[data-promo-greska]');
 		ajax(tekst.kupon, { kupon: polje ? polje.value : '' }).then(function (podaci) {
+			promoUToku = false;
 			if (podaci && podaci.uspjeh) {
 				if (greska) {
 					greska.hidden = true;
