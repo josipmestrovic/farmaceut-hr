@@ -19,17 +19,19 @@
 		return Array.prototype.slice.call(sloj.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), summary'));
 	}
 
-	function otvori() {
+	function otvori(zadrziPovrat) {
 		if (!sloj || !gumb) {
 			return;
 		}
-		zadnjiFokus = document.activeElement;
+		if (!zadrziPovrat) {
+			zadnjiFokus = document.activeElement;
+		}
 		sloj.hidden = false;
 		document.body.classList.add('filter-otvoren');
 		gumb.setAttribute('aria-expanded', 'true');
-		var zatvori = sloj.querySelector('.filter-zatvori');
-		if (zatvori) {
-			zatvori.focus();
+		var zatvoriGumb = sloj.querySelector('.filter-zatvori');
+		if (zatvoriGumb) {
+			zatvoriGumb.focus();
 		}
 	}
 
@@ -40,7 +42,7 @@
 		sloj.hidden = true;
 		document.body.classList.remove('filter-otvoren');
 		gumb.setAttribute('aria-expanded', 'false');
-		if (zadnjiFokus && typeof zadnjiFokus.focus === 'function') {
+		if (zadnjiFokus && document.contains(zadnjiFokus) && typeof zadnjiFokus.focus === 'function') {
 			zadnjiFokus.focus();
 		} else {
 			gumb.focus();
@@ -174,7 +176,7 @@
 		if (zatvoriSloj) {
 			zatvori();
 		} else if (slojOtvoren) {
-			otvori();
+			otvori(true);
 		} else {
 			document.body.classList.remove('filter-otvoren');
 		}

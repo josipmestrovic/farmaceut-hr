@@ -65,7 +65,7 @@ function farmaceut_filteri_query_args(): array {
 	if ( ! farmaceut_filteri_aktivni() ) {
 		$args = array();
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- javni filtar kataloga.
-		if ( ! empty( $_GET['na_akciji'] ) ) {
+		if ( isset( $_GET['na_akciji'] ) && '1' === sanitize_key( wp_unslash( (string) $_GET['na_akciji'] ) ) ) {
 			$args['na_akciji'] = '1';
 		}
 		return $args;
@@ -233,7 +233,7 @@ function farmaceut_filteri_sazetak( string $slug ): string {
  */
 function farmaceut_filteri_sakrij_akciju(): bool {
 	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- javni filtar kataloga.
-	return ! empty( $_GET['na_akciji'] );
+	return isset( $_GET['na_akciji'] ) && '1' === sanitize_key( wp_unslash( (string) $_GET['na_akciji'] ) );
 }
 
 /**
