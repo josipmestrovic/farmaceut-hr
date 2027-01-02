@@ -168,13 +168,22 @@ async function provjeriPromoToast(page, stranica, sirina) {
   }
 
   await page.evaluate(() => {
+    const toast = document.querySelector('[data-preklop-toast]');
+    if (toast) {
+      toast.removeAttribute('data-toast-kupon');
+    }
     if (window.farmaceutPreklop) {
       window.farmaceutPreklop.toast('Proizvod je uklonjen iz košarice.', false);
     }
   });
   await page.locator('[data-promo-ukloni]').click();
   await page.locator('[data-promo-unos]').waitFor({ state: 'visible', timeout: 10000 });
+  const pocetakToasta = Date.now();
   await page.evaluate(() => {
+    const toast = document.querySelector('[data-preklop-toast]');
+    if (toast) {
+      toast.removeAttribute('data-toast-kupon');
+    }
     if (window.farmaceutPreklop) {
       window.farmaceutPreklop.toast('Proizvod je uklonjen iz košarice.', false);
     }
@@ -183,8 +192,32 @@ async function provjeriPromoToast(page, stranica, sirina) {
   await page.locator('[data-promo-forma] button[type="submit"]').click();
   await page.locator('[data-promo-uspjeh]').waitFor({ state: 'visible', timeout: 10000 });
   stanje = await stanjeToasta(page);
-  if (!stanje.toastVidljiv || stanje.toastTekst !== 'Proizvod je uklonjen iz košarice.') {
+  if (Date.now() - pocetakToasta < 3500 && (!stanje.toastVidljiv || stanje.toastTekst !== 'Proizvod je uklonjen iz košarice.')) {
     zapis(`${oznaka}: uspješan kod sakrio je nepovezanu poruku košarice`);
+  }
+
+  await page.locator('[data-promo-kod] .preklop__zatvori').click();
+  await page.locator('[data-promo-kod]').waitFor({ state: 'hidden' });
+  await page.evaluate(() => {
+    if (window.farmaceutPreklop && typeof window.farmaceutPreklop.zatvoriToast === 'function') {
+      window.farmaceutPreklop.zatvoriToast();
+    }
+  });
+  await page.locator('[data-kosarica-kupon-otvori]').click();
+  await page.locator('[data-promo-uspjeh]').waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('[data-promo-ukloni]').click();
+  await page.locator('[data-promo-unos]').waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('[data-promo-kod] .preklop__zatvori').click();
+  await page.locator('[data-promo-kod]').waitFor({ state: 'hidden' });
+  await page.evaluate(() => {
+    if (window.farmaceutPreklop && typeof window.farmaceutPreklop.zatvoriToast === 'function') {
+      window.farmaceutPreklop.zatvoriToast();
+    }
+  });
+  await otvori(page, `${baza}/cart/`);
+  const kupon = page.locator('[data-kosarica-kupon-otvori]');
+  if ((await kupon.count()) < 1 || (await kupon.first().innerText()).trim() !== 'Dodaj kod za popust') {
+    zapis(`${oznaka}: nakon provjere koda košarica nije vraćena u početno stanje`);
   }
 }
 

@@ -21,21 +21,41 @@
 		return url === tekst.kupon || url === tekst.bezKupona;
 	}
 
+	function toastElement() {
+		return document.querySelector('[data-preklop-toast]');
+	}
+
+	function zaboraviToastKupona() {
+		var toast = toastElement();
+		toastKupona = '';
+		if (toast) {
+			toast.removeAttribute('data-toast-kupon');
+		}
+	}
+
 	function zapamtiToastKupona(poruka) {
+		var toast = toastElement();
 		toastKupona = poruka || '';
+		if (toast && toastKupona) {
+			toast.setAttribute('data-toast-kupon', toastKupona);
+		}
+	}
+
+	function pokaziToastKosarice(poruka, greska) {
+		zaboraviToastKupona();
+		if (preklop && poruka) {
+			preklop.toast(poruka, greska);
+		}
 	}
 
 	function zatvoriToastKupona() {
-		if (!toastKupona || !preklop || typeof preklop.zatvoriToast !== 'function') {
-			toastKupona = '';
-			return;
-		}
-		var toast = document.querySelector('[data-preklop-toast]');
+		var toast = toastElement();
+		var oznaka = toast ? toast.getAttribute('data-toast-kupon') || '' : '';
 		var natpis = toast && !toast.hidden ? toast.querySelector('[data-preklop-toast-tekst]') : null;
-		if (natpis && natpis.textContent === toastKupona) {
+		if (toast && !toast.hidden && toastKupona && oznaka === toastKupona && natpis && natpis.textContent === toastKupona && preklop && typeof preklop.zatvoriToast === 'function') {
 			preklop.zatvoriToast();
 		}
-		toastKupona = '';
+		zaboraviToastKupona();
 	}
 
 	function oznaciBlagajnu(zauzeto) {
@@ -59,7 +79,7 @@
 		var popis = podaciOdgovora.obavijesti || [];
 		popis.forEach(function (stavka) {
 			if (stavka && stavka.tekst && stavka.tekst !== podaciOdgovora.poruka) {
-				preklop.toast(stavka.tekst, stavka.tip === 'error');
+				pokaziToastKosarice(stavka.tekst, stavka.tip === 'error');
 			}
 		});
 	}
@@ -144,9 +164,11 @@
 					if (preklop) {
 						var greska = (podaciOdgovora && podaciOdgovora.poruka) || tekst.greska || '';
 						if (greska && !porukaJeNaStranici(greska) && !promoDijalogOtvoren()) {
-							preklop.toast(greska, true);
 							if (kuponZahtjev) {
+								preklop.toast(greska, true);
 								zapamtiToastKupona(greska);
+							} else {
+								pokaziToastKosarice(greska, true);
 							}
 						}
 					}
@@ -157,9 +179,11 @@
 				}
 				primijeni(podaciOdgovora);
 				if (podaciOdgovora.poruka && preklop && !porukaJeNaStranici(podaciOdgovora.poruka)) {
-					preklop.toast(podaciOdgovora.poruka, false);
 					if (kuponZahtjev) {
+						preklop.toast(podaciOdgovora.poruka, false);
 						zapamtiToastKupona(podaciOdgovora.poruka);
+					} else {
+						pokaziToastKosarice(podaciOdgovora.poruka, false);
 					}
 				}
 				return podaciOdgovora;
@@ -168,9 +192,11 @@
 				if (id === redni) {
 					vratiKolicine();
 					if (preklop && !(kuponZahtjev && promoDijalogOtvoren())) {
-						preklop.toast(tekst.greska || '', true);
 						if (kuponZahtjev) {
+							preklop.toast(tekst.greska || '', true);
 							zapamtiToastKupona(tekst.greska || '');
+						} else {
+							pokaziToastKosarice(tekst.greska || '', true);
 						}
 					}
 				}
