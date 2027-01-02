@@ -181,8 +181,20 @@ $GLOBALS['farmaceut_filteri_mobilni'] = $farmaceut_mobilni;
 				<span class="filter-skupina__naslov"><?php esc_html_e( 'Cijena', 'farmaceut' ); ?></span>
 				<?php
 				$farmaceut_cijena_odabrano = array();
-				if ( null !== $farmaceut_filteri['cijena_od'] || null !== $farmaceut_filteri['cijena_do'] ) {
-					$farmaceut_cijena_odabrano[] = trim( ( null !== $farmaceut_filteri['cijena_od'] ? (string) $farmaceut_filteri['cijena_od'] : '' ) . ' - ' . ( null !== $farmaceut_filteri['cijena_do'] ? (string) $farmaceut_filteri['cijena_do'] : '' ) );
+				if ( null !== $farmaceut_filteri['cijena_od'] && null !== $farmaceut_filteri['cijena_do'] ) {
+					$farmaceut_cijena_odabrano[] = (string) $farmaceut_filteri['cijena_od'] . ' - ' . (string) $farmaceut_filteri['cijena_do'];
+				} elseif ( null !== $farmaceut_filteri['cijena_od'] ) {
+					$farmaceut_cijena_odabrano[] = sprintf(
+						/* translators: %s: minimum price. */
+						__( 'Od %s', 'farmaceut' ),
+						(string) $farmaceut_filteri['cijena_od']
+					);
+				} elseif ( null !== $farmaceut_filteri['cijena_do'] ) {
+					$farmaceut_cijena_odabrano[] = sprintf(
+						/* translators: %s: maximum price. */
+						__( 'Do %s', 'farmaceut' ),
+						(string) $farmaceut_filteri['cijena_do']
+					);
 				}
 				foreach ( $farmaceut_filteri['cijena_raspon'] as $farmaceut_kljuc_raspona ) {
 					$farmaceut_raspon_opis       = Farmaceut_Shop_Filter_Upit::rasponi_cijene()[ $farmaceut_kljuc_raspona ]['oznaka'] ?? $farmaceut_kljuc_raspona;

@@ -387,10 +387,12 @@
 			});
 			var od = skupina.querySelector('[data-filter-od]');
 			var kraj = skupina.querySelector('[data-filter-do]');
-			if (od && od.value) {
-				nazivi.push(od.value + (kraj && kraj.value ? ' - ' + kraj.value : ''));
+			if (od && od.value && kraj && kraj.value) {
+				nazivi.push(od.value + ' - ' + kraj.value);
+			} else if (od && od.value) {
+				nazivi.push('Od ' + od.value);
 			} else if (kraj && kraj.value) {
-				nazivi.push(kraj.value);
+				nazivi.push('Do ' + kraj.value);
 			}
 			sazetak.textContent = '';
 			if (!nazivi.length) {
