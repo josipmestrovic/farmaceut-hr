@@ -1,0 +1,165 @@
+/**
+ * Obavijest o povratku na zalihu. Sirove vrijednosti žive samo u tokeni.css.
+ */
+
+.zaliha-obrazac {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+	margin-top: var(--razmak-250);
+}
+
+.zaliha-obrazac[hidden] {
+	display: none;
+}
+
+.zaliha-obrazac__uvod,
+.zaliha-obrazac__poruka,
+.zaliha-poruka {
+	margin: 0;
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	font-weight: var(--tekst-mobile-p-regular-weight);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+}
+
+.zaliha-obrazac .polje {
+	margin: 0;
+}
+
+.zaliha-obrazac__zamka {
+	position: absolute;
+	left: var(--pomak-skriven);
+	width: var(--razmak-50);
+	height: var(--razmak-50);
+	overflow: hidden;
+}
+
+.zaliha-obrazac__privola {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--razmak-150);
+	min-height: var(--dodir-44);
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	cursor: pointer;
+}
+
+.zaliha-obrazac__privola input {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.zaliha-obrazac__okvir {
+	position: relative;
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: var(--ikona-18);
+	height: var(--ikona-18);
+	margin-top: var(--razmak-50);
+	border: var(--rub-1) solid var(--boja-gray-300);
+	border-radius: var(--radius-sm);
+	background: var(--boja-gray-white);
+}
+
+.zaliha-obrazac__okvir::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--boja-gray-white);
+	opacity: 0;
+	mask: url("../ikone/check.svg") center / contain no-repeat;
+}
+
+.zaliha-obrazac__privola input:checked + .zaliha-obrazac__okvir {
+	border-color: var(--boja-primarna);
+	background: var(--boja-primarna);
+}
+
+.zaliha-obrazac__privola input:checked + .zaliha-obrazac__okvir::after {
+	opacity: 1;
+}
+
+.zaliha-obrazac__privola input:focus-visible + .zaliha-obrazac__okvir {
+	outline: var(--rub-1) solid var(--boja-primarna);
+	outline-offset: var(--razmak-50);
+}
+
+.zaliha-obrazac__privola a,
+.zaliha-pracenja a {
+	color: var(--boja-blue-600);
+}
+
+.zaliha-obrazac__gumb {
+	width: 100%;
+}
+
+.zaliha-poruka {
+	width: min(100%, var(--sadrzaj-najvise));
+	margin: 0 auto;
+	padding: var(--razmak-400) var(--razmak-250);
+}
+
+.zaliha-obavijesti {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-200);
+}
+
+.zaliha-obavijest {
+	display: flex;
+	gap: var(--razmak-250);
+	align-items: flex-start;
+	padding: var(--razmak-200) var(--razmak-300);
+	border-radius: var(--radius-md);
+	background: var(--pozadina-korist);
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-p-regular-family);
+	font-size: var(--tekst-mobile-p-regular-size);
+	line-height: var(--tekst-mobile-p-regular-line-height);
+	text-decoration: none;
+}
+
+.zaliha-obavijest__ikona {
+	display: inline-flex;
+	flex: 0 0 auto;
+	color: var(--boja-gray-800);
+}
+
+.zaliha-obavijest__ikona .ikona {
+	width: var(--ikona-24);
+	height: var(--ikona-24);
+}
+
+.zaliha-obavijest strong {
+	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.zaliha-pracenja__popis {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.lista-zelja-stavka__obavijest {
+	width: 100%;
+}
+
+.lista-zelja-stavka .zaliha-obrazac {
+	margin-top: var(--razmak-150);
+}

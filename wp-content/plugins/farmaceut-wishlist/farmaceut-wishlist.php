@@ -25,6 +25,9 @@ require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/klasa-spremiste.php';
 require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/pomocne.php';
 require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/klasa-kosarica.php';
 require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/klasa-prikaz.php';
+require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/klasa-zaliha-spremiste.php';
+require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/klasa-zaliha-mail.php';
+require_once FARMACEUT_WISHLIST_PUTANJA . 'includes/klasa-zaliha.php';
 
 /**
  * Pokreće listu želja kad je WooCommerce dostupan.
@@ -37,6 +40,7 @@ function farmaceut_wishlist_pokreni(): void {
 	Farmaceut_Wishlist_Spremiste::pokreni();
 	Farmaceut_Wishlist_Kosarica::pokreni();
 	Farmaceut_Wishlist_Prikaz::pokreni();
+	Farmaceut_Zaliha::pokreni();
 }
 add_action( 'plugins_loaded', 'farmaceut_wishlist_pokreni' );
 
@@ -49,5 +53,6 @@ function farmaceut_wishlist_aktivacija(): void {
 	}
 
 	Farmaceut_Wishlist_Prikaz::osiguraj_stranicu();
+	Farmaceut_Zaliha_Spremiste::instaliraj();
 }
 register_activation_hook( __FILE__, 'farmaceut_wishlist_aktivacija' );

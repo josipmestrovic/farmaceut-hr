@@ -100,4 +100,10 @@ $farmaceut_wishlist_gumb       = ! $farmaceut_wishlist_dostupan
 			?>
 		</button>
 	</div>
+	<?php if ( ! $farmaceut_wishlist_zaliha_ima && class_exists( 'Farmaceut_Zaliha' ) ) : ?>
+		<button class="gumb gumb--outline lista-zelja-stavka__obavijest" type="button" data-zaliha-otvori>
+			<?php esc_html_e( 'Obavijesti me', 'farmaceut-wishlist' ); ?>
+		</button>
+		<?php Farmaceut_Zaliha::ispisi_obrazac( $farmaceut_wishlist_stavka, 0, true ); ?>
+	<?php endif; ?>
 </article>

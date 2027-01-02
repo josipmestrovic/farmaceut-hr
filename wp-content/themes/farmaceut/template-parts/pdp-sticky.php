@@ -38,19 +38,22 @@ $farmaceut_moze      = $farmaceut_proizvod->is_in_stock();
 		</p>
 		<div class="pdp-sticky__akcije">
 			<?php
-			get_template_part(
-				'template-parts/pdp-kolicina',
-				null,
-				array(
-					'min' => $farmaceut_min,
-					'max' => $farmaceut_max,
-					'id'  => 'pdp-sticky',
-				)
-			);
+			if ( $farmaceut_moze ) {
+				get_template_part(
+					'template-parts/pdp-kolicina',
+					null,
+					array(
+						'min' => $farmaceut_min,
+						'max' => $farmaceut_max,
+						'id'  => 'pdp-sticky',
+					)
+				);
+			}
 			?>
-			<button type="button" class="pdp-dodaj pdp-sticky__dodaj" data-pdp-sticky-dodaj <?php disabled( ! $farmaceut_moze ); ?>>
-				<span class="pdp-dodaj__tekst"><?php echo $farmaceut_moze ? esc_html__( 'Dodaj u košaricu', 'farmaceut' ) : esc_html__( 'Trenutno nedostupno', 'farmaceut' ); ?></span>
-				<?php farmaceut_ikona( 'shopping-cart-01.svg', 18, 18 ); ?>
+			<button type="button" class="pdp-dodaj pdp-sticky__dodaj" data-pdp-sticky-dodaj <?php echo $farmaceut_moze ? '' : 'data-zaliha-otvori'; ?>>
+				<span class="pdp-dodaj__tekst"><?php echo $farmaceut_moze ? esc_html__( 'Dodaj u košaricu', 'farmaceut' ) : esc_html__( 'Obavijesti me', 'farmaceut' ); ?></span>
+				<span class="pdp-dodaj__ikona" data-pdp-ikona-kosarica <?php echo $farmaceut_moze ? '' : 'hidden'; ?>><?php farmaceut_ikona( 'shopping-cart-01.svg', 18, 18 ); ?></span>
+				<span class="pdp-dodaj__ikona" data-pdp-ikona-zaliha <?php echo $farmaceut_moze ? 'hidden' : ''; ?>><?php farmaceut_ikona( 'bell-01.svg', 18, 18 ); ?></span>
 			</button>
 		</div>
 	</div>

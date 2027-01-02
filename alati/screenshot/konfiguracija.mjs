@@ -17,6 +17,7 @@ export const stranice = [
   { id: 'proizvod-jednostavni', putanja: '/product/vitamin-c-1000-mg/', cijena: true, jedinicna: true },
   { id: 'proizvod-akcija', putanja: '/product/magnezij-citrat/', cijena: true, omnibus: true, jedinicna: true },
   { id: 'proizvod-varijabilni', putanja: '/product/omega-3/', cijena: true },
+  { id: 'proizvod-rasprodano', putanja: '/product/cink-15-mg/', cijena: true, zaliha: true },
   { id: 'kategorija', putanja: '/product-category/vitamini/', cijena: true, baznaNaKartici: true, omnibusNaKartici: true },
   { id: 'pretraga', putanja: '/?s=magnezij&post_type=product', cijena: true, baznaNaKartici: true, omnibusNaKartici: true },
   { id: 'kosarica', putanja: '/cart/', kosarica: true, cijena: true },

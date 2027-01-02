@@ -149,8 +149,10 @@
 	gap: var(--razmak-250);
 }
 
-.pdp-sazetak {
+.pdp-sazetak,
+.woocommerce div.product.pdp-proizvod div.summary.pdp-sazetak {
 	order: 4;
+	margin-bottom: 0;
 }
 
 .pdp-ponuda {
@@ -438,6 +440,10 @@
 .pdp-strucni__tekst {
 	margin-top: var(--razmak-200);
 	color: var(--boja-tekst);
+}
+
+.pdp-koristi__tekst > p:last-child {
+	margin-bottom: 0;
 }
 
 .pdp-placanje {
@@ -977,6 +983,20 @@ body.pdp-js .pdp-kupnja-akcije {
 	color: var(--boja-gray-900);
 	font-size: var(--tekst-mobile-p-medium-size);
 	font-weight: var(--tekst-mobile-p-medium-weight);
+}
+
+.pdp-dodaj__ikona {
+	display: inline-flex;
+	color: inherit;
+}
+
+.pdp-dodaj__ikona[hidden] {
+	display: none;
+}
+
+.pdp-dodaj__ikona .ikona {
+	width: var(--ikona-18);
+	height: var(--ikona-18);
 }
 
 .pdp-dodaj {

@@ -31,7 +31,6 @@ $farmaceut_mreza = ! empty( $args['mreza'] );
 					data-naziv="<?php echo esc_attr( $farmaceut_opcija['naziv'] ); ?>"
 					data-nedostupno="<?php echo esc_attr( $farmaceut_opcija['nedostupno'] ); ?>"
 					aria-pressed="false"
-					<?php disabled( '' !== $farmaceut_opcija['nedostupno'] ); ?>
 				>
 					<?php if ( ! empty( $farmaceut_grupa['okus'] ) && '' !== $farmaceut_opcija['slika'] ) : ?>
 						<img class="pdp-cip__slika" src="<?php echo esc_url( $farmaceut_opcija['slika'] ); ?>" alt="" width="50" height="50">
