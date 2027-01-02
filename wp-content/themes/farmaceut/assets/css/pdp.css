@@ -442,6 +442,10 @@
 	color: var(--boja-tekst);
 }
 
+.pdp-koristi__tekst > p:last-child {
+	margin-bottom: 0;
+}
+
 .pdp-placanje {
 	margin-top: var(--razmak-300);
 	text-align: center;
