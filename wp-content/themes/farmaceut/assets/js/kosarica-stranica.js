@@ -406,10 +406,6 @@
 				if (greska) {
 					greska.hidden = true;
 				}
-				var toast = document.querySelector('[data-preklop-toast]');
-				if (toast) {
-					toast.hidden = true;
-				}
 				return;
 			}
 			if (greska) {

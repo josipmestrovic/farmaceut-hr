@@ -246,6 +246,10 @@
 				}
 				window.location.reload();
 			}).catch(function () {
+				if (greska) {
+					greska.hidden = false;
+					greska.textContent = tekst.greska || '';
+				}
 				kuponUToku = false;
 				primijeni.disabled = false;
 			});
