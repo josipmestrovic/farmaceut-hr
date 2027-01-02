@@ -118,6 +118,9 @@ if ( $farmaceut_potvrda['neuspjeh'] ) {
 						<p><span><?php esc_html_e( 'Ukupan iznos:', 'farmaceut' ); ?></span> <strong><?php echo wp_kses_post( wc_price( (float) $farmaceut_potvrda['ukupno'] ) ); ?></strong></p>
 						<p><span><?php esc_html_e( 'Način plaćanja:', 'farmaceut' ); ?></span> <strong><?php echo esc_html( (string) $farmaceut_potvrda['placanje'] ); ?></strong></p>
 						<p><span><?php esc_html_e( 'Način dostave:', 'farmaceut' ); ?></span> <strong><?php echo esc_html( (string) $farmaceut_potvrda['dostava'] ); ?></strong></p>
+						<?php if ( ! empty( $farmaceut_potvrda['paketomat'] ) ) : ?>
+							<p><span><?php esc_html_e( 'Paketomat:', 'farmaceut' ); ?></span> <strong><?php echo esc_html( (string) $farmaceut_potvrda['paketomat'] ); ?></strong></p>
+						<?php endif; ?>
 					</div>
 				</section>
 			<?php endif; ?>

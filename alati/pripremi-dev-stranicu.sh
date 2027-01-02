@@ -56,6 +56,7 @@ ln -sfn "$REPO_ROOT/wp-content/themes/farmaceut" "$FARMACEUT_DEV_DIR/wp-content/
 ln -sfn "$REPO_ROOT/wp-content/plugins/farmaceut-cjenik" "$FARMACEUT_DEV_DIR/wp-content/plugins/farmaceut-cjenik"
 ln -sfn "$REPO_ROOT/wp-content/plugins/farmaceut-shop" "$FARMACEUT_DEV_DIR/wp-content/plugins/farmaceut-shop"
 ln -sfn "$REPO_ROOT/wp-content/plugins/farmaceut-wishlist" "$FARMACEUT_DEV_DIR/wp-content/plugins/farmaceut-wishlist"
+ln -sfn "$REPO_ROOT/wp-content/plugins/farmaceut-dostava" "$FARMACEUT_DEV_DIR/wp-content/plugins/farmaceut-dostava"
 
 if [ ! -f "$PRIJAVA_DATOTEKA" ]; then
 	LOZINKA=$(php -r 'echo bin2hex(random_bytes(8));')
@@ -136,6 +137,7 @@ fi
 wp_dev plugin activate farmaceut-cjenik
 wp_dev plugin activate farmaceut-shop
 wp_dev plugin activate farmaceut-wishlist
+wp_dev plugin activate farmaceut-dostava
 wp_dev option update wc_feature_woocommerce_brands_enabled yes >/dev/null
 
 # WooCommerce stranice, valuta i hrvatski prikaz cijena.

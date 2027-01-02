@@ -20,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</button>
 		</div>
 		<div class="preklop__sadrzaj kosarica-dijalog">
-			<p class="kosarica-dijalog__tekst"><?php esc_html_e( 'Plaćanje pouzećem nije moguće za dostavu na GLS paketomat.', 'farmaceut' ); ?></p>
-			<p class="kosarica-dijalog__tekst"><?php esc_html_e( 'Za plaćanje pouzećem odaberi dostavu na kućnu adresu ili plati drugom metodom za dostavu na paketomat.', 'farmaceut' ); ?></p>
+			<p class="kosarica-dijalog__tekst"><?php esc_html_e( 'Plaćanje pouzećem nije moguće za dostavu na', 'farmaceut' ); ?> <strong><?php esc_html_e( 'GLS paketomat', 'farmaceut' ); ?></strong>.</p>
+			<p class="kosarica-dijalog__tekst"><?php esc_html_e( 'Za plaćanje pouzećem odaberi', 'farmaceut' ); ?> <strong><?php esc_html_e( 'dostavu na kućnu adresu', 'farmaceut' ); ?></strong> <?php esc_html_e( 'ili plati drugom metodom za dostavu na paketomat.', 'farmaceut' ); ?></p>
 			<button class="gumb" type="button" data-preklop-zatvori><?php esc_html_e( 'Razumijem', 'farmaceut' ); ?></button>
 		</div>
 	</div>

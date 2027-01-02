@@ -151,6 +151,7 @@ function farmaceut_potvrda_podaci( WC_Order $narudzba ): array {
 		'ukupno'      => (float) $narudzba->get_total(),
 		'placanje'    => farmaceut_potvrda_nacin_placanja( $narudzba ),
 		'dostava'     => $dostava,
+		'paketomat'   => function_exists( 'farmaceut_dostava_paketomat_narudzbe' ) ? farmaceut_dostava_paketomat_narudzbe( $narudzba ) : (string) $narudzba->get_meta( '_farmaceut_paketomat' ),
 		'primatelj'   => $racun['primatelj'],
 		'iban'        => $racun['iban'],
 		'iban_prikaz' => farmaceut_potvrda_iban_prikaz( $racun['iban'] ),

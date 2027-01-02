@@ -1,0 +1,64 @@
+{
+	"items": [
+		{
+			"id": "HR10000-PLOCKER168",
+			"name": "GLS Paketomat 1728",
+			"type": "parcel-locker",
+			"contact": {
+				"countryCode": "HR",
+				"postalCode": "10000",
+				"city": "Zagreb",
+				"address": "Vukovarska Ulica 32"
+			},
+			"location": [45.79360559, 15.96941332]
+		},
+		{
+			"id": "HR10000-PLOCKER001",
+			"name": "GLS Paketomat 1001",
+			"type": "parcel-locker",
+			"contact": {
+				"countryCode": "HR",
+				"postalCode": "10000",
+				"city": "Zagreb",
+				"address": "Ilica 1"
+			},
+			"location": [45.8131, 15.9772]
+		},
+		{
+			"id": "HR21000-PLOCKER010",
+			"name": "GLS Paketomat 2100",
+			"type": "parcel-locker",
+			"contact": {
+				"countryCode": "HR",
+				"postalCode": "21000",
+				"city": "Split",
+				"address": "Domovinskog rata 10"
+			},
+			"location": [43.5081, 16.4402]
+		},
+		{
+			"id": "HR51000-SHOP001",
+			"name": "GLS ParcelShop Rijeka",
+			"type": "parcel-shop",
+			"contact": {
+				"countryCode": "HR",
+				"postalCode": "51000",
+				"city": "Rijeka",
+				"address": "Korzo 5"
+			},
+			"location": [45.3271, 14.4422]
+		},
+		{
+			"id": "HR31000-SHOP002",
+			"name": "GLS ParcelShop Osijek",
+			"type": "parcel-shop",
+			"contact": {
+				"countryCode": "HR",
+				"postalCode": "31000",
+				"city": "Osijek",
+				"address": "Županijska 6"
+			},
+			"location": [45.5585, 18.6756]
+		}
+	]
+}

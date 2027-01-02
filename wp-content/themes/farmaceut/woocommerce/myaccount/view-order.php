@@ -54,7 +54,7 @@ $farmaceut_iste   = farmaceut_racun_narudzba_adrese_iste( $order );
 			<?php foreach ( $order->get_fees() as $farmaceut_naknada ) : ?>
 				<p class="racun-tablica__red">
 					<span><?php echo esc_html( $farmaceut_naknada->get_name() ); ?></span>
-					<span><?php echo wp_kses_post( wc_price( (float) $farmaceut_naknada->get_total() ) ); ?></span>
+					<span><?php echo wp_kses_post( wc_price( (float) $farmaceut_naknada->get_total() + (float) $farmaceut_naknada->get_total_tax() ) ); ?></span>
 				</p>
 			<?php endforeach; ?>
 			<p class="racun-tablica__red racun-tablica__red--ukupno">
@@ -71,6 +71,15 @@ $farmaceut_iste   = farmaceut_racun_narudzba_adrese_iste( $order );
 				<span><?php esc_html_e( 'Način dostave', 'farmaceut' ); ?></span>
 				<span><?php echo esc_html( $order->get_shipping_method() ); ?></span>
 			</p>
+			<?php
+			$farmaceut_paketomat = function_exists( 'farmaceut_dostava_paketomat_narudzbe' ) ? farmaceut_dostava_paketomat_narudzbe( $order ) : (string) $order->get_meta( '_farmaceut_paketomat' );
+			if ( '' !== $farmaceut_paketomat ) :
+				?>
+				<p class="racun-tablica__red">
+					<span><?php esc_html_e( 'Paketomat', 'farmaceut' ); ?></span>
+					<span><?php echo esc_html( $farmaceut_paketomat ); ?></span>
+				</p>
+			<?php endif; ?>
 			<p class="racun-tablica__red">
 				<span><?php esc_html_e( 'Način plaćanja', 'farmaceut' ); ?></span>
 				<span><?php echo esc_html( $order->get_payment_method_title() ); ?></span>

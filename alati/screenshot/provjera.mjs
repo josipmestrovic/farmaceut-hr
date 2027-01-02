@@ -221,6 +221,42 @@ async function provjeriPromoToast(page, stranica, sirina) {
   }
 }
 
+async function provjeriPaketomat(page, stranica, sirina) {
+  const oznaka = `${stranica.id} @ ${sirina.naziv}`;
+  const paket = page.locator('input.shipping_method[data-paketomat="1"]');
+  if ((await paket.count()) < 1) {
+    zapis(`${oznaka}: nema načina dostave GLS paketomat`);
+    return;
+  }
+
+  await paket.first().check();
+  await page.locator('[data-blagajna-paketomat]').first().waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('[data-blagajna-paketomat]').first().click();
+  await page.locator('[data-blagajna-paketomat-pretraga]').waitFor({ state: 'visible', timeout: 10000 });
+  await page.locator('[data-blagajna-paketomat-pretraga]').fill('Vukovarska');
+  const stavka = page.locator('[data-blagajna-paketomat-odaberi="HR10000-PLOCKER168"]');
+  await stavka.waitFor({ state: 'visible', timeout: 10000 });
+  await stavka.click();
+  await page.locator('[data-blagajna-paketomat-odabir]').waitFor({ state: 'visible', timeout: 10000 });
+  const prikaz = (await page.locator('[data-blagajna-paketomat-prikaz]').innerText()).trim();
+  if (!prikaz.includes('HR10000-PLOCKER168')) {
+    zapis(`${oznaka}: odabrani paketomat nije prikazan`);
+  }
+
+  await page.locator('input[name="payment_method"][value="cod"][data-blagajna-cod-blok="1"]').waitFor({ state: 'attached', timeout: 10000 });
+  const cod = page.locator('input[name="payment_method"][value="cod"]');
+  if ((await cod.count()) < 1 || (await cod.getAttribute('data-blagajna-cod-blok')) !== '1') {
+    zapis(`${oznaka}: pouzeće nije onemogućeno uz paketomat`);
+  }
+
+  const adresa = page.locator('input.shipping_method[data-paketomat="0"]');
+  if ((await adresa.count()) > 0) {
+    await adresa.first().check();
+    await page.waitForTimeout(500);
+  }
+  await otvori(page, `${baza}/checkout/`);
+}
+
 function osigurajPosluzitelj() {
   const rezultat = spawnSync('bash', [osigurajSkripta], {
     stdio: 'inherit',
@@ -292,6 +328,8 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     const kupon = page.locator('[data-blagajna-kupon-kvacica]');
     if ((await kupon.count()) < 1) {
       zapis(`${stranica.id} @ ${sirina.naziv}: nema kvačice za kod za popust`);
+    } else if (sirina.naziv === '1280') {
+      await provjeriPaketomat(page, stranica, sirina);
     }
   }
   const status = odgovor ? odgovor.status() : 0;

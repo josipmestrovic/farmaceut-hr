@@ -1,6 +1,6 @@
 <?php
 /**
- * Unos paketomata dok GLS birač nije povezan.
+ * Birač GLS paketomata i ParcelShopa.
  *
  * @package Farmaceut
  */
@@ -8,6 +8,8 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+$farmaceut_mjesta = class_exists( 'Farmaceut_Dostava_Paketomati' ) ? Farmaceut_Dostava_Paketomati::svi() : array();
 ?>
 <div class="preklop preklop--dijalog preklop--uski" id="blagajna-paketomat" data-preklop hidden>
 	<div class="preklop__sloj" data-preklop-zatvori></div>
@@ -20,12 +22,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 			</button>
 		</div>
 		<div class="preklop__sadrzaj kosarica-dijalog">
-			<p class="kosarica-dijalog__tekst"><?php esc_html_e( 'Upiši naziv ili adresu GLS paketomata. Živi birač paketomata još nije povezan.', 'farmaceut' ); ?></p>
 			<label class="polje">
-				<span class="polje__natpis"><?php esc_html_e( 'Paketomat', 'farmaceut' ); ?></span>
-				<input class="polje__unos" type="text" data-blagajna-paketomat-unos value="<?php echo esc_attr( farmaceut_blagajna_paketomat() ); ?>">
+				<span class="polje__natpis"><?php esc_html_e( 'Pretraži paketomat ili ParcelShop', 'farmaceut' ); ?></span>
+				<input class="polje__unos" type="search" data-blagajna-paketomat-pretraga autocomplete="off">
 			</label>
-			<button class="gumb" type="button" data-blagajna-paketomat-spremi><?php esc_html_e( 'Spremi paketomat', 'farmaceut' ); ?></button>
+			<ul class="blagajna-paketomat-popis" data-blagajna-paketomat-popis></ul>
+			<p class="kosarica-dijalog__tekst" data-blagajna-paketomat-prazno hidden><?php esc_html_e( 'Nema paketomata za tu pretragu.', 'farmaceut' ); ?></p>
+			<noscript>
+				<label class="polje">
+					<span class="polje__natpis"><?php esc_html_e( 'Paketomat', 'farmaceut' ); ?></span>
+					<select class="polje__unos" name="farmaceut_paketomat_id" form="checkout" data-blagajna-paketomat-bez-js>
+						<option value=""><?php esc_html_e( 'Odaberi paketomat', 'farmaceut' ); ?></option>
+						<?php foreach ( $farmaceut_mjesta as $farmaceut_mjesto ) : ?>
+							<option value="<?php echo esc_attr( (string) $farmaceut_mjesto['id'] ); ?>" <?php selected( farmaceut_blagajna_paketomat_id(), (string) $farmaceut_mjesto['id'] ); ?>>
+								<?php echo esc_html( Farmaceut_Dostava_Paketomati::prikaz( $farmaceut_mjesto ) ); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+			</noscript>
 		</div>
 	</div>
 </div>

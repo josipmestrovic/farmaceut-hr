@@ -184,6 +184,86 @@
 	width: 100%;
 }
 
+.blagajna-paketomat-odabir {
+	display: flex;
+	grid-column: 1 / -1;
+	flex-direction: column;
+	gap: var(--razmak-50);
+	width: 100%;
+	padding: var(--razmak-150) var(--razmak-200);
+	border: var(--rub-1) solid var(--boja-gray-150);
+	border-radius: var(--radius-md);
+	background: var(--boja-gray-125);
+}
+
+.blagajna-paketomat-odabir__natpis {
+	color: var(--boja-tekst-supporting);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	font-weight: var(--tekst-mobile-ps-regular-weight);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+}
+
+.blagajna-paketomat-odabir strong {
+	color: var(--boja-green-dark-800);
+	font-family: var(--tekst-mobile-ps-medium-family);
+	font-size: var(--tekst-mobile-ps-medium-size);
+	font-weight: var(--tekst-mobile-ps-medium-weight);
+	line-height: var(--tekst-mobile-ps-medium-line-height);
+}
+
+.blagajna-paketomat-popis {
+	display: flex;
+	flex-direction: column;
+	gap: var(--razmak-150);
+	max-height: 40vh;
+	margin: 0;
+	padding: 0;
+	overflow: auto;
+	list-style: none;
+}
+
+.blagajna-paketomat-popis__stavka {
+	width: 100%;
+	padding: var(--razmak-200);
+	border: var(--rub-1) solid var(--boja-gray-200);
+	border-radius: var(--radius-md);
+	background: var(--boja-gray-0);
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+	text-align: left;
+}
+
+.blagajna-opcija--pouzece {
+	grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+}
+
+.blagajna-opcija__crta {
+	width: var(--rub-1);
+	height: var(--razmak-250);
+	background: var(--boja-gray-300);
+}
+
+.blagajna-opcija__naknada,
+.blagajna-opcija__opis {
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	font-weight: var(--tekst-mobile-ps-regular-weight);
+	line-height: var(--tekst-mobile-ps-regular-line-height);
+}
+
+.blagajna-opcija__opis {
+	grid-column: 1 / -1;
+}
+
+.blagajna-placanje__stavka--onemogucena .blagajna-opcija__naknada,
+.blagajna-placanje__stavka--onemogucena .blagajna-opcija__naziv {
+	color: var(--boja-tekst-muted);
+}
+
 .blagajna-dostava,
 .blagajna-placanje__popis,
 .blagajna-info,
@@ -200,9 +280,25 @@
 	list-style: none;
 }
 
+.blagajna-placanje__stavka--onemogucena {
+	display: flex;
+	align-items: center;
+	border-radius: var(--radius-lg);
+	background: var(--boja-gray-200);
+}
+
 .blagajna-placanje__stavka--onemogucena .blagajna-opcija {
 	color: var(--boja-tekst-muted);
-	background: var(--boja-gray-200);
+	background: transparent;
+	border-color: transparent;
+}
+
+.blagajna-placanje__stavka--onemogucena .input-radio {
+	position: absolute;
+	width: var(--rub-1);
+	height: var(--rub-1);
+	overflow: hidden;
+	clip-path: inset(50%);
 }
 
 .blagajna-info__naslov {
