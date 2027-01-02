@@ -38,6 +38,11 @@ class Farmaceut_Shop_Filter_Upit {
 		add_action( 'before_delete_post', array( __CLASS__, 'ponisti_kes_ako_proizvod' ) );
 		add_action( 'edited_product_cat', array( __CLASS__, 'ponisti_kes' ) );
 		add_action( 'edited_product_brand', array( __CLASS__, 'ponisti_kes' ) );
+		add_action( 'woocommerce_attribute_updated', array( __CLASS__, 'ponisti_kes' ) );
+		add_action( 'woocommerce_attribute_deleted', array( __CLASS__, 'ponisti_kes' ) );
+		add_action( 'created_term', array( __CLASS__, 'ponisti_kes_ako_atribut' ), 10, 3 );
+		add_action( 'edited_term', array( __CLASS__, 'ponisti_kes_ako_atribut' ), 10, 3 );
+		add_action( 'delete_term', array( __CLASS__, 'ponisti_kes_ako_atribut' ), 10, 3 );
 	}
 
 	/**
@@ -90,6 +95,8 @@ class Farmaceut_Shop_Filter_Upit {
 			'cijena_od'     => self::cijena( $izvor['cijena_od'] ?? null ),
 			'cijena_do'     => self::cijena( $izvor['cijena_do'] ?? null ),
 			'cijena_raspon' => self::rasponi( $izvor['cijena_raspon'] ?? array() ),
+			'atribut'       => self::atributi_iz_zahtjeva( $izvor['atribut'] ?? array() ),
+			'ocjena'        => self::ocjena( $izvor['ocjena'] ?? null ),
 			'orderby'       => isset( $izvor['orderby'] ) ? sanitize_key( (string) $izvor['orderby'] ) : '',
 		);
 
@@ -119,7 +126,7 @@ class Farmaceut_Shop_Filter_Upit {
 	 * @return array<string, mixed>
 	 */
 	public static function query_args( ?array $filteri = null ): array {
-		$filteri = $filteri ?? self::trenutni();
+		$filteri = wp_parse_args( $filteri ?? self::trenutni(), self::iz_zahtjeva( array() ) );
 		$args    = array();
 
 		if ( ! empty( $filteri['na_zalihi'] ) ) {
@@ -142,6 +149,20 @@ class Farmaceut_Shop_Filter_Upit {
 		}
 		if ( ! empty( $filteri['cijena_raspon'] ) ) {
 			$args['cijena_raspon'] = array_values( $filteri['cijena_raspon'] );
+		}
+		if ( ! empty( $filteri['atribut'] ) && is_array( $filteri['atribut'] ) ) {
+			$args['atribut'] = array();
+			foreach ( $filteri['atribut'] as $slug => $pojmovi ) {
+				if ( $pojmovi ) {
+					$args['atribut'][ $slug ] = array_values( $pojmovi );
+				}
+			}
+			if ( ! $args['atribut'] ) {
+				unset( $args['atribut'] );
+			}
+		}
+		if ( ! empty( $filteri['ocjena'] ) ) {
+			$args['ocjena'] = (string) (int) $filteri['ocjena'];
 		}
 		$zadani = ( function_exists( 'is_search' ) && is_search() ) ? 'relevance' : 'popularity';
 		if ( ! empty( $filteri['orderby'] ) && $zadani !== $filteri['orderby'] ) {
@@ -166,12 +187,20 @@ class Farmaceut_Shop_Filter_Upit {
 		if ( ! empty( $filteri['na_akciji'] ) ) {
 			++$broj;
 		}
-		$broj += count( $filteri['kategorija'] );
-		$broj += count( $filteri['brend'] );
+		$broj += count( $filteri['kategorija'] ?? array() );
+		$broj += count( $filteri['brend'] ?? array() );
 		if ( null !== $filteri['cijena_od'] || null !== $filteri['cijena_do'] ) {
 			++$broj;
 		}
-		$broj += count( $filteri['cijena_raspon'] );
+		$broj += count( $filteri['cijena_raspon'] ?? array() );
+		if ( ! empty( $filteri['atribut'] ) && is_array( $filteri['atribut'] ) ) {
+			foreach ( $filteri['atribut'] as $pojmovi ) {
+				$broj += count( $pojmovi );
+			}
+		}
+		if ( ! empty( $filteri['ocjena'] ) ) {
+			++$broj;
+		}
 
 		return $broj;
 	}
@@ -221,6 +250,24 @@ class Farmaceut_Shop_Filter_Upit {
 			);
 		}
 
+		if ( ! empty( $filteri['atribut'] ) && is_array( $filteri['atribut'] ) ) {
+			foreach ( $filteri['atribut'] as $slug => $pojmovi ) {
+				if ( 'atribut:' . $slug === $bez || ! $pojmovi ) {
+					continue;
+				}
+				$taksonomija = wc_attribute_taxonomy_name( (string) $slug );
+				if ( ! taxonomy_exists( $taksonomija ) ) {
+					continue;
+				}
+				$tax[] = array(
+					'taxonomy' => $taksonomija,
+					'field'    => 'slug',
+					'terms'    => $pojmovi,
+					'operator' => 'IN',
+				);
+			}
+		}
+
 		if ( count( $tax ) > 1 && empty( $tax['relation'] ) ) {
 			$tax['relation'] = 'AND';
 		}
@@ -236,6 +283,14 @@ class Farmaceut_Shop_Filter_Upit {
 			$meta[] = array(
 				'key'   => '_stock_status',
 				'value' => 'instock',
+			);
+		}
+		if ( 'ocjena' !== $bez && ! empty( $filteri['ocjena'] ) ) {
+			$meta[] = array(
+				'key'     => '_wc_average_rating',
+				'value'   => (float) $filteri['ocjena'],
+				'compare' => '>=',
+				'type'    => 'DECIMAL',
 			);
 		}
 		if ( $meta ) {
@@ -351,11 +406,35 @@ class Farmaceut_Shop_Filter_Upit {
 			return $kes;
 		}
 
+		$atributi = array();
+		foreach ( self::atributi_kataloga() as $slug => $opis ) {
+			$pojmovi = self::facet_pojmova( $opis['taksonomija'], self::ids( $filteri, $kontekst, 'atribut:' . $slug ) );
+			usort(
+				$pojmovi,
+				static function ( $a, $b ) {
+					if ( (int) $a['broj'] === (int) $b['broj'] ) {
+						return strcasecmp( (string) $a['naziv'], (string) $b['naziv'] );
+					}
+					return (int) $b['broj'] <=> (int) $a['broj'];
+				}
+			);
+			if ( $pojmovi ) {
+				$atributi[ $slug ] = array(
+					'slug'        => $slug,
+					'taksonomija' => $opis['taksonomija'],
+					'naziv'       => $opis['naziv'],
+					'pojmovi'     => $pojmovi,
+				);
+			}
+		}
+
 		$podaci = array(
 			'kategorije' => self::facet_pojmova( 'product_cat', self::ids( $filteri, $kontekst, 'kategorija' ) ),
 			'brendovi'   => taxonomy_exists( 'product_brand' ) ? self::facet_pojmova( 'product_brand', self::ids( $filteri, $kontekst, 'brend' ) ) : array(),
+			'atributi'   => $atributi,
 			'zaliha'     => self::broj( $filteri, $kontekst, 'zaliha' ),
 			'akcija'     => self::broj( array_merge( $filteri, array( 'na_akciji' => true ) ), $kontekst ),
+			'ocjene'     => self::brojevi_ocjena( $filteri, $kontekst ),
 			'rasponi'    => self::brojevi_raspona( $filteri, $kontekst ),
 			'cijena_min' => self::granica_cijene( $kontekst, 'min' ),
 			'cijena_max' => self::granica_cijene( $kontekst, 'max' ),
@@ -430,6 +509,31 @@ class Farmaceut_Shop_Filter_Upit {
 				'url'    => self::url( $osnova, $kopija ),
 			);
 		}
+		if ( ! empty( $filteri['atribut'] ) && is_array( $filteri['atribut'] ) ) {
+			foreach ( $filteri['atribut'] as $slug => $pojmovi ) {
+				$taksonomija = wc_attribute_taxonomy_name( (string) $slug );
+				foreach ( $pojmovi as $pojam_slug ) {
+					$pojam                      = taxonomy_exists( $taksonomija ) ? get_term_by( 'slug', $pojam_slug, $taksonomija ) : false;
+					$kopija                     = $filteri;
+					$kopija['atribut'][ $slug ] = array_values( array_diff( $pojmovi, array( $pojam_slug ) ) );
+					if ( ! $kopija['atribut'][ $slug ] ) {
+						unset( $kopija['atribut'][ $slug ] );
+					}
+					$cipovi[] = array(
+						'oznaka' => $pojam && ! is_wp_error( $pojam ) ? $pojam->name : $pojam_slug,
+						'url'    => self::url( $osnova, $kopija ),
+					);
+				}
+			}
+		}
+		if ( ! empty( $filteri['ocjena'] ) ) {
+			$kopija           = $filteri;
+			$kopija['ocjena'] = 0;
+			$cipovi[]         = array(
+				'oznaka' => self::oznaka_ocjene( (int) $filteri['ocjena'] ),
+				'url'    => self::url( $osnova, $kopija ),
+			);
+		}
 
 		return $cipovi;
 	}
@@ -497,6 +601,115 @@ class Farmaceut_Shop_Filter_Upit {
 	}
 
 	/**
+	 * Poništava keš kad se mijenja pojam atributa.
+	 *
+	 * @param int    $term_id  Term ID.
+	 * @param int    $tt_id    Term taxonomy ID.
+	 * @param string $taxonomy Taxonomy.
+	 */
+	public static function ponisti_kes_ako_atribut( $term_id, $tt_id, $taxonomy ): void {
+		unset( $term_id, $tt_id );
+		if ( is_string( $taxonomy ) && 0 === strpos( $taxonomy, 'pa_' ) ) {
+			self::ponisti_kes();
+		}
+	}
+
+	/**
+	 * Duboka kombinacija: dvije ili više skupina filtera.
+	 *
+	 * @param array<string, mixed> $filteri Filters.
+	 */
+	public static function duboka_kombinacija( array $filteri ): bool {
+		$skupine = 0;
+		if ( ! empty( $filteri['na_zalihi'] ) ) {
+			++$skupine;
+		}
+		if ( ! empty( $filteri['na_akciji'] ) ) {
+			++$skupine;
+		}
+		if ( ! empty( $filteri['kategorija'] ) ) {
+			++$skupine;
+		}
+		if ( ! empty( $filteri['brend'] ) ) {
+			++$skupine;
+		}
+		if ( self::ima_cijenu( $filteri ) ) {
+			++$skupine;
+		}
+		if ( ! empty( $filteri['ocjena'] ) ) {
+			++$skupine;
+		}
+		if ( ! empty( $filteri['atribut'] ) && is_array( $filteri['atribut'] ) ) {
+			foreach ( $filteri['atribut'] as $pojmovi ) {
+				if ( $pojmovi ) {
+					++$skupine;
+				}
+			}
+		}
+
+		return $skupine >= 2;
+	}
+
+	/**
+	 * Kanonski URL popisa bez filtera.
+	 *
+	 * @param string               $osnova  Base URL.
+	 * @param array<string, mixed> $filteri Filters, unused.
+	 */
+	public static function kanonski_url( string $osnova, array $filteri ): string {
+		unset( $filteri );
+		return $osnova;
+	}
+
+	/**
+	 * Postojeći pa_* atributi kataloga, poredani kao u Figmi.
+	 *
+	 * @return array<string, array{slug: string, taksonomija: string, naziv: string}>
+	 */
+	public static function atributi_kataloga(): array {
+		if ( ! function_exists( 'wc_get_attribute_taxonomies' ) ) {
+			return array();
+		}
+
+		$redoslijed = array(
+			'zdravstveni-cilj',
+			'zdravstveni_cilj',
+			'cilj',
+			'aktivni-sastojak',
+			'sastojak',
+			'prehrana',
+			'certifikat',
+			'oblik',
+			'spol',
+			'dob',
+			'okus',
+		);
+		$nadjeni    = array();
+		foreach ( wc_get_attribute_taxonomies() as $atribut ) {
+			$slug        = (string) $atribut->attribute_name;
+			$taksonomija = wc_attribute_taxonomy_name( $slug );
+			if ( ! taxonomy_exists( $taksonomija ) ) {
+				register_taxonomy( $taksonomija, array( 'product' ), array( 'hierarchical' => false ) );
+			}
+			$nadjeni[ $slug ] = array(
+				'slug'        => $slug,
+				'taksonomija' => $taksonomija,
+				'naziv'       => self::naziv_atributa( $slug, (string) $atribut->attribute_label ),
+			);
+		}
+
+		$izlaz = array();
+		foreach ( $redoslijed as $slug ) {
+			if ( isset( $nadjeni[ $slug ] ) ) {
+				$izlaz[ $slug ] = $nadjeni[ $slug ];
+				unset( $nadjeni[ $slug ] );
+			}
+		}
+
+		return $izlaz + $nadjeni;
+	}
+
+	/**
 	 * Upit ID-eva.
 	 *
 	 * @param array<string, mixed> $filteri  Filters.
@@ -560,21 +773,25 @@ class Farmaceut_Shop_Filter_Upit {
 
 		$brojevi = array();
 		if ( $ids ) {
-			global $wpdb;
-			$mjesta = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- mjesta su samo %d.
-			$upit = $wpdb->prepare(
-				"SELECT tt.term_id, COUNT(DISTINCT tr.object_id) AS broj
-				FROM {$wpdb->term_relationships} tr
-				INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
-				WHERE tt.taxonomy = %s AND tr.object_id IN ({$mjesta})
-				GROUP BY tt.term_id",
-				array_merge( array( $taksonomija ), $ids )
-			);
-			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$redovi = $wpdb->get_results( $upit ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- upit je pripremljen iznad.
-			foreach ( $redovi as $red ) {
-				$brojevi[ (int) $red->term_id ] = (int) $red->broj;
+			$brojevi = self::brojevi_iz_lookup( $taksonomija, $ids );
+			if ( null === $brojevi ) {
+				global $wpdb;
+				$mjesta = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- mjesta su samo %d.
+				$upit = $wpdb->prepare(
+					"SELECT tt.term_id, COUNT(DISTINCT tr.object_id) AS broj
+					FROM {$wpdb->term_relationships} tr
+					INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
+					WHERE tt.taxonomy = %s AND tr.object_id IN ({$mjesta})
+					GROUP BY tt.term_id",
+					array_merge( array( $taksonomija ), $ids )
+				);
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$redovi  = $wpdb->get_results( $upit ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- upit je pripremljen iznad.
+				$brojevi = array();
+				foreach ( $redovi as $red ) {
+					$brojevi[ (int) $red->term_id ] = (int) $red->broj;
+				}
 			}
 		}
 
@@ -642,6 +859,52 @@ class Farmaceut_Shop_Filter_Upit {
 		$brojevi = array();
 		foreach ( $skupovi as $term_id => $proizvodi ) {
 			$brojevi[ (int) $term_id ] = count( $proizvodi );
+		}
+
+		return $brojevi;
+	}
+
+	/**
+	 * Brojevi iz WooCommerce lookup tablice atributa, ili null ako tablica nije dostupna.
+	 *
+	 * @param string $taksonomija Taxonomy.
+	 * @param int[]  $ids         Product IDs.
+	 * @return array<int, int>|null
+	 */
+	private static function brojevi_iz_lookup( string $taksonomija, array $ids ): ?array {
+		if ( 0 !== strpos( $taksonomija, 'pa_' ) || ! $ids ) {
+			return null;
+		}
+
+		global $wpdb;
+		$tablica = $wpdb->prefix . 'wc_product_attributes_lookup';
+		$ima     = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $tablica ) );
+		if ( $ima !== $tablica ) {
+			return null;
+		}
+
+		$mjesta = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- mjesta su samo %d, tablica je prefiks.
+		$upit = $wpdb->prepare(
+			"SELECT term_id, COUNT(DISTINCT product_or_parent_id) AS broj
+			FROM {$tablica}
+			WHERE taxonomy = %s AND product_or_parent_id IN ({$mjesta})
+			GROUP BY term_id",
+			array_merge( array( $taksonomija ), $ids )
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$redovi = $wpdb->get_results( $upit ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- upit je pripremljen iznad.
+		if ( ! is_array( $redovi ) ) {
+			return null;
+		}
+
+		$brojevi = array();
+		foreach ( $redovi as $red ) {
+			$brojevi[ (int) $red->term_id ] = (int) $red->broj;
+		}
+
+		if ( ! $brojevi ) {
+			return null;
 		}
 
 		return $brojevi;
@@ -904,6 +1167,115 @@ class Farmaceut_Shop_Filter_Upit {
 			return $ids ? $ids : array( 0 );
 		}
 		return $ids;
+	}
+
+	/**
+	 * Sanitizirani atributi iz zahtjeva. Nepostojeći atribut ili pojam se odbacuje.
+	 *
+	 * @param mixed $vrijednost Raw value.
+	 * @return array<string, string[]>
+	 */
+	private static function atributi_iz_zahtjeva( $vrijednost ): array {
+		if ( ! is_array( $vrijednost ) ) {
+			return array();
+		}
+
+		$izlaz = array();
+		foreach ( self::atributi_kataloga() as $slug => $opis ) {
+			if ( ! isset( $vrijednost[ $slug ] ) ) {
+				continue;
+			}
+			$pojmovi = self::slugovi( $vrijednost[ $slug ], $opis['taksonomija'] );
+			if ( $pojmovi ) {
+				$izlaz[ $slug ] = $pojmovi;
+			}
+		}
+
+		return $izlaz;
+	}
+
+	/**
+	 * Ocjena 1–5 iz zahtjeva.
+	 *
+	 * @param mixed $vrijednost Raw value.
+	 */
+	private static function ocjena( $vrijednost ): int {
+		if ( null === $vrijednost || '' === $vrijednost || ! is_numeric( $vrijednost ) ) {
+			return 0;
+		}
+		$broj = (int) $vrijednost;
+		if ( $broj < 1 || $broj > 5 ) {
+			return 0;
+		}
+		return $broj;
+	}
+
+	/**
+	 * Natpis atributa prema Figmi kad je slug poznat.
+	 *
+	 * @param string $slug  Attribute slug.
+	 * @param string $naziv Stored label.
+	 */
+	private static function naziv_atributa( string $slug, string $naziv ): string {
+		$poznati = array(
+			'zdravstveni-cilj' => 'Zdravstveni cilj / tegoba',
+			'zdravstveni_cilj' => 'Zdravstveni cilj / tegoba',
+			'cilj'             => 'Zdravstveni cilj / tegoba',
+			'aktivni-sastojak' => 'Aktivni sastojak',
+			'sastojak'         => 'Aktivni sastojak',
+			'prehrana'         => 'Prehrana / certifikat',
+			'certifikat'       => 'Prehrana / certifikat',
+			'oblik'            => 'Oblik proizvoda',
+			'spol'             => 'Spol',
+			'dob'              => 'Dob',
+			'okus'             => 'Okus',
+		);
+
+		return $poznati[ $slug ] ?? $naziv;
+	}
+
+	/**
+	 * Natpis chipa ocjene.
+	 *
+	 * @param int $ocjena Rating.
+	 */
+	public static function oznaka_ocjene( int $ocjena ): string {
+		if ( 5 === $ocjena ) {
+			return '5,0';
+		}
+		return sprintf( '%d,0 i više', $ocjena );
+	}
+
+	/**
+	 * Brojevi po pragu ocjene, bez trenutnog filtra ocjene.
+	 *
+	 * @param array<string, mixed> $filteri  Filters.
+	 * @param string               $kontekst Category slug.
+	 * @return array<int, int>
+	 */
+	private static function brojevi_ocjena( array $filteri, string $kontekst ): array {
+		$ids   = self::ids( $filteri, $kontekst, 'ocjena' );
+		$izlaz = array(
+			5 => 0,
+			4 => 0,
+			3 => 0,
+			2 => 0,
+			1 => 0,
+		);
+		if ( ! $ids ) {
+			return $izlaz;
+		}
+
+		foreach ( $ids as $id ) {
+			$ocjena = (float) get_post_meta( $id, '_wc_average_rating', true );
+			for ( $prag = 1; $prag <= 5; $prag++ ) {
+				if ( $ocjena >= (float) $prag ) {
+					++$izlaz[ $prag ];
+				}
+			}
+		}
+
+		return $izlaz;
 	}
 
 	/**

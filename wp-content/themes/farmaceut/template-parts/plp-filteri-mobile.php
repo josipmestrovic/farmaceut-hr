@@ -25,13 +25,11 @@ $farmaceut_osnova  = farmaceut_katalog_osnovni_url();
 			<p class="filter-zaglavlje__naslov" id="katalog-filteri-naslov">
 				<?php
 				echo esc_html(
-					$farmaceut_broj
-						? sprintf(
-							/* translators: %d: active filter count. */
-							__( 'Filteri (%d)', 'farmaceut' ),
-							$farmaceut_broj
-						)
-						: __( 'Filteri', 'farmaceut' )
+					sprintf(
+						/* translators: %d: active filter count. */
+						__( 'Filteri (%d)', 'farmaceut' ),
+						$farmaceut_broj
+					)
 				);
 				?>
 			</p>

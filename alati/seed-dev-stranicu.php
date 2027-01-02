@@ -249,8 +249,8 @@ function farmaceut_dev_ukloni(): array {
 		}
 	}
 
-	$roditelj_ids        = array();
-	$uklonjeno_proizvoda = 0;
+	$roditelj_ids         = array();
+	$uklonjeno_proizvoda  = 0;
 	$uklonjeno_varijacija = 0;
 
 	foreach ( $roditelji as $roditelj ) {
@@ -282,10 +282,10 @@ function farmaceut_dev_ukloni(): array {
 	}
 
 	return array(
-		'proizvodi'   => $uklonjeno_proizvoda,
-		'varijacije'  => $uklonjeno_varijacija,
-		'slike'       => farmaceut_dev_ukloni_slike(),
-		'kuponi'      => farmaceut_dev_ukloni_kupone(),
+		'proizvodi'  => $uklonjeno_proizvoda,
+		'varijacije' => $uklonjeno_varijacija,
+		'slike'      => farmaceut_dev_ukloni_slike(),
+		'kuponi'     => farmaceut_dev_ukloni_kupone(),
 	);
 }
 
@@ -533,7 +533,7 @@ function farmaceut_dev_brend( string $sku, string $naziv, string $slug, bool $az
 		return;
 	}
 
-	$pojam     = get_term_by( 'slug', $slug, 'product_brand' );
+	$pojam      = get_term_by( 'slug', $slug, 'product_brand' );
 	$novi_brend = false;
 	if ( ! $pojam ) {
 		$stvoren = wp_insert_term( $naziv, 'product_brand', array( 'slug' => $slug ) );
@@ -563,6 +563,173 @@ function farmaceut_dev_brend( string $sku, string $naziv, string $slug, bool $az
 		)
 	);
 	update_term_meta( $pojam->term_id, 'farmaceut_brend_web', 'https://www.farmaceut.hr/' );
+}
+
+/**
+ * Registrira pa_* atribut ako još ne postoji.
+ *
+ * @param string $naziv Label.
+ * @param string $slug  Slug without pa_.
+ */
+function farmaceut_dev_atribut( string $naziv, string $slug ): string {
+	$taksonomija = wc_attribute_taxonomy_name( $slug );
+	$postoji     = false;
+	foreach ( wc_get_attribute_taxonomies() as $atribut ) {
+		if ( $slug === $atribut->attribute_name ) {
+			$postoji = true;
+			break;
+		}
+	}
+	if ( ! $postoji ) {
+		wc_create_attribute(
+			array(
+				'name'         => $naziv,
+				'slug'         => $slug,
+				'type'         => 'select',
+				'order_by'     => 'menu_order',
+				'has_archives' => false,
+			)
+		);
+		delete_transient( 'wc_attribute_taxonomies' );
+	}
+	if ( ! taxonomy_exists( $taksonomija ) ) {
+		register_taxonomy( $taksonomija, array( 'product' ), array( 'hierarchical' => false ) );
+	}
+
+	return $taksonomija;
+}
+
+/**
+ * Dodijeli pojmove atributa FARM-DEV proizvodu.
+ *
+ * @param string   $sku         Product SKU.
+ * @param string   $taksonomija Taxonomy.
+ * @param string[] $nazivi      Term names.
+ */
+function farmaceut_dev_dodijeli_atribut( string $sku, string $taksonomija, array $nazivi ): void {
+	$id       = wc_get_product_id_by_sku( $sku );
+	$proizvod = $id ? wc_get_product( $id ) : null;
+	if ( ! $proizvod ) {
+		return;
+	}
+
+	$ids = array();
+	foreach ( $nazivi as $naziv ) {
+		$slug  = sanitize_title( $naziv );
+		$pojam = get_term_by( 'slug', $slug, $taksonomija );
+		if ( ! $pojam ) {
+			$stvoren = wp_insert_term( $naziv, $taksonomija, array( 'slug' => $slug ) );
+			if ( is_wp_error( $stvoren ) ) {
+				continue;
+			}
+			$ids[] = (int) $stvoren['term_id'];
+		} else {
+			$ids[] = (int) $pojam->term_id;
+		}
+	}
+
+	wp_set_object_terms( $id, $ids, $taksonomija );
+	$atribut = new WC_Product_Attribute();
+	$atribut->set_id( wc_attribute_taxonomy_id_by_name( $taksonomija ) );
+	$atribut->set_name( $taksonomija );
+	$atribut->set_options( $ids );
+	$atribut->set_visible( true );
+	$atribut->set_variation( false );
+	$postojeci                 = $proizvod->get_attributes();
+	$postojeci[ $taksonomija ] = $atribut;
+	$proizvod->set_attributes( $postojeci );
+	$proizvod->save();
+}
+
+/**
+ * FARM-DEV atributi za napredne filtere. Ne dira proizvode izvan seeda.
+ */
+function farmaceut_dev_faceti(): void {
+	$cilj     = farmaceut_dev_atribut( 'Zdravstveni cilj', 'zdravstveni-cilj' );
+	$sastojak = farmaceut_dev_atribut( 'Aktivni sastojak', 'aktivni-sastojak' );
+	$prehrana = farmaceut_dev_atribut( 'Prehrana', 'prehrana' );
+	$oblik    = farmaceut_dev_atribut( 'Oblik', 'oblik' );
+	$spol     = farmaceut_dev_atribut( 'Spol', 'spol' );
+	$dob      = farmaceut_dev_atribut( 'Dob', 'dob' );
+	$okus     = farmaceut_dev_atribut( 'Okus', 'okus' );
+
+	$sastojci = array(
+		'Magnezij',
+		'Vitamin C',
+		'Cink',
+		'Kolagen',
+		'Omega-3',
+		'Probiotik',
+		'Vitamin D',
+		'Željezo',
+		'Kalcij',
+		'Selen',
+		'Biotin',
+		'Kurkuma',
+		'Ashwagandha',
+		'Melatonin',
+		'Koenzim Q10',
+		'Glukozamin',
+		'Hijaluron',
+		'Lutein',
+		'Krom',
+		'Jod',
+	);
+	foreach ( $sastojci as $i => $naziv ) {
+		$sku = 'FARM-DEV-FACET-' . str_pad( (string) ( $i + 1 ), 2, '0', STR_PAD_LEFT );
+		$id  = wc_get_product_id_by_sku( $sku );
+		if ( ! $id ) {
+			$proizvod = new WC_Product_Simple();
+			$proizvod->set_name( 'Dev facet ' . $naziv );
+			$proizvod->set_sku( $sku );
+			$proizvod->set_status( 'publish' );
+			$proizvod->set_catalog_visibility( 'visible' );
+			$proizvod->set_regular_price( (string) ( 8 + $i ) );
+			$proizvod->set_manage_stock( true );
+			$proizvod->set_stock_quantity( 10 );
+			$proizvod->set_stock_status( 'instock' );
+			$kat = get_term_by( 'slug', 'minerali', 'product_cat' );
+			if ( $kat && ! is_wp_error( $kat ) ) {
+				$proizvod->set_category_ids( array( (int) $kat->term_id ) );
+			}
+			$proizvod->save();
+		}
+		farmaceut_dev_dodijeli_atribut( $sku, $sastojak, array( $naziv ) );
+		farmaceut_dev_dodijeli_atribut( $sku, $oblik, array( 0 === $i % 3 ? 'Prah' : ( 1 === $i % 3 ? 'Tablete' : 'Kapsule' ) ) );
+		farmaceut_dev_dodijeli_atribut( $sku, $okus, array( 0 === $i % 3 ? 'Naranča' : ( 1 === $i % 3 ? 'Limun' : 'Bez okusa' ) ) );
+	}
+
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-VITC', $cilj, array( 'Imunitet', 'Podrška imunitetu' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-VITC', $sastojak, array( 'Vitamin C' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-VITC', $prehrana, array( 'Bez glutena' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-VITC', $oblik, array( 'Kapsule' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-VITC', $spol, array( 'Žene', 'Muškarci' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-VITC', $dob, array( 'Odrasli' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-MAG', $cilj, array( 'Nesanica', 'Umor i energija' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-MAG', $sastojak, array( 'Magnezij' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-MAG', $prehrana, array( 'Veganski', 'Bez glutena' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-MAG', $oblik, array( 'Kapsule' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-CINK', $cilj, array( 'Imunitet' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-CINK', $sastojak, array( 'Cink' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-PROBIO', $cilj, array( 'Probava' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-PROBIO', $sastojak, array( 'Probiotik' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-OMEGA', $cilj, array( 'Srce' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-OMEGA', $sastojak, array( 'Omega-3' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-MULTI', $cilj, array( 'Imunitet', 'Mozak i kognitivne funkcije' ) );
+	farmaceut_dev_dodijeli_atribut( 'FARM-DEV-MULTI', $dob, array( 'Djeca', 'Adolescenti' ) );
+
+	foreach ( array(
+		'FARM-DEV-VITC'  => '4.6',
+		'FARM-DEV-MAG'   => '4.2',
+		'FARM-DEV-MULTI' => '5.0',
+	) as $sku => $ocjena ) {
+		$id = wc_get_product_id_by_sku( $sku );
+		if ( $id ) {
+			update_post_meta( $id, '_wc_average_rating', $ocjena );
+			update_post_meta( $id, '_wc_rating_count', array( 5 => 2 ) );
+			update_post_meta( $id, '_wc_review_count', 2 );
+		}
+	}
 }
 
 /**
@@ -725,6 +892,7 @@ function farmaceut_dev_dodaj( bool $lokalne_postavke ): array {
 	farmaceut_dev_brend( 'FARM-DEV-PROBIO', 'Dietpharm', 'dietpharm', $lokalne_postavke );
 	farmaceut_dev_brend( 'FARM-DEV-OMEGA', 'Solgar', 'solgar', $lokalne_postavke );
 	farmaceut_dev_brend( 'FARM-DEV-MULTI', 'Dietpharm', 'dietpharm', $lokalne_postavke );
+	farmaceut_dev_faceti();
 
 	$farmaceut_dev_glavna = farmaceut_dev_slika( 'hero-solgar.webp', 'Dev slika proizvoda' );
 	$farmaceut_dev_druga  = farmaceut_dev_slika( 'brend-now-foods.webp', 'Dev slika galerije' );
@@ -835,7 +1003,7 @@ function farmaceut_dev_kupac_pregled(): void {
 		return;
 	}
 
-	$farmaceut_dev_adresa = array(
+	$farmaceut_dev_adresa       = array(
 		'first_name' => 'Pero',
 		'last_name'  => 'Peric',
 		'address_1'  => 'Ilica 1',

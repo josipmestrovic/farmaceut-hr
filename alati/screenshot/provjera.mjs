@@ -228,6 +228,42 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     }
   }
 
+  if (stranica.id === 'kategorija' || stranica.id === 'trgovina') {
+    const htmlFiltera = await page.content();
+    if (!htmlFiltera.includes('filter-cijena__histogram')) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema histograma cijene`);
+    }
+    if (sirina.width < 1024) {
+      const gumbFiltera = page.locator('[data-filter-gumb]');
+      if ((await gumbFiltera.count()) < 1) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: nema gumba Filteri`);
+      } else {
+        await gumbFiltera.click();
+        const sheet = page.locator('[data-filter-sloj]');
+        await sheet.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+        if (await sheet.isHidden()) {
+          zapis(`${stranica.id} @ ${sirina.naziv}: mobilni sheet filtera se nije otvorio`);
+        }
+        const cilj = page.locator('[data-filter-obrazac="mobilni"] .filter-skupina__naslov', { hasText: 'Zdravstveni cilj' });
+        if ((await cilj.count()) < 1) {
+          zapis(`${stranica.id} @ ${sirina.naziv}: nema skupine Zdravstveni cilj`);
+        }
+        await page.keyboard.press('Escape');
+      }
+    } else {
+      const cilj = page.locator('[data-filter-obrazac="desktop"] .filter-skupina__naslov', { hasText: 'Zdravstveni cilj' });
+      if ((await cilj.count()) < 1) {
+        zapis(`${stranica.id} @ ${sirina.naziv}: nema skupine Zdravstveni cilj`);
+      }
+      if (stranica.id === 'trgovina') {
+        const trazi = page.locator('[data-filter-obrazac="desktop"] [data-filter-trazi]');
+        if ((await trazi.count()) < 1) {
+          zapis(`${stranica.id} @ ${sirina.naziv}: nema pretrage unutar filtera s 20+ opcija`);
+        }
+      }
+    }
+  }
+
   if (sirina.width >= 1024 && stranica.id === 'pocetna') {
     const okidac = page.locator('[data-mega-okidac="kategorije"]');
     await okidac.hover();
