@@ -212,7 +212,8 @@
 
 	var primijeni = forma.querySelector('[data-blagajna-kupon-primijeni]');
 	if (primijeni) {
-		primijeni.addEventListener('click', function () {
+		primijeni.addEventListener('click', function (dogadaj) {
+			dogadaj.preventDefault();
 			var polje = forma.querySelector('[data-blagajna-kupon-polje]');
 			var greska = forma.querySelector('[data-blagajna-kupon-greska]');
 			posalji(tekst.kupon, {
@@ -233,7 +234,8 @@
 
 	var ukloni = forma.querySelector('[data-blagajna-kupon-ukloni]');
 	if (ukloni) {
-		ukloni.addEventListener('click', function () {
+		ukloni.addEventListener('click', function (dogadaj) {
+			dogadaj.preventDefault();
 			var kod = forma.querySelector('.blagajna-kupon__uspjeh strong');
 			posalji(tekst.bezKupona, {
 				nonce: tekst.nonceKosarica,

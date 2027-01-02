@@ -520,6 +520,13 @@
 	color: var(--boja-red-700);
 }
 
+.kosarica-kupon-bez-js {
+	display: flex;
+	gap: var(--razmak-150);
+	align-items: center;
+	margin-bottom: var(--razmak-200);
+}
+
 .kosarica-kupon {
 	width: 100%;
 	height: var(--dodir-44);

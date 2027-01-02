@@ -213,6 +213,9 @@
 }
 
 .blagajna-info__blok {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--razmak-hero);
 	margin: 0;
 	padding: var(--razmak-200) var(--razmak-300);
 	border-radius: var(--radius-md);
@@ -230,6 +233,44 @@
 .blagajna-kupon {
 	flex-wrap: wrap;
 	gap: var(--razmak-150);
+}
+
+.blagajna-kupon__uspjeh {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--razmak-200);
+	width: 100%;
+	margin: 0;
+	padding-left: var(--razmak-250);
+	border-radius: var(--radius-lg);
+	background: var(--pozadina-zaglavlje);
+}
+
+.blagajna-kupon__uspjeh strong {
+	color: var(--boja-red-700);
+}
+
+.blagajna-kupon .kosarica-ikona {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--dodir-44);
+	height: var(--dodir-44);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.blagajna-kupon .kosarica-ikona__krug {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--kartica-gumb-pozadina);
+	height: var(--kartica-gumb-pozadina);
+	border-radius: var(--radius-full);
+	background: var(--boja-gray-150);
 }
 
 .blagajna-kupon .polje__unos {

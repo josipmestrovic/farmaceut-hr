@@ -115,7 +115,9 @@
 					}
 					if (preklop) {
 						var greska = (podaciOdgovora && podaciOdgovora.poruka) || tekst.greska || '';
-						if (greska && !porukaJeNaStranici(greska)) {
+						var promo = document.querySelector('[data-promo-kod]');
+						var promoOtvoren = Boolean(promo && !promo.hidden);
+						if (greska && !porukaJeNaStranici(greska) && !promoOtvoren) {
 							preklop.toast(greska, true);
 						}
 					}
@@ -397,6 +399,10 @@
 			if (podaci && podaci.uspjeh) {
 				if (greska) {
 					greska.hidden = true;
+				}
+				var toast = document.querySelector('[data-preklop-toast]');
+				if (toast) {
+					toast.hidden = true;
 				}
 				return;
 			}
