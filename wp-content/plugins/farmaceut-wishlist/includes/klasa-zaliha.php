@@ -58,8 +58,8 @@ class Farmaceut_Zaliha {
 		add_action( 'woocommerce_variation_set_stock_status', array( __CLASS__, 'na_status' ), 20, 3 );
 
 		add_action( self::HOOK_POTVRDA, array( __CLASS__, 'posalji_potvrdu' ), 10, 1 );
-		add_action( self::HOOK_OBAVIJEST, array( __CLASS__, 'posalji_obavijesti' ), 10, 2 );
-		add_action( self::HOOK_CISCENJE, array( 'Farmaceut_Zaliha_Spremiste', 'ocisti' ) );
+		add_action( self::HOOK_OBAVIJEST, array( __CLASS__, 'obradi_obavijesti' ), 10, 2 );
+		add_action( self::HOOK_CISCENJE, array( __CLASS__, 'ocisti' ) );
 		add_action( 'init', array( __CLASS__, 'rasporedi_ciscenje' ) );
 
 		add_action( 'wp_ajax_farmaceut_zaliha', array( __CLASS__, 'ajax' ) );
@@ -167,6 +167,23 @@ class Farmaceut_Zaliha {
 	}
 
 	/**
+	 * Hook za slanje obavijesti.
+	 *
+	 * @param int $product_id   Product id.
+	 * @param int $variation_id Variation id.
+	 */
+	public static function obradi_obavijesti( $product_id, $variation_id = 0 ): void {
+		self::posalji_obavijesti( $product_id, $variation_id );
+	}
+
+	/**
+	 * Hook za čišćenje.
+	 */
+	public static function ocisti(): void {
+		Farmaceut_Zaliha_Spremiste::ocisti();
+	}
+
+	/**
 	 * Šalje obavijesti za aktivne pretplate. Ponovni poziv ne šalje drugi put.
 	 *
 	 * @param int $product_id   Product id.
@@ -259,7 +276,7 @@ class Farmaceut_Zaliha {
 	 * Prijava bez JavaScripta.
 	 */
 	public static function obrazac(): void {
-		$ishod = self::obradi_prijavu( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$ishod  = self::obradi_prijavu( wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$natrag = wp_get_referer() ? wp_get_referer() : home_url( '/' );
 		$natrag = add_query_arg(
 			'farmaceut_zaliha_poruka',
@@ -363,10 +380,10 @@ class Farmaceut_Zaliha {
 			'farmaceut-zaliha',
 			'farmaceutZaliha',
 			array(
-				'ajax'    => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'farmaceut-zaliha' ),
-				'email'   => $korisnik instanceof WP_User ? (string) $korisnik->user_email : '',
-				'greska'  => __( 'Prijava nije uspjela. Pokušaj ponovno.', 'farmaceut-wishlist' ),
+				'ajax'       => admin_url( 'admin-ajax.php' ),
+				'nonce'      => wp_create_nonce( 'farmaceut-zaliha' ),
+				'email'      => $korisnik instanceof WP_User ? (string) $korisnik->user_email : '',
+				'greska'     => __( 'Prijava nije uspjela. Pokušaj ponovno.', 'farmaceut-wishlist' ),
 				'obavijesti' => __( 'Obavijesti me', 'farmaceut-wishlist' ),
 			)
 		);
@@ -482,6 +499,7 @@ class Farmaceut_Zaliha {
 		$poslano       = $cilj_proizvod instanceof WC_Product && Farmaceut_Zaliha_Mail::potvrda( $email, $cilj_proizvod, $token );
 		if ( ! $poslano ) {
 			self::zakazi( self::HOOK_POTVRDA, array( $id ) );
+			return new WP_Error( 'mail', __( 'Potvrda nije poslana. Pokušaj ponovno.', 'farmaceut-wishlist' ) );
 		}
 
 		return __( 'Provjeri e-mail i potvrdi prijavu.', 'farmaceut-wishlist' );
@@ -683,11 +701,4 @@ class Farmaceut_Zaliha {
 		get_footer();
 		exit;
 	}
-}
-
-/**
- * Ispis obavijesti o zalihi na nadzornoj ploči.
- */
-function farmaceut_zaliha_dashboard(): void {
-	Farmaceut_Zaliha::dashboard();
 }

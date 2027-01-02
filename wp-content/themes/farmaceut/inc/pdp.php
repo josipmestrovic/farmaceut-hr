@@ -648,6 +648,7 @@ function farmaceut_ucitaj_pdp() {
 			'zeljaDodaj'  => __( 'Dodano na listu želja', 'farmaceut' ),
 			'zeljaMakni'  => __( 'Uklonjeno s liste želja', 'farmaceut' ),
 			'nedostupno'  => __( 'Trenutno nedostupno', 'farmaceut' ),
+			'obavijesti'  => __( 'Obavijesti me', 'farmaceut' ),
 			'dodaj'       => __( 'Dodaj u košaricu', 'farmaceut' ),
 			'odaberi'     => __( 'Odaberi opcije', 'farmaceut' ),
 		)

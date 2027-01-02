@@ -105,8 +105,8 @@ class Farmaceut_Zaliha_Mail {
 	 * @return string
 	 */
 	private static function omot( string $naslov, array $odlomci, string $gumb, string $url, string $napomena, string $dodatni_url = '', string $dodatni_tekst = '' ): string {
-		$logo = get_template_directory_uri() . '/assets/slike/logotip.svg';
-		$html = '<!DOCTYPE html><html lang="hr"><body style="margin:0;padding:0;background:#ffffff;color:#333333;font-family:Arial,sans-serif;">';
+		$logo  = get_template_directory_uri() . '/assets/slike/logotip.svg';
+		$html  = '<!DOCTYPE html><html lang="hr"><body style="margin:0;padding:0;background:#ffffff;color:#333333;font-family:Arial,sans-serif;">';
 		$html .= '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;"><tr><td align="center">';
 		$html .= '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;">';
 		$html .= '<tr><td style="padding:16px 24px;border-bottom:1px solid #f2f2f2;background:#f9f9f9;">';

@@ -262,14 +262,24 @@
 	}
 
 	function osvjeziGumbe() {
+		var obrazac = document.querySelector('[data-zaliha-obrazac]');
+		var obavijest = Boolean(obrazac && !obrazac.hidden);
 		var nedostupan = proizvodNedostupan();
-		var natpis = nedostupan ? tekst.nedostupno || 'Trenutno nedostupno' : tekst.dodaj || 'Dodaj u košaricu';
+		var natpis = obavijest ? tekst.obavijesti || 'Obavijesti me' : nedostupan ? tekst.nedostupno || 'Trenutno nedostupno' : tekst.dodaj || 'Dodaj u košaricu';
 		document.querySelectorAll('[data-pdp-sticky-dodaj], [data-pdp-popup-dodaj]').forEach(function (gumb) {
-			gumb.disabled = nedostupan;
+			gumb.disabled = obavijest ? false : nedostupan;
+			if (obavijest) {
+				gumb.setAttribute('data-zaliha-otvori', '');
+			} else {
+				gumb.removeAttribute('data-zaliha-otvori');
+			}
 			var label = gumb.querySelector('.pdp-dodaj__tekst');
 			if (label) {
 				label.textContent = natpis;
 			}
+		});
+		document.querySelectorAll('.pdp-sticky .pdp-kolicina, .pdp-sticky [data-pdp-kolicina]').forEach(function (kolicina) {
+			kolicina.hidden = obavijest;
 		});
 		if (glavniGumb) {
 			var glavniNatpis = glavniGumb.querySelector('.pdp-dodaj__tekst');

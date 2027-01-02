@@ -97,8 +97,12 @@
 			polje.value = varijacija && varijacija.variation_id ? String(varijacija.variation_id) : '0';
 		}
 		obrazac.hidden = !nedostupna;
+		document.querySelectorAll('.pdp-sticky [data-pdp-kolicina]').forEach(function (kolicina) {
+			kolicina.hidden = nedostupna;
+		});
 		document.querySelectorAll('[data-pdp-sticky-dodaj]').forEach(function (gumb) {
 			if (!nedostupna) {
+				gumb.removeAttribute('data-zaliha-otvori');
 				return;
 			}
 			gumb.disabled = false;
