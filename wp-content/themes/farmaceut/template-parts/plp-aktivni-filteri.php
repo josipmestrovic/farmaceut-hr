@@ -25,8 +25,10 @@ $farmaceut_nacrt = ! empty( $args['nacrt'] );
 		<?php foreach ( $farmaceut_cipovi as $farmaceut_cip ) : ?>
 			<li>
 				<a class="filter-cip" href="<?php echo esc_url( $farmaceut_cip['url'] ); ?>">
-					<span><?php echo esc_html( $farmaceut_cip['oznaka'] ); ?></span>
-					<?php farmaceut_ikona( 'x-cip.svg', 18, 18 ); ?>
+					<span class="filter-cip__sadrzaj">
+						<span><?php echo esc_html( $farmaceut_cip['oznaka'] ); ?></span>
+						<?php farmaceut_ikona( 'x-cip.svg', 18, 18 ); ?>
+					</span>
 					<span class="screen-reader-text"><?php esc_html_e( 'Ukloni filter', 'farmaceut' ); ?></span>
 				</a>
 			</li>

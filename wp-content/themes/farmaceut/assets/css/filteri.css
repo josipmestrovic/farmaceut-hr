@@ -41,33 +41,45 @@
 
 .filter-cipovi__popis {
 	display: flex;
-	gap: var(--razmak-150);
+	gap: var(--razmak-100);
 	width: max-content;
 	margin: 0;
 	padding: 0 var(--razmak-250);
 	list-style: none;
 }
 
+.filter-cipovi__popis li {
+	display: flex;
+	align-items: center;
+	min-height: var(--dodir-44);
+}
+
 .filter-cip {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--dodir-44);
+	color: var(--boja-tekst);
+	font-family: var(--tekst-mobile-ps-regular-family);
+	font-size: var(--tekst-mobile-ps-regular-size);
+	line-height: var(--tekst-mobile-h5-line-height);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.filter-cip__sadrzaj {
 	display: inline-flex;
 	gap: var(--razmak-50);
 	align-items: center;
-	min-height: var(--dodir-44);
 	padding: var(--razmak-150) var(--razmak-200);
 	border: var(--rub-1) solid var(--boja-green-dark-400);
 	border-radius: var(--radius-full);
 	background: var(--boja-green-light-200);
-	color: var(--boja-tekst);
-	font-family: var(--tekst-mobile-ps-regular-family);
-	font-size: var(--tekst-mobile-ps-regular-size);
-	line-height: var(--tekst-mobile-ps-regular-line-height);
-	text-decoration: none;
-	white-space: nowrap;
 }
 
 .filter-cip .ikona {
 	width: var(--ikona-18);
 	height: var(--ikona-18);
+	color: var(--boja-tekst);
 }
 
 .filter-sloj[hidden] {
