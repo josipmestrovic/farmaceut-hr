@@ -136,6 +136,9 @@ function farmaceut_filteri_redak( string $ime, string $vrijednost, string $natpi
 function farmaceut_filteri_stablo_ispis( array $cvorovi, array $odabrani, int $razina = 0, int &$redni = 0, bool $roditelj_skriven = false ): void {
 	foreach ( $cvorovi as $cvor ) {
 		$odabrano = farmaceut_filteri_cvor_odabran( $cvor, $odabrani );
+		if ( 0 === (int) $cvor['broj'] && ! $odabrano ) {
+			continue;
+		}
 		$skriveno = $roditelj_skriven || ( 0 === $razina && $redni >= 5 && count( $cvorovi ) >= 8 && ! $odabrano );
 		if ( 0 === $razina ) {
 			++$redni;

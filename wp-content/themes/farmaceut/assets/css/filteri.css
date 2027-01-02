@@ -107,6 +107,7 @@ body.filter-otvoren {
 
 .filter-zaglavlje {
 	display: flex;
+	flex: 0 0 auto;
 	flex-wrap: nowrap;
 	gap: var(--razmak-150);
 	align-items: center;
@@ -169,6 +170,14 @@ body.filter-otvoren {
 	cursor: pointer;
 }
 
+.filter-obrazac--mobilni {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+}
+
 .filter-sloj__popis {
 	flex: 1 1 auto;
 	min-height: 0;
@@ -178,6 +187,7 @@ body.filter-otvoren {
 
 .filter-sloj__podnozje {
 	display: flex;
+	flex: 0 0 auto;
 	flex-direction: column;
 	gap: var(--razmak-150);
 	padding: var(--razmak-150) var(--razmak-200) var(--razmak-200);

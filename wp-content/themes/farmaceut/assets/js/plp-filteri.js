@@ -131,6 +131,40 @@
 		}
 	}
 
+	function primijeniHtml(html, url, zatvoriSloj) {
+		var dokument = new DOMParser().parseFromString(html, 'text/html');
+		var otvorene = [];
+		document.querySelectorAll('[data-filter-skupina][open] .filter-skupina__naslov').forEach(function (naslov) {
+			otvorene.push(naslov.textContent.trim());
+		});
+		var pomak = window.scrollY;
+		zamijeni('[data-katalog-popis]', dokument);
+		zamijeni('[data-katalog-stranicenje]', dokument);
+		zamijeni('.katalog-prazno', dokument);
+		zamijeni('.filter-bocna', dokument);
+		zamijeni('[data-filter-sloj]', dokument);
+		zamijeni('.katalog-cipovi-mobilni', dokument);
+		osvjeziTekst('.katalog-alatna__iznos', dokument);
+		osvjeziTekst('.katalog-rezultati__iznos', dokument);
+		var gumbFiltera = document.querySelector('[data-filter-gumb] span');
+		var noviGumb = dokument.querySelector('[data-filter-gumb] span');
+		if (gumbFiltera && noviGumb) {
+			gumbFiltera.textContent = noviGumb.textContent;
+		}
+		document.querySelectorAll('[data-filter-skupina]').forEach(function (skupina) {
+			var naslov = skupina.querySelector('.filter-skupina__naslov');
+			if (naslov && otvorene.indexOf(naslov.textContent.trim()) !== -1) {
+				skupina.open = true;
+			}
+		});
+		window.history.pushState({ farmaceutFilteri: true }, '', url);
+		poveziSve();
+		window.scrollTo(0, pomak);
+		if (zatvoriSloj) {
+			zatvori();
+		}
+	}
+
 	function primijeniAjax(obrazac, zatvoriSloj) {
 		var url = urlIzObrasca(obrazac);
 		var redni = ++ajaxZahtjev;
@@ -141,31 +175,16 @@
 		document.documentElement.classList.add('filter-ucitava');
 		fetch(url, { credentials: 'same-origin', signal: ajaxPrekid.signal })
 			.then(function (odgovor) {
+				if (!odgovor.ok) {
+					throw new Error('filteri');
+				}
 				return odgovor.text();
 			})
 			.then(function (html) {
 				if (redni !== ajaxZahtjev) {
 					return;
 				}
-				var dokument = new DOMParser().parseFromString(html, 'text/html');
-				zamijeni('[data-katalog-popis]', dokument);
-				zamijeni('[data-katalog-stranicenje]', dokument);
-				zamijeni('.katalog-prazno', dokument);
-				zamijeni('.filter-bocna', dokument);
-				zamijeni('[data-filter-sloj]', dokument);
-				zamijeni('.katalog-cipovi-mobilni', dokument);
-				osvjeziTekst('.katalog-alatna__iznos', dokument);
-				osvjeziTekst('.katalog-rezultati__iznos', dokument);
-				var gumbFiltera = document.querySelector('[data-filter-gumb] span');
-				var noviGumb = dokument.querySelector('[data-filter-gumb] span');
-				if (gumbFiltera && noviGumb) {
-					gumbFiltera.textContent = noviGumb.textContent;
-				}
-				window.history.pushState({ farmaceutFilteri: true }, '', url);
-				poveziSve();
-				if (zatvoriSloj) {
-					zatvori();
-				}
+				primijeniHtml(html, url, zatvoriSloj);
 			})
 			.catch(function () {
 				obrazac.submit();
@@ -428,7 +447,34 @@
 	document.addEventListener('click', function (dogadaj) {
 		if (dogadaj.target.closest('[data-filter-gumb]')) {
 			otvori();
+			return;
 		}
+		var cip = dogadaj.target.closest('.filter-cip, .filter-ocisti');
+		if (!cip || cip.tagName !== 'A' || !cip.href) {
+			return;
+		}
+		if (dogadaj.metaKey || dogadaj.ctrlKey || dogadaj.shiftKey || dogadaj.altKey) {
+			return;
+		}
+		dogadaj.preventDefault();
+		var obrazac = document.querySelector('[data-filter-obrazac="desktop"]') || document.querySelector('[data-filter-obrazac="mobilni"]');
+		if (!obrazac) {
+			window.location.href = cip.href;
+			return;
+		}
+		fetch(cip.href, { credentials: 'same-origin' })
+			.then(function (odgovor) {
+				if (!odgovor.ok) {
+					throw new Error('filteri');
+				}
+				return odgovor.text();
+			})
+			.then(function (html) {
+				primijeniHtml(html, cip.href, false);
+			})
+			.catch(function () {
+				window.location.href = cip.href;
+			});
 	});
 
 	document.addEventListener('keydown', function (dogadaj) {

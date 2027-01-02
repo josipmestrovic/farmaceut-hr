@@ -256,10 +256,6 @@ function farmaceut_kanonska_poveznica_kataloga(): void {
 	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
 		return;
 	}
-	if ( 0 === Farmaceut_Shop_Filter_Upit::broj_aktivnih() ) {
-		return;
-	}
-
 	printf(
 		'<link rel="canonical" href="%s">' . "\n",
 		esc_url( Farmaceut_Shop_Filter_Upit::kanonski_url( farmaceut_katalog_osnovni_url(), farmaceut_filteri_trenutni() ) )
