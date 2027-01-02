@@ -218,6 +218,9 @@ function farmaceut_kanonski_katalog( string $url ): string {
 	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
 		return $url;
 	}
+	if ( 0 === Farmaceut_Shop_Filter_Upit::broj_aktivnih() ) {
+		return $url;
+	}
 
 	return Farmaceut_Shop_Filter_Upit::kanonski_url( farmaceut_katalog_osnovni_url(), farmaceut_filteri_trenutni() );
 }
@@ -254,6 +257,9 @@ function farmaceut_kanonska_poveznica_kataloga(): void {
 		return;
 	}
 	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
+		return;
+	}
+	if ( 0 === Farmaceut_Shop_Filter_Upit::broj_aktivnih() ) {
 		return;
 	}
 	printf(

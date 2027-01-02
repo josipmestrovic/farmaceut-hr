@@ -16,10 +16,7 @@ if ( ! farmaceut_filteri_aktivni() ) {
 $farmaceut_filteri = farmaceut_filteri_trenutni();
 $farmaceut_broj    = Farmaceut_Shop_Filter_Upit::broj_aktivnih( $farmaceut_filteri );
 $farmaceut_osnova  = farmaceut_katalog_osnovni_url();
-$farmaceut_ocisti  = farmaceut_katalog_osnovni_url();
-if ( farmaceut_katalog_zadani_poredak() !== farmaceut_katalog_trenutni_poredak() ) {
-	$farmaceut_ocisti = add_query_arg( 'orderby', farmaceut_katalog_trenutni_poredak(), $farmaceut_ocisti );
-}
+$farmaceut_ocisti  = farmaceut_filteri_url_ciscenja();
 ?>
 <aside class="filter-bocna" aria-label="<?php esc_attr_e( 'Filteri', 'farmaceut' ); ?>">
 	<div class="filter-zaglavlje">

@@ -131,9 +131,19 @@
 		}
 	}
 
+	function osvjeziSort(dokument) {
+		var stari = document.querySelectorAll('.katalog-sort a[href], .katalog-sort__bez-skripte a[href]');
+		var novi = dokument.querySelectorAll('.katalog-sort a[href], .katalog-sort__bez-skripte a[href]');
+		var i;
+		for (i = 0; i < stari.length && i < novi.length; i += 1) {
+			stari[i].setAttribute('href', novi[i].getAttribute('href'));
+		}
+	}
+
 	function primijeniHtml(html, url, zatvoriSloj) {
 		var dokument = new DOMParser().parseFromString(html, 'text/html');
 		var otvorene = [];
+		var slojOtvoren = Boolean(sloj && !sloj.hidden);
 		document.querySelectorAll('[data-filter-skupina][open] .filter-skupina__naslov').forEach(function (naslov) {
 			otvorene.push(naslov.textContent.trim());
 		});
@@ -146,6 +156,7 @@
 		zamijeni('.katalog-cipovi-mobilni', dokument);
 		osvjeziTekst('.katalog-alatna__iznos', dokument);
 		osvjeziTekst('.katalog-rezultati__iznos', dokument);
+		osvjeziSort(dokument);
 		var gumbFiltera = document.querySelector('[data-filter-gumb] span');
 		var noviGumb = dokument.querySelector('[data-filter-gumb] span');
 		if (gumbFiltera && noviGumb) {
@@ -162,11 +173,14 @@
 		window.scrollTo(0, pomak);
 		if (zatvoriSloj) {
 			zatvori();
+		} else if (slojOtvoren) {
+			otvori();
+		} else {
+			document.body.classList.remove('filter-otvoren');
 		}
 	}
 
-	function primijeniAjax(obrazac, zatvoriSloj) {
-		var url = urlIzObrasca(obrazac);
+	function dohvatiFilter(url, zatvoriSloj, fallback) {
 		var redni = ++ajaxZahtjev;
 		if (ajaxPrekid) {
 			ajaxPrekid.abort();
@@ -186,12 +200,23 @@
 				}
 				primijeniHtml(html, url, zatvoriSloj);
 			})
-			.catch(function () {
-				obrazac.submit();
+			.catch(function (greska) {
+				if ((greska && greska.name === 'AbortError') || redni !== ajaxZahtjev) {
+					return;
+				}
+				fallback();
 			})
 			.finally(function () {
-				document.documentElement.classList.remove('filter-ucitava');
+				if (redni === ajaxZahtjev) {
+					document.documentElement.classList.remove('filter-ucitava');
+				}
 			});
+	}
+
+	function primijeniAjax(obrazac, zatvoriSloj) {
+		dohvatiFilter(urlIzObrasca(obrazac), zatvoriSloj, function () {
+			obrazac.submit();
+		});
 	}
 
 	function osvjeziHistogram(okvir) {
@@ -462,19 +487,9 @@
 			window.location.href = cip.href;
 			return;
 		}
-		fetch(cip.href, { credentials: 'same-origin' })
-			.then(function (odgovor) {
-				if (!odgovor.ok) {
-					throw new Error('filteri');
-				}
-				return odgovor.text();
-			})
-			.then(function (html) {
-				primijeniHtml(html, cip.href, false);
-			})
-			.catch(function () {
-				window.location.href = cip.href;
-			});
+		dohvatiFilter(cip.href, false, function () {
+			window.location.href = cip.href;
+		});
 	});
 
 	document.addEventListener('keydown', function (dogadaj) {

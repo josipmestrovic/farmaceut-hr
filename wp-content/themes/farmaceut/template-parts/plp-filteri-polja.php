@@ -31,7 +31,9 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 		<input type="checkbox" name="na_zalihi" value="1" <?php checked( ! empty( $farmaceut_filteri['na_zalihi'] ) ); ?>>
 		<span class="filter-prekidac__trag" aria-hidden="true"></span>
 	</label>
-	<?php if ( ! farmaceut_filteri_sakrij_akciju() ) : ?>
+	<?php if ( farmaceut_filteri_sakrij_akciju() ) : ?>
+		<input type="hidden" name="na_akciji" value="1">
+	<?php else : ?>
 		<label class="filter-prekidac">
 			<span><?php esc_html_e( 'Samo na popustu', 'farmaceut' ); ?></span>
 			<input type="checkbox" name="na_akciji" value="1" <?php checked( ! empty( $farmaceut_filteri['na_akciji'] ) ); ?>>
@@ -80,10 +82,14 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 				</span>
 				<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 			</summary>
-			<?php farmaceut_filteri_trazi( count( $farmaceut_brend ), 'brend', __( 'Traži brend', 'farmaceut' ) ); ?>
+			<?php
+			$farmaceut_brend_vidljiv = farmaceut_filteri_broj_vidljivih( $farmaceut_brend, $farmaceut_filteri['brend'] );
+			farmaceut_filteri_trazi( $farmaceut_brend_vidljiv, 'brend', __( 'Traži brend', 'farmaceut' ) );
+			?>
 			<div class="filter-skupina__opcije" data-filter-opcije>
-				<?php foreach ( $farmaceut_brend as $farmaceut_i => $farmaceut_pojam ) : ?>
-					<?php
+				<?php
+				$farmaceut_brend_redni = 0;
+				foreach ( $farmaceut_brend as $farmaceut_pojam ) :
 					$farmaceut_brend_odabran = in_array( $farmaceut_pojam['slug'], $farmaceut_filteri['brend'], true );
 					if ( 0 === (int) $farmaceut_pojam['broj'] && ! $farmaceut_brend_odabran ) {
 						continue;
@@ -95,12 +101,13 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 						(int) $farmaceut_pojam['broj'],
 						$farmaceut_brend_odabran,
 						0,
-						count( $farmaceut_brend ) >= 8 && $farmaceut_i >= 5 && ! $farmaceut_brend_odabran
+						$farmaceut_brend_vidljiv >= 8 && $farmaceut_brend_redni >= 5 && ! $farmaceut_brend_odabran
 					);
-					?>
-				<?php endforeach; ?>
+					++$farmaceut_brend_redni;
+				endforeach;
+				?>
 			</div>
-			<?php farmaceut_filteri_vise( count( $farmaceut_brend ) ); ?>
+			<?php farmaceut_filteri_vise( $farmaceut_brend_vidljiv ); ?>
 		</details>
 	<?php endif; ?>
 
@@ -173,18 +180,18 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 				<?php endforeach; ?>
 			</div>
 			<div class="filter-cijena__klizaci">
-				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="1" value="<?php echo esc_attr( (string) $farmaceut_od ); ?>" data-filter-klizac-od aria-label="<?php esc_attr_e( 'Najniža cijena', 'farmaceut' ); ?>">
-				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="1" value="<?php echo esc_attr( (string) $farmaceut_do ); ?>" data-filter-klizac-do aria-label="<?php esc_attr_e( 'Najviša cijena', 'farmaceut' ); ?>">
+				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="0.01" value="<?php echo esc_attr( (string) $farmaceut_od ); ?>" data-filter-klizac-od aria-label="<?php esc_attr_e( 'Najniža cijena', 'farmaceut' ); ?>">
+				<input type="range" min="<?php echo esc_attr( (string) $farmaceut_min ); ?>" max="<?php echo esc_attr( (string) $farmaceut_max ); ?>" step="0.01" value="<?php echo esc_attr( (string) $farmaceut_do ); ?>" data-filter-klizac-do aria-label="<?php esc_attr_e( 'Najviša cijena', 'farmaceut' ); ?>">
 			</div>
 			<div class="filter-cijena__polja">
 				<label>
 					<span><?php esc_html_e( 'Od', 'farmaceut' ); ?></span>
-					<input type="number" name="cijena_od" min="0" step="1" value="<?php echo null !== $farmaceut_filteri['cijena_od'] ? esc_attr( (string) (int) $farmaceut_filteri['cijena_od'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) (int) $farmaceut_min ); ?>" data-filter-od inputmode="numeric">
+					<input type="number" name="cijena_od" min="0" step="0.01" value="<?php echo null !== $farmaceut_filteri['cijena_od'] ? esc_attr( (string) $farmaceut_filteri['cijena_od'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) $farmaceut_min ); ?>" data-filter-od inputmode="decimal">
 					<span>€</span>
 				</label>
 				<label>
 					<span><?php esc_html_e( 'Do', 'farmaceut' ); ?></span>
-					<input type="number" name="cijena_do" min="0" step="1" value="<?php echo null !== $farmaceut_filteri['cijena_do'] ? esc_attr( (string) (int) $farmaceut_filteri['cijena_do'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) (int) $farmaceut_max ); ?>" data-filter-do inputmode="numeric">
+					<input type="number" name="cijena_do" min="0" step="0.01" value="<?php echo null !== $farmaceut_filteri['cijena_do'] ? esc_attr( (string) $farmaceut_filteri['cijena_do'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) $farmaceut_max ); ?>" data-filter-do inputmode="decimal">
 					<span>€</span>
 				</label>
 			</div>

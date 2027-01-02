@@ -237,6 +237,38 @@ function farmaceut_filteri_sakrij_akciju(): bool {
 }
 
 /**
+ * URL za brisanje filtera. Popis akcije ostaje na akciji.
+ */
+function farmaceut_filteri_url_ciscenja(): string {
+	$url = farmaceut_katalog_osnovni_url();
+	if ( farmaceut_filteri_sakrij_akciju() ) {
+		$url = add_query_arg( 'na_akciji', '1', $url );
+	}
+	if ( farmaceut_katalog_zadani_poredak() !== farmaceut_katalog_trenutni_poredak() ) {
+		$url = add_query_arg( 'orderby', farmaceut_katalog_trenutni_poredak(), $url );
+	}
+
+	return $url;
+}
+
+/**
+ * Broj pojmova koji se stvarno prikazuju u skupini.
+ *
+ * @param array<int, array<string, mixed>> $pojmovi Terms.
+ * @param string[]                         $odabrani Selected slugs.
+ */
+function farmaceut_filteri_broj_vidljivih( array $pojmovi, array $odabrani ): int {
+	$broj = 0;
+	foreach ( $pojmovi as $pojam ) {
+		if ( (int) ( $pojam['broj'] ?? 0 ) > 0 || in_array( (string) ( $pojam['slug'] ?? '' ), $odabrani, true ) ) {
+			++$broj;
+		}
+	}
+
+	return $broj;
+}
+
+/**
  * Sakrij filter brenda na stranici jednog brenda.
  */
 function farmaceut_filteri_sakrij_brend(): bool {
@@ -309,8 +341,9 @@ function farmaceut_filteri_skupina_atributa( string $slug, array $atribut, array
 			<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 		</summary>
 		<?php
+		$vidljivi = farmaceut_filteri_broj_vidljivih( $pojmovi, $odabrani );
 		farmaceut_filteri_trazi(
-			count( $pojmovi ),
+			$vidljivi,
 			$slug,
 			sprintf(
 				/* translators: %s: filter group name. */
@@ -320,8 +353,9 @@ function farmaceut_filteri_skupina_atributa( string $slug, array $atribut, array
 		);
 		?>
 		<div class="filter-skupina__opcije" data-filter-opcije>
-			<?php foreach ( $pojmovi as $i => $pojam ) : ?>
-				<?php
+			<?php
+			$redni = 0;
+			foreach ( $pojmovi as $pojam ) :
 				$odabran = in_array( $pojam['slug'], $odabrani, true );
 				if ( 0 === (int) $pojam['broj'] && ! $odabran ) {
 					continue;
@@ -333,12 +367,13 @@ function farmaceut_filteri_skupina_atributa( string $slug, array $atribut, array
 					(int) $pojam['broj'],
 					$odabran,
 					0,
-					count( $pojmovi ) >= 8 && $i >= 5 && ! $odabran
+					$vidljivi >= 8 && $redni >= 5 && ! $odabran
 				);
-				?>
-			<?php endforeach; ?>
+				++$redni;
+			endforeach;
+			?>
 		</div>
-		<?php farmaceut_filteri_vise( count( $pojmovi ) ); ?>
+		<?php farmaceut_filteri_vise( $vidljivi ); ?>
 	</details>
 	<?php
 }
