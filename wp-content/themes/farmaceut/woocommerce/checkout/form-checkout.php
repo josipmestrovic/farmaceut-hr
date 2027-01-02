@@ -345,18 +345,33 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 					<p class="blagajna-info__blok" data-blagajna-pouzece-info <?php echo $farmaceut_paketomat ? '' : 'hidden'; ?>><?php esc_html_e( 'Kod dostave u paketomat narudžbu nije moguće platiti pouzećem.', 'farmaceut' ); ?></p>
 					<?php if ( '' !== $farmaceut_raspon ) : ?>
 						<p class="blagajna-info__blok blagajna-info__blok--zeleno">
-							<?php esc_html_e( 'Očekivana dostava:', 'farmaceut' ); ?>
-							<strong><?php echo esc_html( $farmaceut_raspon ); ?></strong>
+							<?php farmaceut_ikona( 'kosarica-dostava.svg', 24, 24 ); ?>
+							<span>
+								<?php esc_html_e( 'Očekivana dostava:', 'farmaceut' ); ?>
+								<strong><?php echo esc_html( $farmaceut_raspon ); ?></strong>
+							</span>
 						</p>
 					<?php endif; ?>
 					<?php if ( $farmaceut_ima_metodu ) : ?>
-						<p class="blagajna-info__blok blagajna-info__blok--zeleno" data-blagajna-besplatno <?php echo (float) $farmaceut_sazetak['dostava'] <= 0 ? '' : 'hidden'; ?>><strong><?php esc_html_e( 'Besplatna dostava', 'farmaceut' ); ?></strong> <?php esc_html_e( 'ostvarena', 'farmaceut' ); ?></p>
+						<p class="blagajna-info__blok blagajna-info__blok--zeleno" data-blagajna-besplatno <?php echo (float) $farmaceut_sazetak['dostava'] <= 0 ? '' : 'hidden'; ?>>
+							<?php farmaceut_ikona( 'korist-dostava.svg', 24, 24 ); ?>
+							<span><strong><?php esc_html_e( 'Besplatna dostava', 'farmaceut' ); ?></strong> <?php esc_html_e( 'ostvarena', 'farmaceut' ); ?></span>
+						</p>
 					<?php endif; ?>
 					<?php if ( is_array( $farmaceut_rok ) ) : ?>
-						<p class="blagajna-info__blok blagajna-info__blok--rok">
-							<?php esc_html_e( 'Naruči unutar', 'farmaceut' ); ?>
-							<strong><?php echo esc_html( (string) $farmaceut_rok['tekst'] ); ?></strong>
-							<?php esc_html_e( 'i šaljemo već danas!', 'farmaceut' ); ?>
+						<p
+							class="blagajna-info__blok blagajna-info__blok--rok"
+							data-rok
+							data-rok-kraj="<?php echo esc_attr( (string) (int) $farmaceut_rok['kraj'] ); ?>"
+							data-rok-sada="<?php echo esc_attr( (string) (int) $farmaceut_rok['sada'] ); ?>"
+						>
+							<?php farmaceut_ikona( 'kosarica-rok.svg', 24, 24 ); ?>
+							<span>
+								<?php esc_html_e( 'Naruči unutar', 'farmaceut' ); ?>
+								<strong data-rok-tekst aria-live="off"><?php echo esc_html( (string) $farmaceut_rok['tekst'] ); ?></strong>
+								<?php esc_html_e( 'i šaljemo već danas!', 'farmaceut' ); ?>
+								<span class="screen-reader-text" data-rok-najava aria-live="polite"></span>
+							</span>
 						</p>
 					<?php endif; ?>
 				</div>
@@ -375,15 +390,20 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 				<div class="blagajna-kupon" data-blagajna-kupon <?php echo '' !== $farmaceut_kupon ? '' : 'hidden'; ?>>
 					<?php if ( '' !== $farmaceut_kupon ) : ?>
 						<p class="blagajna-kupon__uspjeh">
-							<?php esc_html_e( 'Kod', 'farmaceut' ); ?>
-							<strong><?php echo esc_html( strtoupper( $farmaceut_kupon ) ); ?></strong>
-							<?php esc_html_e( 'je primijenjen.', 'farmaceut' ); ?>
+							<span>
+								<?php esc_html_e( 'Kod', 'farmaceut' ); ?>
+								<strong><?php echo esc_html( strtoupper( $farmaceut_kupon ) ); ?></strong>
+								<?php esc_html_e( 'je primijenjen.', 'farmaceut' ); ?>
+							</span>
+							<button class="kosarica-ikona" type="submit" name="farmaceut_kupon_akcija" value="ukloni" formnovalidate data-blagajna-kupon-ukloni>
+								<span class="kosarica-ikona__krug"><?php farmaceut_ikona( 'trash-01.svg', 18, 18 ); ?></span>
+								<span class="screen-reader-text"><?php esc_html_e( 'Ukloni kod', 'farmaceut' ); ?></span>
+							</button>
 						</p>
-						<button class="gumb gumb--link" type="button" data-blagajna-kupon-ukloni><?php esc_html_e( 'Ukloni kod', 'farmaceut' ); ?></button>
 					<?php else : ?>
 						<label class="screen-reader-text" for="blagajna-kupon-polje"><?php esc_html_e( 'Kod za popust', 'farmaceut' ); ?></label>
-						<input id="blagajna-kupon-polje" class="polje__unos" type="text" data-blagajna-kupon-polje autocomplete="off">
-						<button class="gumb" type="button" data-blagajna-kupon-primijeni><?php esc_html_e( 'Primijeni', 'farmaceut' ); ?></button>
+						<input id="blagajna-kupon-polje" class="polje__unos" type="text" name="farmaceut_kupon" data-blagajna-kupon-polje autocomplete="off" placeholder="<?php esc_attr_e( 'npr. ZIMA20', 'farmaceut' ); ?>">
+						<button class="gumb" type="submit" name="farmaceut_kupon_akcija" value="primijeni" formnovalidate data-blagajna-kupon-primijeni><?php esc_html_e( 'Primijeni', 'farmaceut' ); ?></button>
 					<?php endif; ?>
 					<p class="blagajna-kupon__greska" data-blagajna-kupon-greska hidden></p>
 				</div>

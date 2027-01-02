@@ -327,17 +327,12 @@ function farmaceut_pdp_certifikati( WC_Product $proizvod ): array {
 }
 
 /**
- * Je li datum neradni: vikend ili hrvatski blagdan.
+ * Je li datum hrvatski blagdan.
  *
  * @param DateTimeImmutable $dan Day.
  * @return bool
  */
-function farmaceut_pdp_neradni( DateTimeImmutable $dan ): bool {
-	$tjedan = (int) $dan->format( 'N' );
-	if ( $tjedan >= 6 ) {
-		return true;
-	}
-
+function farmaceut_pdp_blagdan( DateTimeImmutable $dan ): bool {
 	$godina = (int) $dan->format( 'Y' );
 	$fiksni = array( '01-01', '01-06', '05-01', '05-30', '06-22', '08-05', '08-15', '11-01', '11-18', '12-25', '12-26' );
 	if ( in_array( $dan->format( 'm-d' ), $fiksni, true ) ) {
@@ -364,6 +359,25 @@ function farmaceut_pdp_neradni( DateTimeImmutable $dan ): bool {
 	$datum       = $dan->format( 'Y-m-d' );
 
 	return $datum === $ponedjeljak->format( 'Y-m-d' ) || $datum === $tijelovo->format( 'Y-m-d' );
+}
+
+/**
+ * Je li datum neradni: izvan radnih dana, vikend ili hrvatski blagdan.
+ *
+ * @param DateTimeImmutable $dan Day.
+ * @return bool
+ */
+function farmaceut_pdp_neradni( DateTimeImmutable $dan ): bool {
+	if ( function_exists( 'farmaceut_dostava_neradni' ) ) {
+		return farmaceut_dostava_neradni( $dan );
+	}
+
+	$tjedan = (int) $dan->format( 'N' );
+	if ( $tjedan >= 6 ) {
+		return true;
+	}
+
+	return farmaceut_pdp_blagdan( $dan );
 }
 
 /**
@@ -418,7 +432,7 @@ function farmaceut_pdp_dodaj_radne( DateTimeImmutable $dan, int $dana ): DateTim
 /**
  * Očekivani raspon dostave. Prazan string kad proizvod nije na zalihi.
  *
- * Privremeno pravilo: cutoff 14:00, dostava za 2 do 4 radna dana nakon slanja.
+ * Cutoff dolazi iz postavki roka dostave. Raspon je 2 do 4 radna dana nakon slanja.
  *
  * @param WC_Product $proizvod Product.
  * @return string
@@ -428,10 +442,16 @@ function farmaceut_pdp_dostava( WC_Product $proizvod ): string {
 		return '';
 	}
 
-	$zona = new DateTimeZone( 'Europe/Zagreb' );
-	$sada = new DateTimeImmutable( 'now', $zona );
-	$dan  = $sada;
-	if ( (int) $sada->format( 'G' ) >= 14 || farmaceut_pdp_neradni( $sada ) ) {
+	$zona       = new DateTimeZone( 'Europe/Zagreb' );
+	$sada       = new DateTimeImmutable( 'now', $zona );
+	$cutoff     = function_exists( 'farmaceut_dostava_cutoff_dijelovi' ) ? farmaceut_dostava_cutoff_dijelovi() : array(
+		'sat'    => 14,
+		'minuta' => 0,
+	);
+	$sada_min   = ( (int) $sada->format( 'G' ) * 60 ) + (int) $sada->format( 'i' );
+	$cutoff_min = ( $cutoff['sat'] * 60 ) + $cutoff['minuta'];
+	$dan        = $sada;
+	if ( $sada_min >= $cutoff_min || farmaceut_pdp_neradni( $sada ) ) {
 		$dan = farmaceut_pdp_radni_dan( $sada->modify( '+1 day' ) );
 	} else {
 		$dan = farmaceut_pdp_radni_dan( $sada );
