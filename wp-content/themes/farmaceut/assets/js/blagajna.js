@@ -211,6 +211,15 @@
 	});
 
 	var primijeni = forma.querySelector('[data-blagajna-kupon-primijeni]');
+	var poljeKupona = forma.querySelector('[data-blagajna-kupon-polje]');
+	if (poljeKupona && primijeni) {
+		poljeKupona.addEventListener('keydown', function (dogadaj) {
+			if (dogadaj.key === 'Enter') {
+				dogadaj.preventDefault();
+				primijeni.click();
+			}
+		});
+	}
 	if (primijeni) {
 		primijeni.addEventListener('click', function (dogadaj) {
 			dogadaj.preventDefault();

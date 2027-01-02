@@ -632,16 +632,9 @@ function farmaceut_kupon_bez_js(): void {
 		return;
 	}
 
-	if ( $na_kosarici ) {
-		$nonce = isset( $_POST['farmaceut_kupon_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_kupon_nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'farmaceut-kupon' ) ) {
-			return;
-		}
-	} else {
-		$nonce = isset( $_POST['woocommerce-process-checkout-nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['woocommerce-process-checkout-nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'woocommerce-process_checkout' ) ) {
-			return;
-		}
+	$nonce = isset( $_POST['farmaceut_kupon_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_kupon_nonce'] ) ) : '';
+	if ( ! wp_verify_nonce( $nonce, 'farmaceut-kupon' ) ) {
+		return;
 	}
 
 	$akcija = sanitize_key( wp_unslash( $_POST['farmaceut_kupon_akcija'] ) );

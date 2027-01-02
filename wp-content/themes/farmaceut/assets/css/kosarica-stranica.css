@@ -9,7 +9,7 @@
 	width: 100%;
 	max-width: var(--sadrzaj-najvise);
 	margin: 0 auto;
-	padding: var(--razmak-250) var(--razmak-250) var(--razmak-350);
+	padding: var(--razmak-250) 0 var(--razmak-350);
 }
 
 .kosarica-stranica__vrh,
@@ -97,7 +97,7 @@
 }
 
 .kosarica-alatna {
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	gap: var(--razmak-150);
 	padding: var(--razmak-250) 0;
 	border-bottom: var(--rub-1) solid var(--boja-gray-150);
@@ -134,8 +134,9 @@
 }
 
 .kosarica-alatna__kupon {
-	flex: 1 1 auto;
-	max-width: 100%;
+	flex: 0 1 auto;
+	margin-left: auto;
+	white-space: nowrap;
 }
 
 .kosarica-stavke {

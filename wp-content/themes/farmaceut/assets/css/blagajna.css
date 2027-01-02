@@ -230,9 +230,16 @@
 	background: var(--pozadina-blagajna-rok);
 }
 
-.blagajna-kupon {
+.blagajna-kupon,
+.blagajna-kupon-bez-js {
 	flex-wrap: wrap;
 	gap: var(--razmak-150);
+}
+
+.blagajna-kupon-bez-js {
+	display: flex;
+	align-items: center;
+	margin-top: var(--razmak-250);
 }
 
 .blagajna-kupon__uspjeh {

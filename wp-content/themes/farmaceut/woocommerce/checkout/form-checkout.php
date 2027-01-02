@@ -395,15 +395,15 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 								<strong><?php echo esc_html( strtoupper( $farmaceut_kupon ) ); ?></strong>
 								<?php esc_html_e( 'je primijenjen.', 'farmaceut' ); ?>
 							</span>
-							<button class="kosarica-ikona" type="submit" name="farmaceut_kupon_akcija" value="ukloni" formnovalidate data-blagajna-kupon-ukloni>
+							<button class="kosarica-ikona" type="button" data-blagajna-kupon-ukloni>
 								<span class="kosarica-ikona__krug"><?php farmaceut_ikona( 'trash-01.svg', 18, 18 ); ?></span>
 								<span class="screen-reader-text"><?php esc_html_e( 'Ukloni kod', 'farmaceut' ); ?></span>
 							</button>
 						</p>
 					<?php else : ?>
 						<label class="screen-reader-text" for="blagajna-kupon-polje"><?php esc_html_e( 'Kod za popust', 'farmaceut' ); ?></label>
-						<input id="blagajna-kupon-polje" class="polje__unos" type="text" name="farmaceut_kupon" data-blagajna-kupon-polje autocomplete="off" placeholder="<?php esc_attr_e( 'npr. ZIMA20', 'farmaceut' ); ?>">
-						<button class="gumb" type="submit" name="farmaceut_kupon_akcija" value="primijeni" formnovalidate data-blagajna-kupon-primijeni><?php esc_html_e( 'Primijeni', 'farmaceut' ); ?></button>
+						<input id="blagajna-kupon-polje" class="polje__unos" type="text" data-blagajna-kupon-polje autocomplete="off" placeholder="<?php esc_attr_e( 'npr. ZIMA20', 'farmaceut' ); ?>">
+						<button class="gumb" type="button" data-blagajna-kupon-primijeni><?php esc_html_e( 'Primijeni', 'farmaceut' ); ?></button>
 					<?php endif; ?>
 					<p class="blagajna-kupon__greska" data-blagajna-kupon-greska hidden></p>
 				</div>
@@ -474,6 +474,18 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 
 		<?php wp_nonce_field( 'woocommerce-process_checkout', 'woocommerce-process-checkout-nonce' ); ?>
 	</form>
+	<noscript>
+		<form class="blagajna-kupon-bez-js" method="post" action="<?php echo esc_url( wc_get_checkout_url() ); ?>">
+			<?php wp_nonce_field( 'farmaceut-kupon', 'farmaceut_kupon_nonce' ); ?>
+			<label for="blagajna-kupon-bez-js"><?php esc_html_e( 'Kod za popust', 'farmaceut' ); ?></label>
+			<input id="blagajna-kupon-bez-js" class="polje__unos" type="text" name="farmaceut_kupon" autocomplete="off" placeholder="<?php esc_attr_e( 'npr. ZIMA20', 'farmaceut' ); ?>">
+			<?php if ( '' !== $farmaceut_kupon ) : ?>
+				<button class="gumb gumb--outline" type="submit" name="farmaceut_kupon_akcija" value="ukloni"><?php esc_html_e( 'Ukloni kod', 'farmaceut' ); ?></button>
+			<?php else : ?>
+				<button class="gumb" type="submit" name="farmaceut_kupon_akcija" value="primijeni"><?php esc_html_e( 'Primijeni', 'farmaceut' ); ?></button>
+			<?php endif; ?>
+		</form>
+	</noscript>
 </div>
 <?php
 do_action( 'woocommerce_after_checkout_form', $checkout );
