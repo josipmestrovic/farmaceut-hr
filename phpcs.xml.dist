@@ -6,6 +6,7 @@
 	<file>wp-content/plugins/farmaceut-cjenik</file>
 	<file>wp-content/plugins/farmaceut-shop</file>
 	<file>wp-content/plugins/farmaceut-wishlist</file>
+	<file>wp-content/plugins/farmaceut-dostava</file>
 
 	<exclude-pattern>*/vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
@@ -28,6 +29,7 @@
 				<element value="farmaceut-cjenik"/>
 				<element value="farmaceut-shop"/>
 				<element value="farmaceut-wishlist"/>
+				<element value="farmaceut-dostava"/>
 			</property>
 		</properties>
 		<exclude-pattern>wp-content/themes/farmaceut/woocommerce/single-product/add-to-cart/*</exclude-pattern>
@@ -65,5 +67,6 @@
 		<exclude-pattern>wp-content/plugins/farmaceut-cjenik/includes/klasa-*.php</exclude-pattern>
 		<exclude-pattern>wp-content/plugins/farmaceut-shop/includes/klasa-*.php</exclude-pattern>
 		<exclude-pattern>wp-content/plugins/farmaceut-wishlist/includes/klasa-*.php</exclude-pattern>
+		<exclude-pattern>wp-content/plugins/farmaceut-dostava/includes/klasa-*.php</exclude-pattern>
 	</rule>
 </ruleset>

@@ -31,6 +31,7 @@ $farmaceut_paketi          = WC()->shipping() ? WC()->shipping()->get_packages()
 $farmaceut_odabrano        = farmaceut_blagajna_odabrana_dostava();
 $farmaceut_paketomat       = farmaceut_blagajna_odabran_paketomat();
 $farmaceut_paketomat_naziv = farmaceut_blagajna_paketomat();
+$farmaceut_paketomat_id    = farmaceut_blagajna_paketomat_id();
 $farmaceut_zupanije        = farmaceut_blagajna_zupanije();
 $farmaceut_slike           = array();
 foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
@@ -46,7 +47,7 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 <div class="blagajna" data-blagajna>
 	<h1 class="blagajna__naslov screen-reader-text"><?php esc_html_e( 'Blagajna', 'farmaceut' ); ?></h1>
 
-	<form name="checkout" method="post" class="checkout woocommerce-checkout blagajna__forma" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" data-blagajna-forma>
+	<form name="checkout" id="checkout" method="post" class="checkout woocommerce-checkout blagajna__forma" action="<?php echo esc_url( wc_get_checkout_url() ); ?>" enctype="multipart/form-data" data-blagajna-forma>
 		<div class="blagajna__stupac">
 			<section class="blagajna-sazetak-mob" data-blagajna-sazetak-mob>
 				<div class="blagajna-proizvodi-red">
@@ -315,7 +316,7 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 								<input class="shipping_method" type="radio" name="shipping_method[<?php echo esc_attr( (string) $farmaceut_indeks ); ?>]" data-index="<?php echo esc_attr( (string) $farmaceut_indeks ); ?>" id="shipping_method_<?php echo esc_attr( (string) $farmaceut_indeks ); ?>_<?php echo esc_attr( sanitize_title( $farmaceut_id ) ); ?>" value="<?php echo esc_attr( $farmaceut_id ); ?>" <?php checked( $farmaceut_oznaceno ); ?> data-paketomat="<?php echo $farmaceut_je_paket ? '1' : '0'; ?>">
 								<span class="blagajna-opcija__tijelo">
 									<span class="blagajna-opcija__naziv"><?php echo esc_html( $farmaceut_naziv ); ?></span>
-									<span class="blagajna-opcija__rok"><?php echo esc_html( $farmaceut_je_paket ? __( '1 – 5 radnih dana', 'farmaceut' ) : __( '1 – 3 radna dana', 'farmaceut' ) ); ?></span>
+									<span class="blagajna-opcija__rok" data-blagajna-rok-paketomat="<?php echo $farmaceut_je_paket ? '1' : '0'; ?>"><?php echo esc_html( $farmaceut_je_paket ? ( '' !== $farmaceut_paketomat_naziv ? __( '1 – 5 radnih dana', 'farmaceut' ) : __( '2 – 5 radnih dana', 'farmaceut' ) ) : __( '1 – 3 radna dana', 'farmaceut' ) ); ?></span>
 								</span>
 								<span class="blagajna-opcija__cijena">
 									<?php if ( $farmaceut_cijena <= 0 ) : ?>
@@ -325,8 +326,13 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 									<?php endif; ?>
 								</span>
 								<?php if ( $farmaceut_je_paket ) : ?>
+									<span class="blagajna-paketomat-odabir" data-blagajna-paketomat-odabir <?php echo ( $farmaceut_oznaceno && '' !== $farmaceut_paketomat_naziv ) ? '' : 'hidden'; ?>>
+										<span class="blagajna-paketomat-odabir__natpis"><?php esc_html_e( 'Odabrani paketomat:', 'farmaceut' ); ?></span>
+										<strong data-blagajna-paketomat-prikaz><?php echo esc_html( $farmaceut_paketomat_naziv ); ?></strong>
+									</span>
 									<button class="gumb gumb--outline blagajna-paketomat" type="button" data-blagajna-paketomat <?php echo $farmaceut_oznaceno ? '' : 'hidden'; ?>>
-										<?php esc_html_e( 'Odaberi paketomat', 'farmaceut' ); ?>
+										<span data-blagajna-paketomat-gumb><?php echo esc_html( '' !== $farmaceut_paketomat_naziv ? __( 'Promijeni paketomat', 'farmaceut' ) : __( 'Odaberi paketomat', 'farmaceut' ) ); ?></span>
+										<?php farmaceut_ikona( 'marker-pin-01.svg', 18, 18 ); ?>
 									</button>
 								<?php endif; ?>
 							</label>
@@ -339,10 +345,14 @@ foreach ( WC()->cart->get_cart() as $farmaceut_stavka ) {
 					?>
 				</div>
 				<input type="hidden" name="farmaceut_paketomat" value="<?php echo esc_attr( $farmaceut_paketomat_naziv ); ?>" data-blagajna-paketomat-vrijednost>
+				<input type="hidden" name="farmaceut_paketomat_id" value="<?php echo esc_attr( $farmaceut_paketomat_id ); ?>" data-blagajna-paketomat-id>
 
 				<div class="blagajna-info">
 					<p class="blagajna-info__naslov"><?php esc_html_e( 'Informacije o dostavi', 'farmaceut' ); ?></p>
-					<p class="blagajna-info__blok" data-blagajna-pouzece-info <?php echo $farmaceut_paketomat ? '' : 'hidden'; ?>><?php esc_html_e( 'Kod dostave u paketomat narudžbu nije moguće platiti pouzećem.', 'farmaceut' ); ?></p>
+					<p class="blagajna-info__blok" data-blagajna-pouzece-info <?php echo $farmaceut_paketomat ? '' : 'hidden'; ?>>
+						<?php farmaceut_ikona( 'info-circle.svg', 24, 24 ); ?>
+						<span><?php esc_html_e( 'Kod dostave u paketomat narudžbu nije moguće platiti pouzećem.', 'farmaceut' ); ?></span>
+					</p>
 					<?php if ( '' !== $farmaceut_raspon ) : ?>
 						<p class="blagajna-info__blok blagajna-info__blok--zeleno">
 							<?php farmaceut_ikona( 'kosarica-dostava.svg', 24, 24 ); ?>

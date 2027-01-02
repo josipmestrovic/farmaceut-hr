@@ -25,6 +25,11 @@
 			var radio = label.querySelector('input[type="radio"]');
 			label.classList.toggle('blagajna-opcija--odabrana', Boolean(radio && radio.checked));
 		});
+		var opis = forma.querySelector('[data-blagajna-pouzece-opis]');
+		var cod = forma.querySelector('input[name="payment_method"][value="cod"]');
+		if (opis) {
+			opis.hidden = !(cod && cod.checked);
+		}
 	}
 
 	function osvjeziUkupno() {
@@ -59,8 +64,32 @@
 		forma.querySelectorAll('[data-blagajna-paketomat]').forEach(function (gumb) {
 			var label = gumb.closest('label');
 			var radio = label ? label.querySelector('input.shipping_method') : null;
-			gumb.hidden = !(radio && radio.checked);
+			var odabran = Boolean(radio && radio.checked);
+			gumb.hidden = !odabran;
+			var prikaz = label ? label.querySelector('[data-blagajna-paketomat-odabir]') : null;
+			var id = forma.querySelector('[data-blagajna-paketomat-id]');
+			if (prikaz) {
+				prikaz.hidden = !(odabran && id && id.value);
+			}
+			var rok = label ? label.querySelector('[data-blagajna-rok-paketomat="1"]') : null;
+			if (rok) {
+				rok.textContent = id && id.value ? (tekst.rokOdabran || '') : (tekst.rokPaketomat || '');
+			}
+			var natpis = gumb.querySelector('[data-blagajna-paketomat-gumb]');
+			if (natpis) {
+				natpis.textContent = id && id.value ? (tekst.promijeni || '') : (tekst.odaberi || '');
+			}
 		});
+		if (!paket) {
+			var skriveniId = forma.querySelector('[data-blagajna-paketomat-id]');
+			var skriveniNaziv = forma.querySelector('[data-blagajna-paketomat-vrijednost]');
+			if (skriveniId) {
+				skriveniId.value = '';
+			}
+			if (skriveniNaziv) {
+				skriveniNaziv.value = '';
+			}
+		}
 		var info = forma.querySelector('[data-blagajna-pouzece-info]');
 		if (info) {
 			info.hidden = !paket;
@@ -203,6 +232,9 @@
 		if (cilj.matches('input.shipping_method') || cilj.matches('input[name="payment_method"]')) {
 			osvjeziOdabir();
 			osvjeziPaketomat();
+			if (cilj.matches('input[name="payment_method"]') && window.jQuery) {
+				window.jQuery(document.body).trigger('update_checkout');
+			}
 		}
 		if (cilj.matches('input[name="payment_method"][data-blagajna-cod-blok]')) {
 			cilj.checked = false;
@@ -295,23 +327,88 @@
 		});
 	}
 
-	var spremiPaket = document.querySelector('[data-blagajna-paketomat-spremi]');
-	if (spremiPaket) {
-		spremiPaket.addEventListener('click', function () {
-			var unos = document.querySelector('[data-blagajna-paketomat-unos]');
-			var skriveno = forma.querySelector('[data-blagajna-paketomat-vrijednost]');
-			if (skriveno && unos) {
-				skriveno.value = unos.value;
+	function nacrtajPaketomate(mjesta) {
+		var popis = document.querySelector('[data-blagajna-paketomat-popis]');
+		var prazno = document.querySelector('[data-blagajna-paketomat-prazno]');
+		if (!popis) {
+			return;
+		}
+		popis.innerHTML = '';
+		(mjesta || []).forEach(function (mjesto) {
+			var stavka = document.createElement('li');
+			var gumb = document.createElement('button');
+			gumb.type = 'button';
+			gumb.className = 'blagajna-paketomat-popis__stavka';
+			gumb.setAttribute('data-blagajna-paketomat-odaberi', mjesto.id || '');
+			gumb.textContent = mjesto.prikaz || mjesto.naziv || '';
+			stavka.appendChild(gumb);
+			popis.appendChild(stavka);
+		});
+		if (prazno) {
+			prazno.hidden = Boolean(mjesta && mjesta.length);
+		}
+	}
+
+	function ucitajPaketomate(upit) {
+		if (!tekst.paketomati) {
+			return;
+		}
+		posalji(tekst.paketomati, {
+			nonce: tekst.nonce,
+			upit: upit || '',
+		}).then(function (podaci) {
+			var mjesta = podaci && podaci.success && podaci.data ? podaci.data.mjesta : [];
+			nacrtajPaketomate(mjesta);
+		});
+	}
+
+	var pretragaPaketa = document.querySelector('[data-blagajna-paketomat-pretraga]');
+	if (pretragaPaketa) {
+		pretragaPaketa.addEventListener('input', function () {
+			ucitajPaketomate(pretragaPaketa.value);
+		});
+	}
+
+	document.addEventListener('click', function (dogadaj) {
+		var cilj = dogadaj.target;
+		if (!(cilj instanceof Element)) {
+			return;
+		}
+		if (cilj.closest('[data-blagajna-paketomat]')) {
+			ucitajPaketomate(pretragaPaketa ? pretragaPaketa.value : '');
+		}
+		var odabir = cilj.closest('[data-blagajna-paketomat-odaberi]');
+		if (!odabir) {
+			return;
+		}
+		var id = odabir.getAttribute('data-blagajna-paketomat-odaberi') || '';
+		posalji(tekst.paketomat, {
+			nonce: tekst.nonce,
+			paketomat: id,
+		}).then(function (podaci) {
+			if (!podaci || !podaci.success || !podaci.data) {
+				return;
 			}
-			posalji(tekst.paketomat, {
-				nonce: tekst.nonce,
-				paketomat: unos ? unos.value : '',
+			var skriveniId = forma.querySelector('[data-blagajna-paketomat-id]');
+			var skriveniNaziv = forma.querySelector('[data-blagajna-paketomat-vrijednost]');
+			if (skriveniId) {
+				skriveniId.value = podaci.data.id || '';
+			}
+			if (skriveniNaziv) {
+				skriveniNaziv.value = podaci.data.paketomat || '';
+			}
+			forma.querySelectorAll('[data-blagajna-paketomat-prikaz]').forEach(function (cilj) {
+				cilj.textContent = podaci.data.paketomat || '';
 			});
+			osvjeziPaketomat();
+			if (window.jQuery) {
+				window.jQuery(document.body).trigger('update_checkout');
+			}
 			if (preklop) {
 				preklop.zatvori(document.getElementById('blagajna-paketomat'));
 			}
 		});
-	}
+	});
 
 	forma.addEventListener('submit', function (dogadaj) {
 		kopirajNaplatu();
@@ -327,7 +424,7 @@
 			}
 		});
 		if (paketomatOdabran()) {
-			var paket = forma.querySelector('[data-blagajna-paketomat-vrijednost]');
+			var paket = forma.querySelector('[data-blagajna-paketomat-id]');
 			if (paket && !paket.value) {
 				dogadaj.preventDefault();
 				otvori('blagajna-paketomat', forma.querySelector('[data-blagajna-paketomat]'));

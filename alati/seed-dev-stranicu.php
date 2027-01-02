@@ -764,8 +764,15 @@ function farmaceut_dev_lokalne_postavke(): void {
 		}
 		$farmaceut_dev_stope = array(
 			'GLS dostava na adresu' => '5.50',
-			'GLS paketomat'         => '2.50',
 		);
+		foreach ( $farmaceut_dev_zona->get_shipping_methods( true ) as $farmaceut_dev_metoda ) {
+			if ( 'flat_rate' === $farmaceut_dev_metoda->id && 'GLS paketomat' === $farmaceut_dev_metoda->get_title() ) {
+				$farmaceut_dev_zona->delete_shipping_method( $farmaceut_dev_metoda->get_instance_id() );
+			}
+		}
+		if ( function_exists( 'farmaceut_dostava_dodaj_u_zonu' ) ) {
+			farmaceut_dostava_dodaj_u_zonu();
+		}
 		foreach ( $farmaceut_dev_stope as $farmaceut_dev_naslov => $farmaceut_dev_cijena ) {
 			if ( in_array( $farmaceut_dev_naslov, $farmaceut_dev_naslovi, true ) ) {
 				continue;
@@ -1114,6 +1121,15 @@ if ( farmaceut_dev_smije_lokalne_postavke( $farmaceut_dev_okolina ) ) {
 		}
 		if ( ! is_plugin_active( 'farmaceut-wishlist/farmaceut-wishlist.php' ) ) {
 			activate_plugin( 'farmaceut-wishlist/farmaceut-wishlist.php' );
+		}
+	}
+	$farmaceut_dev_dostava = WP_PLUGIN_DIR . '/farmaceut-dostava/farmaceut-dostava.php';
+	if ( file_exists( $farmaceut_dev_dostava ) ) {
+		if ( ! function_exists( 'activate_plugin' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! is_plugin_active( 'farmaceut-dostava/farmaceut-dostava.php' ) ) {
+			activate_plugin( 'farmaceut-dostava/farmaceut-dostava.php' );
 		}
 	}
 }

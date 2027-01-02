@@ -52,4 +52,16 @@ if ( ! defined( 'FARMACEUT_WISHLIST_URL' ) ) {
 	define( 'FARMACEUT_WISHLIST_URL', '' );
 }
 
+$farmaceut_dostava_korijen = dirname( __DIR__ ) . '/wp-content/plugins/farmaceut-dostava/';
+
+if ( ! defined( 'FARMACEUT_DOSTAVA_VERZIJA' ) ) {
+	define( 'FARMACEUT_DOSTAVA_VERZIJA', '1.0.0' );
+}
+if ( ! defined( 'FARMACEUT_DOSTAVA_DATOTEKA' ) ) {
+	define( 'FARMACEUT_DOSTAVA_DATOTEKA', $farmaceut_dostava_korijen . 'farmaceut-dostava.php' );
+}
+if ( ! defined( 'FARMACEUT_DOSTAVA_PUTANJA' ) ) {
+	define( 'FARMACEUT_DOSTAVA_PUTANJA', $farmaceut_dostava_korijen );
+}
+
 require_once __DIR__ . '/phpstan-action-scheduler-stubs.php';

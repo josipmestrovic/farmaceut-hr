@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @return bool
  */
 function farmaceut_blagajna_je_paketomat( string $id, string $naziv = '' ): bool {
+	if ( function_exists( 'farmaceut_dostava_je_paketomat' ) ) {
+		return farmaceut_dostava_je_paketomat( $id, $naziv );
+	}
 	$tekst = strtolower( $id . ' ' . $naziv );
 	return str_contains( $tekst, 'paketomat' ) || str_contains( $tekst, 'locker' ) || str_contains( $tekst, 'parcel' );
 }
@@ -120,7 +123,26 @@ function farmaceut_blagajna_paketomat(): string {
 	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
 		return '';
 	}
+	if ( function_exists( 'farmaceut_dostava_odabrani_paketomat' ) ) {
+		$mjesto = farmaceut_dostava_odabrani_paketomat();
+		if ( is_array( $mjesto ) && class_exists( 'Farmaceut_Dostava_Paketomati' ) ) {
+			return Farmaceut_Dostava_Paketomati::prikaz( $mjesto );
+		}
+	}
 	$vrijednost = WC()->session->get( 'farmaceut_paketomat' );
+	return is_string( $vrijednost ) ? $vrijednost : '';
+}
+
+/**
+ * Identifikator odabranog paketomata.
+ *
+ * @return string
+ */
+function farmaceut_blagajna_paketomat_id(): string {
+	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+		return '';
+	}
+	$vrijednost = WC()->session->get( 'farmaceut_paketomat_id' );
 	return is_string( $vrijednost ) ? $vrijednost : '';
 }
 
@@ -151,7 +173,7 @@ function farmaceut_blagajna_sazetak(): array {
 	if ( function_exists( 'WC' ) && WC()->cart ) {
 		foreach ( WC()->cart->get_fees() as $naknada ) {
 			$iznos = isset( $naknada->total ) ? (float) $naknada->total : 0.0;
-			if ( WC()->cart->display_prices_including_tax() && isset( $naknada->tax ) ) {
+			if ( isset( $naknada->tax ) ) {
 				$iznos += (float) $naknada->tax;
 			}
 			$sazetak['naknada'] += $iznos;
@@ -293,11 +315,17 @@ function farmaceut_blagajna_spremi_dodatke( int $narudzba_id ): void {
 		return;
 	}
 
-	if ( farmaceut_blagajna_odabran_paketomat() && isset( $_POST['farmaceut_paketomat'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$paketomat = sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		if ( '' !== $paketomat ) {
-			$narudzba->update_meta_data( '_farmaceut_paketomat', $paketomat );
+	if ( farmaceut_blagajna_odabran_paketomat() ) {
+		$id = isset( $_POST['farmaceut_paketomat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( '' === $id ) {
+			$id = farmaceut_blagajna_paketomat_id();
 		}
+		$mjesto = function_exists( 'farmaceut_dostava_spremi_odabir' ) ? farmaceut_dostava_spremi_odabir( $id ) : null;
+		if ( is_array( $mjesto ) && class_exists( 'Farmaceut_Dostava_Narudzba' ) ) {
+			Farmaceut_Dostava_Narudzba::spremi( $narudzba, $mjesto );
+		}
+	} elseif ( class_exists( 'Farmaceut_Dostava_Narudzba' ) ) {
+		Farmaceut_Dostava_Narudzba::obrisi( $narudzba );
 	}
 
 	if ( isset( $_POST['farmaceut_newsletter'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
@@ -312,21 +340,21 @@ add_action( 'woocommerce_checkout_update_order_meta', 'farmaceut_blagajna_spremi
  * Paketomat mora biti odabran, a pouzeće uz njega nije dopušteno.
  */
 function farmaceut_blagajna_provjeri_paketomat(): void {
-	if ( isset( $_POST['farmaceut_paketomat'] ) && WC()->session ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		WC()->session->set( 'farmaceut_paketomat', sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	}
 	if ( ! farmaceut_blagajna_odabran_paketomat() ) {
+		if ( WC()->session ) {
+			WC()->session->set( 'farmaceut_paketomat', '' );
+			WC()->session->set( 'farmaceut_paketomat_id', '' );
+		}
 		return;
 	}
 
-	$paketomat = isset( $_POST['farmaceut_paketomat'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	if ( '' === $paketomat ) {
-		wc_add_notice( __( 'Odaberi paketomat.', 'farmaceut' ), 'error' );
+	$id = isset( $_POST['farmaceut_paketomat_id'] ) ? sanitize_text_field( wp_unslash( $_POST['farmaceut_paketomat_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+	if ( '' === $id ) {
+		$id = farmaceut_blagajna_paketomat_id();
 	}
-
-	$placanje = isset( $_POST['payment_method'] ) ? sanitize_text_field( wp_unslash( $_POST['payment_method'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
-	if ( 'cod' === $placanje ) {
-		wc_add_notice( __( 'Plaćanje pouzećem nije moguće za dostavu na GLS paketomat.', 'farmaceut' ), 'error' );
+	$mjesto = function_exists( 'farmaceut_dostava_spremi_odabir' ) ? farmaceut_dostava_spremi_odabir( $id ) : null;
+	if ( ! is_array( $mjesto ) ) {
+		wc_add_notice( __( 'Odaberi paketomat.', 'farmaceut' ), 'error' );
 	}
 }
 add_action( 'woocommerce_checkout_process', 'farmaceut_blagajna_provjeri_paketomat' );
@@ -411,11 +439,17 @@ add_action( 'wc_ajax_nopriv_farmaceut_blagajna_prijava', 'farmaceut_ajax_blagajn
  */
 function farmaceut_ajax_blagajna_paketomat(): void {
 	check_ajax_referer( 'farmaceut-blagajna', 'nonce' );
-	$paketomat = isset( $_POST['paketomat'] ) ? sanitize_text_field( wp_unslash( $_POST['paketomat'] ) ) : '';
-	if ( WC()->session ) {
-		WC()->session->set( 'farmaceut_paketomat', $paketomat );
+	$id     = isset( $_POST['paketomat'] ) ? sanitize_text_field( wp_unslash( $_POST['paketomat'] ) ) : '';
+	$mjesto = function_exists( 'farmaceut_dostava_spremi_odabir' ) ? farmaceut_dostava_spremi_odabir( $id ) : null;
+	if ( ! is_array( $mjesto ) ) {
+		wp_send_json_error( array( 'poruka' => __( 'Odaberi paketomat s popisa.', 'farmaceut' ) ) );
 	}
-	wp_send_json_success( array( 'paketomat' => $paketomat ) );
+	wp_send_json_success(
+		array(
+			'paketomat' => Farmaceut_Dostava_Paketomati::prikaz( $mjesto ),
+			'id'        => (string) $mjesto['id'],
+		)
+	);
 }
 add_action( 'wc_ajax_farmaceut_blagajna_paketomat', 'farmaceut_ajax_blagajna_paketomat' );
 add_action( 'wc_ajax_nopriv_farmaceut_blagajna_paketomat', 'farmaceut_ajax_blagajna_paketomat' );
@@ -450,12 +484,17 @@ function farmaceut_ucitaj_blagajnu(): void {
 			'nonce'         => wp_create_nonce( 'farmaceut-blagajna' ),
 			'prijava'       => home_url( '/?wc-ajax=farmaceut_blagajna_prijava' ),
 			'paketomat'     => home_url( '/?wc-ajax=farmaceut_blagajna_paketomat' ),
+			'paketomati'    => home_url( '/?wc-ajax=farmaceut_dostava_paketomati' ),
 			'kupon'         => home_url( '/?wc-ajax=farmaceut_kosarica_kupon' ),
 			'bezKupona'     => home_url( '/?wc-ajax=farmaceut_kosarica_ukloni_kupon' ),
 			'kolicina'      => home_url( '/?wc-ajax=farmaceut_kosarica_kolicina' ),
 			'nonceKosarica' => wp_create_nonce( 'farmaceut-kosarica' ),
 			'kosarica'      => farmaceut_url_kosarice(),
 			'greska'        => __( 'Blagajna nije ažurirana.', 'farmaceut' ),
+			'rokPaketomat'  => __( '2 – 5 radnih dana', 'farmaceut' ),
+			'rokOdabran'    => __( '1 – 5 radnih dana', 'farmaceut' ),
+			'odaberi'       => __( 'Odaberi paketomat', 'farmaceut' ),
+			'promijeni'     => __( 'Promijeni paketomat', 'farmaceut' ),
 		)
 	);
 }

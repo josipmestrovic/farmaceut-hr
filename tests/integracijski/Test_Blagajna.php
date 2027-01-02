@@ -145,22 +145,23 @@ class Test_Blagajna extends WP_UnitTestCase {
 		$narudzba = wc_create_order();
 		$this->assertInstanceOf( WC_Order::class, $narudzba );
 
-		$_POST['shipping_method']     = array( 'flat_rate:1' );
-		$_POST['farmaceut_paketomat'] = 'GLS Zagreb';
+		$_POST['shipping_method']        = array( 'flat_rate:1' );
+		$_POST['farmaceut_paketomat_id'] = 'HR10000-PLOCKER168';
 		farmaceut_blagajna_spremi_dodatke( $narudzba->get_id() );
 
 		$spremljena = wc_get_order( $narudzba->get_id() );
 		$this->assertInstanceOf( WC_Order::class, $spremljena );
 		$this->assertSame( '', (string) $spremljena->get_meta( '_farmaceut_paketomat' ) );
 
-		$_POST['shipping_method'] = array( 'paketomat' );
+		$_POST['shipping_method'] = array( 'farmaceut_paketomat:1' );
 		farmaceut_blagajna_spremi_dodatke( $narudzba->get_id() );
 
 		$spremljena = wc_get_order( $narudzba->get_id() );
 		$this->assertInstanceOf( WC_Order::class, $spremljena );
-		$this->assertSame( 'GLS Zagreb', (string) $spremljena->get_meta( '_farmaceut_paketomat' ) );
+		$this->assertSame( 'HR10000-PLOCKER168', (string) $spremljena->get_meta( '_farmaceut_paketomat_id' ) );
+		$this->assertStringContainsString( 'GLS Paketomat 1728', (string) $spremljena->get_meta( '_farmaceut_paketomat' ) );
 
-		unset( $_POST['shipping_method'], $_POST['farmaceut_paketomat'] );
+		unset( $_POST['shipping_method'], $_POST['farmaceut_paketomat_id'] );
 		$narudzba->delete( true );
 	}
 
