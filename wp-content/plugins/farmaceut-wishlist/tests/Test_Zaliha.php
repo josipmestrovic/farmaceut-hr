@@ -18,6 +18,13 @@ class Test_Zaliha extends WP_UnitTestCase {
 	private array $mailovi = array();
 
 	/**
+	 * Kad je uključeno, slanje e-maila pada.
+	 *
+	 * @var bool
+	 */
+	private bool $odbij_mail = false;
+
+	/**
 	 * Priprema tablice i hvata e-mail.
 	 */
 	public function set_up() {
@@ -29,7 +36,8 @@ class Test_Zaliha extends WP_UnitTestCase {
 			WC_Install::install();
 		}
 		Farmaceut_Zaliha_Spremiste::instaliraj();
-		$this->mailovi = array();
+		$this->mailovi    = array();
+		$this->odbij_mail = false;
 		add_filter( 'pre_wp_mail', array( $this, 'uhvati_mail' ), 10, 2 );
 		wp_set_current_user( 0 );
 	}
@@ -51,6 +59,9 @@ class Test_Zaliha extends WP_UnitTestCase {
 	 */
 	public function uhvati_mail( $kratko, $podaci ) {
 		unset( $kratko );
+		if ( $this->odbij_mail ) {
+			return false;
+		}
 		$this->mailovi[] = $podaci;
 		return true;
 	}
@@ -175,6 +186,72 @@ class Test_Zaliha extends WP_UnitTestCase {
 
 		Farmaceut_Zaliha_Spremiste::obrisi( (int) $aktivna->id );
 		$this->assertNull( Farmaceut_Zaliha_Spremiste::nadji( $proizvod->get_id(), 0, 'odjava@example.com' ) );
+	}
+
+	/**
+	 * Obrazac privole početno nije označen.
+	 */
+	public function test_obrazac_privola_nije_oznacena() {
+		$proizvod = $this->rasprodani();
+		ob_start();
+		Farmaceut_Zaliha::ispisi_obrazac( $proizvod, 0, false, false );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'name="privola"', $html );
+		$this->assertDoesNotMatchRegularExpression( '/name="privola"[^>]*\schecked/', $html );
+	}
+
+	/**
+	 * Neuspjelo slanje se ponavlja ograničen broj puta.
+	 */
+	public function test_neuspjelo_slanje_ima_granicu_ponavljanja() {
+		$proizvod = $this->rasprodani();
+		Farmaceut_Zaliha::obradi_prijavu(
+			array(
+				'nonce'    => wp_create_nonce( 'farmaceut-zaliha' ),
+				'email'    => 'ponavljanje@example.com',
+				'privola'  => '1',
+				'proizvod' => $proizvod->get_id(),
+			)
+		);
+
+		preg_match( '/token=([^"&]+)/', (string) $this->mailovi[0]['message'], $pogodak );
+		$red = Farmaceut_Zaliha_Spremiste::po_potvrdi( Farmaceut_Zaliha_Spremiste::hash( rawurldecode( $pogodak[1] ) ) );
+		$this->assertNotNull( $red );
+		Farmaceut_Zaliha_Spremiste::potvrdi( (int) $red->id, Farmaceut_Zaliha_Spremiste::hash( 'odjava-ponavljanje' ) );
+
+		$proizvod->set_stock_quantity( 3 );
+		$proizvod->set_stock_status( 'instock' );
+		$proizvod->save();
+
+		$this->odbij_mail = true;
+		$this->assertSame( 0, Farmaceut_Zaliha::posalji_obavijesti( $proizvod->get_id(), 0, 0 ) );
+		$aktivna = Farmaceut_Zaliha_Spremiste::nadji( $proizvod->get_id(), 0, 'ponavljanje@example.com' );
+		$this->assertNotNull( $aktivna );
+		$this->assertSame( 'active', $aktivna->status );
+		$this->assertNotFalse( $this->zakazano_ponavljanje( $proizvod->get_id(), 1 ) );
+
+		$this->assertSame( 0, Farmaceut_Zaliha::posalji_obavijesti( $proizvod->get_id(), 0, 5 ) );
+		$this->assertFalse( $this->zakazano_ponavljanje( $proizvod->get_id(), 6 ) );
+		$jos = Farmaceut_Zaliha_Spremiste::nadji( $proizvod->get_id(), 0, 'ponavljanje@example.com' );
+		$this->assertNotNull( $jos );
+		$this->assertSame( 'active', $jos->status );
+	}
+
+	/**
+	 * Je li zakazan sljedeći pokušaj slanja.
+	 *
+	 * @param int $product_id Product id.
+	 * @param int $pokusaj    Attempt.
+	 * @return bool
+	 */
+	private function zakazano_ponavljanje( int $product_id, int $pokusaj ): bool {
+		$args = array( $product_id, 0, $pokusaj );
+		if ( function_exists( 'as_next_scheduled_action' ) ) {
+			return (bool) as_next_scheduled_action( Farmaceut_Zaliha::HOOK_OBAVIJEST, $args, 'farmaceut-zaliha' );
+		}
+
+		return (bool) wp_next_scheduled( Farmaceut_Zaliha::HOOK_OBAVIJEST, $args );
 	}
 
 	/**

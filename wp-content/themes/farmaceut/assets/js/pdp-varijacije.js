@@ -13,6 +13,7 @@
 	var maxKolicina = 10;
 	var minKolicina = 1;
 	var varijacije = [];
+	var odabranaVarijacija = null;
 	var pocetniSticky = {
 		cijena: '',
 		jedinicna: '',
@@ -275,9 +276,14 @@
 		if (!id || !id.value || id.value === '0') {
 			return obrazac.getAttribute('data-zaliha-roditelj-dostupan') !== '1';
 		}
-		var nadjena = varijacije.find(function (varijacija) {
-			return String(varijacija.variation_id) === String(id.value);
-		});
+		var nadjena = null;
+		if (odabranaVarijacija && String(odabranaVarijacija.variation_id) === String(id.value)) {
+			nadjena = odabranaVarijacija;
+		} else {
+			nadjena = varijacije.find(function (varijacija) {
+				return String(varijacija.variation_id) === String(id.value);
+			});
+		}
 		return Boolean(nadjena && (!nadjena.is_in_stock || nadjena.is_purchasable === false));
 	}
 
@@ -528,11 +534,13 @@
 
 	if (window.jQuery && forma) {
 		window.jQuery(forma).on('found_variation', function (dogadaj, variation) {
+			odabranaVarijacija = variation || null;
 			postaviStickyCijenu(variation);
 			osvjeziCipove();
 			osvjeziGumbe();
 		});
 		window.jQuery(forma).on('reset_data hide_variation', function () {
+			odabranaVarijacija = null;
 			vratiPocetnoStanje();
 			osvjeziCipove();
 			osvjeziGumbe();

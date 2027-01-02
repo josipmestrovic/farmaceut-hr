@@ -524,6 +524,10 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     if ((await gumb.count()) < 1 || (await gumb.first().innerText()).trim() !== 'Obavijesti me') {
       zapis(`${stranica.id} @ ${sirina.naziv}: gumb obavijesti nije Obavijesti me`);
     }
+    const privola = page.locator('[data-zaliha-obrazac] input[name="privola"]');
+    if ((await privola.count()) < 1 || (await privola.first().isChecked())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: privola mora početno biti neoznačena`);
+    }
   }
 
   const mapa = path.join(izlaz, stranica.id);

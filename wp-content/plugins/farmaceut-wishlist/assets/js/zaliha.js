@@ -138,6 +138,10 @@
 			if (!obrazac) {
 				return;
 			}
+			var polje = obrazac.querySelector('[data-zaliha-varijacija]');
+			if (polje) {
+				polje.value = '0';
+			}
 			obrazac.hidden = obrazac.getAttribute('data-zaliha-roditelj-dostupan') === '1';
 		});
 	}

@@ -58,7 +58,7 @@ class Farmaceut_Zaliha {
 		add_action( 'woocommerce_variation_set_stock_status', array( __CLASS__, 'na_status' ), 20, 3 );
 
 		add_action( self::HOOK_POTVRDA, array( __CLASS__, 'posalji_potvrdu' ), 10, 2 );
-		add_action( self::HOOK_OBAVIJEST, array( __CLASS__, 'obradi_obavijesti' ), 10, 2 );
+		add_action( self::HOOK_OBAVIJEST, array( __CLASS__, 'obradi_obavijesti' ), 10, 3 );
 		add_action( self::HOOK_CISCENJE, array( __CLASS__, 'ocisti' ) );
 		add_action( 'init', array( __CLASS__, 'rasporedi_ciscenje' ) );
 
@@ -171,9 +171,10 @@ class Farmaceut_Zaliha {
 	 *
 	 * @param int $product_id   Product id.
 	 * @param int $variation_id Variation id.
+	 * @param int $pokusaj      Retry attempt.
 	 */
-	public static function obradi_obavijesti( $product_id, $variation_id = 0 ): void {
-		self::posalji_obavijesti( $product_id, $variation_id );
+	public static function obradi_obavijesti( $product_id, $variation_id = 0, $pokusaj = 0 ): void {
+		self::posalji_obavijesti( $product_id, $variation_id, $pokusaj );
 	}
 
 	/**
@@ -188,11 +189,13 @@ class Farmaceut_Zaliha {
 	 *
 	 * @param int $product_id   Product id.
 	 * @param int $variation_id Variation id.
+	 * @param int $pokusaj      Retry attempt.
 	 * @return int Sent count.
 	 */
-	public static function posalji_obavijesti( $product_id, $variation_id = 0 ): int {
+	public static function posalji_obavijesti( $product_id, $variation_id = 0, $pokusaj = 0 ): int {
 		$product_id   = (int) $product_id;
 		$variation_id = (int) $variation_id;
+		$pokusaj      = (int) $pokusaj;
 		$cilj         = wc_get_product( $variation_id > 0 ? $variation_id : $product_id );
 
 		if ( ! $cilj instanceof WC_Product || ! self::sada_dostupan( $cilj ) ) {
@@ -209,7 +212,9 @@ class Farmaceut_Zaliha {
 			$ok = Farmaceut_Zaliha_Mail::dostupno( (string) $red->email, $cilj, $token );
 			if ( ! $ok ) {
 				Farmaceut_Zaliha_Spremiste::vrati_aktivnu( (int) $red->id );
-				self::zakazi( self::HOOK_OBAVIJEST, array( $product_id, $variation_id ) );
+				if ( $pokusaj < 5 ) {
+					self::zakazi( self::HOOK_OBAVIJEST, array( $product_id, $variation_id, $pokusaj + 1 ), self::odgoda_ponavljanja( $pokusaj + 1 ) );
+				}
 				continue;
 			}
 
@@ -580,19 +585,38 @@ class Farmaceut_Zaliha {
 	/**
 	 * Zakazuje posao jednom.
 	 *
-	 * @param string $hook Hook.
-	 * @param array  $args Args.
+	 * @param string $hook   Hook.
+	 * @param array  $args   Args.
+	 * @param int    $odgoda Delay in seconds.
 	 */
-	private static function zakazi( string $hook, array $args ): void {
+	private static function zakazi( string $hook, array $args, int $odgoda = 5 ): void {
 		if ( function_exists( 'as_schedule_single_action' ) ) {
 			if ( ! as_next_scheduled_action( $hook, $args, self::GRUPA ) ) {
-				as_schedule_single_action( time() + 5, $hook, $args, self::GRUPA );
+				as_schedule_single_action( time() + $odgoda, $hook, $args, self::GRUPA );
 			}
 			return;
 		}
 		if ( ! wp_next_scheduled( $hook, $args ) ) {
-			wp_schedule_single_event( time() + 5, $hook, $args );
+			wp_schedule_single_event( time() + $odgoda, $hook, $args );
 		}
+	}
+
+	/**
+	 * Razmak prije sljedećeg pokušaja slanja obavijesti.
+	 *
+	 * @param int $pokusaj Attempt number, starting at 1.
+	 * @return int Seconds.
+	 */
+	private static function odgoda_ponavljanja( int $pokusaj ): int {
+		$koraci = array(
+			1 => 30,
+			2 => 120,
+			3 => 600,
+			4 => 1800,
+			5 => 3600,
+		);
+
+		return $koraci[ $pokusaj ] ?? 3600;
 	}
 
 	/**
