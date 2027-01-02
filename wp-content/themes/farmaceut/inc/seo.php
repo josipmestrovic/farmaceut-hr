@@ -207,6 +207,67 @@ function farmaceut_preload_fonta(): void {
 add_action( 'wp_head', 'farmaceut_preload_fonta', 1 );
 
 /**
+ * Kanonski URL popisa bez filtera.
+ *
+ * @param string $url Canonical URL.
+ */
+function farmaceut_kanonski_katalog( string $url ): string {
+	if ( ! function_exists( 'farmaceut_filteri_aktivni' ) || ! farmaceut_filteri_aktivni() ) {
+		return $url;
+	}
+	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
+		return $url;
+	}
+
+	return Farmaceut_Shop_Filter_Upit::kanonski_url( farmaceut_katalog_osnovni_url(), farmaceut_filteri_trenutni() );
+}
+add_filter( 'get_canonical_url', 'farmaceut_kanonski_katalog' );
+add_filter( 'wpseo_canonical', 'farmaceut_kanonski_katalog' );
+
+/**
+ * Duboke kombinacije filtera ne idu u indeks.
+ *
+ * @param array<string, bool|string> $robots Robots directives.
+ * @return array<string, bool|string>
+ */
+function farmaceut_robots_filtera( array $robots ): array {
+	if ( ! function_exists( 'farmaceut_filteri_aktivni' ) || ! farmaceut_filteri_aktivni() ) {
+		return $robots;
+	}
+	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
+		return $robots;
+	}
+	if ( Farmaceut_Shop_Filter_Upit::duboka_kombinacija( farmaceut_filteri_trenutni() ) ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+
+	return $robots;
+}
+add_filter( 'wp_robots', 'farmaceut_robots_filtera' );
+
+/**
+ * Kanonska poveznica kad WordPress ne ispisuje rel=canonical za arhiv.
+ */
+function farmaceut_kanonska_poveznica_kataloga(): void {
+	if ( ! function_exists( 'farmaceut_filteri_aktivni' ) || ! farmaceut_filteri_aktivni() ) {
+		return;
+	}
+	if ( ! function_exists( 'is_shop' ) || ( ! is_shop() && ! is_product_taxonomy() && ! is_search() ) ) {
+		return;
+	}
+	if ( 0 === Farmaceut_Shop_Filter_Upit::broj_aktivnih() ) {
+		return;
+	}
+
+	printf(
+		'<link rel="canonical" href="%s">' . "\n",
+		esc_url( Farmaceut_Shop_Filter_Upit::kanonski_url( farmaceut_katalog_osnovni_url(), farmaceut_filteri_trenutni() ) )
+	);
+}
+add_action( 'wp_head', 'farmaceut_kanonska_poveznica_kataloga', 1 );
+
+/**
  * Odgodi skripte teme.
  *
  * @param string $tag    Script tag.

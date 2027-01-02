@@ -134,8 +134,8 @@ Stupac **Anotacije** kaže ima li uz frame Note kartice, oznake naslova ili drug
 | Popup / Sort Product | `236:6150` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=236-6150) | Sortiranje, mobilni. | nije još implementirano |
 | Popup / Quantity Picker  | `465:4361` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=465-4361) | Odabir količine, mobilni. Naziv ima razmak na kraju. | mobilni odabir količine |
 | Popup / Choose Product Options | `556:2823` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=556-2823) | Odabir varijante proizvoda. | popup izbora varijante |
-| Popup / Filtering | `303:8821` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=303-8821) | Filteri, mobilni. | nije još implementirano |
-| Popup / Filtering Open | `397:3990` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=397-3990) | Otvorena grupa filtera, mobilni. | nije još implementirano |
+| Popup / Filtering | `303:8821` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=303-8821) | Filteri, mobilni. | mobilni sheet filtera |
+| Popup / Filtering Open | `397:3990` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=397-3990) | Otvorena grupa filtera, mobilni. | otvorene skupine, pretraga i histogram |
 | Menu / Logged In / Mobile | `430:2626` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=430-2626) | Mobilni izbornik za prijavljenog korisnika. | nije još implementirano |
 | Menu / Logged Off / Mobile | `999:11497` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=999-11497) | Mobilni izbornik za gosta. | nije još implementirano |
 | Menu / Open Category / Mobile | `1240:13634` | [otvori](https://www.figma.com/design/ltZ6rvmG0z2bUh4gHAb6QG/Farmaceut---Shop?node-id=1240-13634) | Mobilni izbornik s otvorenom kategorijom. | nije još implementirano |
