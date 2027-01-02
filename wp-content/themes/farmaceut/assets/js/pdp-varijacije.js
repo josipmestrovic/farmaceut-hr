@@ -434,6 +434,9 @@
 			zatvoriPopup();
 		}
 		if (dogadaj.target.closest('[data-pdp-sticky-dodaj], [data-pdp-popup-dodaj]')) {
+			if (dogadaj.target.closest('[data-zaliha-otvori]')) {
+				return;
+			}
 			posalji();
 		}
 		if (picker && !picker.hidden && jeDesktop() && !dogadaj.target.closest('.pdp-picker__okvir') && !dogadaj.target.closest('[data-pdp-kolicina-otvori]')) {

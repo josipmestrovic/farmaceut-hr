@@ -515,6 +515,17 @@ async function provjeriStranicu(page, stranica, sirina, konzola) {
     }
   }
 
+  if (stranica.zaliha) {
+    const obrazac = page.locator('[data-zaliha-obrazac]');
+    if ((await obrazac.count()) < 1 || !(await obrazac.first().isVisible())) {
+      zapis(`${stranica.id} @ ${sirina.naziv}: nema obrasca za obavijest o zalihi`);
+    }
+    const gumb = page.locator('[data-zaliha-obrazac] button[type="submit"]');
+    if ((await gumb.count()) < 1 || (await gumb.first().innerText()).trim() !== 'Obavijesti me') {
+      zapis(`${stranica.id} @ ${sirina.naziv}: gumb obavijesti nije Obavijesti me`);
+    }
+  }
+
   const mapa = path.join(izlaz, stranica.id);
   await mkdir(mapa, { recursive: true });
   const snimka = path.join(mapa, `${sirina.naziv}.png`);

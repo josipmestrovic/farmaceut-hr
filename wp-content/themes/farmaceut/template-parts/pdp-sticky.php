@@ -48,8 +48,8 @@ $farmaceut_moze      = $farmaceut_proizvod->is_in_stock();
 				)
 			);
 			?>
-			<button type="button" class="pdp-dodaj pdp-sticky__dodaj" data-pdp-sticky-dodaj <?php disabled( ! $farmaceut_moze ); ?>>
-				<span class="pdp-dodaj__tekst"><?php echo $farmaceut_moze ? esc_html__( 'Dodaj u košaricu', 'farmaceut' ) : esc_html__( 'Trenutno nedostupno', 'farmaceut' ); ?></span>
+			<button type="button" class="pdp-dodaj pdp-sticky__dodaj" data-pdp-sticky-dodaj <?php echo $farmaceut_moze ? '' : 'data-zaliha-otvori'; ?>>
+				<span class="pdp-dodaj__tekst"><?php echo $farmaceut_moze ? esc_html__( 'Dodaj u košaricu', 'farmaceut' ) : esc_html__( 'Obavijesti me', 'farmaceut' ); ?></span>
 				<?php farmaceut_ikona( 'shopping-cart-01.svg', 18, 18 ); ?>
 			</button>
 		</div>

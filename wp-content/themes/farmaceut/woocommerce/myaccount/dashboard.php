@@ -48,6 +48,12 @@ $farmaceut_narudzbe = wc_get_orders(
 		</section>
 	<?php endif; ?>
 
+	<?php
+	if ( function_exists( 'farmaceut_zaliha_dashboard' ) ) {
+		farmaceut_zaliha_dashboard();
+	}
+	?>
+
 	<section class="racun-nadzorna__blok">
 		<h2><?php esc_html_e( 'Nedavne narudžbe', 'farmaceut' ); ?></h2>
 		<?php if ( $farmaceut_narudzbe ) : ?>

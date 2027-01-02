@@ -59,4 +59,8 @@ if ( $product->is_in_stock() ) :
 	</form>
 
 	<?php do_action( 'woocommerce_after_add_to_cart_form' ); ?>
-<?php endif; ?>
+	<?php
+else :
+	do_action( 'farmaceut_zaliha_obrazac', $product );
+endif;
+?>
