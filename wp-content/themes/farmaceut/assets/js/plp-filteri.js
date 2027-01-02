@@ -371,6 +371,45 @@
 		});
 	}
 
+	function osvjeziSazetke(obrazac) {
+		obrazac.querySelectorAll('[data-filter-skupina]').forEach(function (skupina) {
+			var sazetak = skupina.querySelector('[data-filter-sazetak]');
+			if (!sazetak) {
+				return;
+			}
+			var nazivi = [];
+			skupina.querySelectorAll('input[type="checkbox"]:checked, input[type="radio"]:checked').forEach(function (polje) {
+				var redak = polje.closest('[data-filter-redak]');
+				var natpis = redak ? redak.querySelector('.filter-redak__natpis') : null;
+				if (natpis && natpis.textContent.trim()) {
+					nazivi.push(natpis.textContent.trim());
+				}
+			});
+			var od = skupina.querySelector('[data-filter-od]');
+			var kraj = skupina.querySelector('[data-filter-do]');
+			if (od && od.value) {
+				nazivi.push(od.value + (kraj && kraj.value ? ' - ' + kraj.value : ''));
+			} else if (kraj && kraj.value) {
+				nazivi.push(kraj.value);
+			}
+			sazetak.textContent = '';
+			if (!nazivi.length) {
+				sazetak.classList.remove('filter-skupina__sazetak--odabrano');
+				sazetak.textContent = sazetak.getAttribute('data-filter-placeholder') || '';
+				return;
+			}
+			sazetak.classList.add('filter-skupina__sazetak--odabrano');
+			var oznaka = document.createElement('span');
+			oznaka.className = 'filter-skupina__odabrano';
+			oznaka.textContent = (sazetak.getAttribute('data-filter-odabrano') || 'Odabrano (%d):').replace('%d', String(nazivi.length));
+			var vrijednosti = document.createElement('span');
+			vrijednosti.className = 'filter-skupina__vrijednosti';
+			vrijednosti.textContent = nazivi.join(', ');
+			sazetak.appendChild(oznaka);
+			sazetak.appendChild(vrijednosti);
+		});
+	}
+
 	function ponistiObrazac(obrazac) {
 		obrazac.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(function (polje) {
 			polje.checked = false;
@@ -393,6 +432,7 @@
 			polje.value = '';
 			primijeniPretragu(polje);
 		});
+		osvjeziSazetke(obrazac);
 	}
 
 	function poveziSloj() {
@@ -428,6 +468,7 @@
 						polje.value = '';
 					});
 				}
+				osvjeziSazetke(mobilni);
 				osvjeziBroj();
 			});
 			mobilni.addEventListener('input', osvjeziBroj);

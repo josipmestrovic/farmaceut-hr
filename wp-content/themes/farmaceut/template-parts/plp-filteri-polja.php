@@ -13,17 +13,19 @@ if ( ! farmaceut_filteri_aktivni() ) {
 	return;
 }
 
-$farmaceut_filteri           = farmaceut_filteri_trenutni();
-$farmaceut_faceti            = farmaceut_filteri_faceti();
-$farmaceut_kat               = farmaceut_filteri_stablo( $farmaceut_faceti['kategorije'] ?? array() );
-$farmaceut_brend             = $farmaceut_faceti['brendovi'] ?? array();
-$farmaceut_min               = (float) ( $farmaceut_faceti['cijena_min'] ?? 0 );
-$farmaceut_max               = (float) ( $farmaceut_faceti['cijena_max'] ?? 0 );
-$farmaceut_od                = null !== $farmaceut_filteri['cijena_od'] ? $farmaceut_filteri['cijena_od'] : $farmaceut_min;
-$farmaceut_do                = null !== $farmaceut_filteri['cijena_do'] ? $farmaceut_filteri['cijena_do'] : $farmaceut_max;
-$farmaceut_hist              = $farmaceut_faceti['histogram'] ?? array_fill( 0, 8, 0 );
-$farmaceut_vrh               = max( 1, max( $farmaceut_hist ) );
-$farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
+$farmaceut_filteri                    = farmaceut_filteri_trenutni();
+$farmaceut_faceti                     = farmaceut_filteri_faceti();
+$farmaceut_kat                        = farmaceut_filteri_stablo( $farmaceut_faceti['kategorije'] ?? array() );
+$farmaceut_brend                      = $farmaceut_faceti['brendovi'] ?? array();
+$farmaceut_min                        = (float) ( $farmaceut_faceti['cijena_min'] ?? 0 );
+$farmaceut_max                        = (float) ( $farmaceut_faceti['cijena_max'] ?? 0 );
+$farmaceut_od                         = null !== $farmaceut_filteri['cijena_od'] ? $farmaceut_filteri['cijena_od'] : $farmaceut_min;
+$farmaceut_do                         = null !== $farmaceut_filteri['cijena_do'] ? $farmaceut_filteri['cijena_do'] : $farmaceut_max;
+$farmaceut_hist                       = $farmaceut_faceti['histogram'] ?? array_fill( 0, 8, 0 );
+$farmaceut_vrh                        = max( 1, max( $farmaceut_hist ) );
+$farmaceut_odabrani_atributi          = $farmaceut_filteri['atribut'] ?? array();
+$farmaceut_mobilni                    = isset( $args['prefiks'] ) && 'mobilni' === $args['prefiks'];
+$GLOBALS['farmaceut_filteri_mobilni'] = $farmaceut_mobilni;
 ?>
 <div class="filter-skupine" data-filter-skupine>
 	<label class="filter-prekidac">
@@ -41,11 +43,11 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 		</label>
 	<?php endif; ?>
 
-	<details class="filter-skupina" <?php echo farmaceut_filteri_otvoreno( 'kategorija' ) ? 'open' : ''; ?> data-filter-skupina>
+	<details class="filter-skupina" <?php echo farmaceut_filteri_otvoreno( 'kategorija', $farmaceut_mobilni ) ? 'open' : ''; ?> data-filter-skupina>
 		<summary class="filter-skupina__zaglavlje">
 			<span class="filter-skupina__tekst">
 				<span class="filter-skupina__naslov"><?php esc_html_e( 'Kategorija', 'farmaceut' ); ?></span>
-				<span class="filter-skupina__sazetak"><?php esc_html_e( 'Vitamini, Minerali, Probiotici...', 'farmaceut' ); ?></span>
+				<?php farmaceut_filteri_sazetak_ispis( __( 'Vitamini, Minerali, Probiotici...', 'farmaceut' ), farmaceut_filteri_odabrani_nazivi_stabla( $farmaceut_kat, $farmaceut_filteri['kategorija'] ) ); ?>
 			</span>
 			<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 		</summary>
@@ -78,7 +80,7 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 			<summary class="filter-skupina__zaglavlje">
 				<span class="filter-skupina__tekst">
 					<span class="filter-skupina__naslov"><?php esc_html_e( 'Brend', 'farmaceut' ); ?></span>
-					<span class="filter-skupina__sazetak"><?php esc_html_e( 'Solgar, Hug Your Life, Dietpharm...', 'farmaceut' ); ?></span>
+					<?php farmaceut_filteri_sazetak_ispis( __( 'Solgar, Hug Your Life, Dietpharm...', 'farmaceut' ), farmaceut_filteri_odabrani_nazivi( $farmaceut_brend, $farmaceut_filteri['brend'] ) ); ?>
 				</span>
 				<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 			</summary>
@@ -128,7 +130,15 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 			<summary class="filter-skupina__zaglavlje">
 				<span class="filter-skupina__tekst">
 					<span class="filter-skupina__naslov"><?php esc_html_e( 'Spol i dob', 'farmaceut' ); ?></span>
-					<span class="filter-skupina__sazetak"><?php esc_html_e( 'Djeca, Žene, Muškarci...', 'farmaceut' ); ?></span>
+					<?php
+					farmaceut_filteri_sazetak_ispis(
+						__( 'Djeca, Žene, Muškarci...', 'farmaceut' ),
+						array_merge(
+							farmaceut_filteri_odabrani_nazivi( $farmaceut_spol['pojmovi'], $farmaceut_odabrani_atributi['spol'] ?? array() ),
+							farmaceut_filteri_odabrani_nazivi( $farmaceut_dob['pojmovi'], $farmaceut_odabrani_atributi['dob'] ?? array() )
+						)
+					);
+					?>
 				</span>
 				<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 			</summary>
@@ -169,7 +179,17 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 		<summary class="filter-skupina__zaglavlje">
 			<span class="filter-skupina__tekst">
 				<span class="filter-skupina__naslov"><?php esc_html_e( 'Cijena', 'farmaceut' ); ?></span>
-				<span class="filter-skupina__sazetak"><?php esc_html_e( 'Odaberi raspon cijene', 'farmaceut' ); ?></span>
+				<?php
+				$farmaceut_cijena_odabrano = array();
+				if ( null !== $farmaceut_filteri['cijena_od'] || null !== $farmaceut_filteri['cijena_do'] ) {
+					$farmaceut_cijena_odabrano[] = trim( ( null !== $farmaceut_filteri['cijena_od'] ? (string) $farmaceut_filteri['cijena_od'] : '' ) . ' - ' . ( null !== $farmaceut_filteri['cijena_do'] ? (string) $farmaceut_filteri['cijena_do'] : '' ) );
+				}
+				foreach ( $farmaceut_filteri['cijena_raspon'] as $farmaceut_kljuc_raspona ) {
+					$farmaceut_raspon_opis       = Farmaceut_Shop_Filter_Upit::rasponi_cijene()[ $farmaceut_kljuc_raspona ]['oznaka'] ?? $farmaceut_kljuc_raspona;
+					$farmaceut_cijena_odabrano[] = $farmaceut_raspon_opis;
+				}
+				farmaceut_filteri_sazetak_ispis( __( 'Odaberi raspon cijene', 'farmaceut' ), $farmaceut_cijena_odabrano );
+				?>
 			</span>
 			<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 		</summary>
@@ -186,12 +206,12 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 			<div class="filter-cijena__polja">
 				<label>
 					<span><?php esc_html_e( 'Od', 'farmaceut' ); ?></span>
-					<input type="number" name="cijena_od" min="0" step="0.01" value="<?php echo null !== $farmaceut_filteri['cijena_od'] ? esc_attr( (string) $farmaceut_filteri['cijena_od'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) $farmaceut_min ); ?>" data-filter-od inputmode="decimal">
+					<input type="number" name="cijena_od" min="0" step="0.01" value="<?php echo null !== $farmaceut_filteri['cijena_od'] ? esc_attr( (string) $farmaceut_filteri['cijena_od'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) $farmaceut_min ); ?>" data-filter-od inputmode="numeric">
 					<span>€</span>
 				</label>
 				<label>
 					<span><?php esc_html_e( 'Do', 'farmaceut' ); ?></span>
-					<input type="number" name="cijena_do" min="0" step="0.01" value="<?php echo null !== $farmaceut_filteri['cijena_do'] ? esc_attr( (string) $farmaceut_filteri['cijena_do'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) $farmaceut_max ); ?>" data-filter-do inputmode="decimal">
+					<input type="number" name="cijena_do" min="0" step="0.01" value="<?php echo null !== $farmaceut_filteri['cijena_do'] ? esc_attr( (string) $farmaceut_filteri['cijena_do'] ) : ''; ?>" placeholder="<?php echo esc_attr( (string) $farmaceut_max ); ?>" data-filter-do inputmode="numeric">
 					<span>€</span>
 				</label>
 			</div>
@@ -226,7 +246,10 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 			<summary class="filter-skupina__zaglavlje">
 				<span class="filter-skupina__tekst">
 					<span class="filter-skupina__naslov"><?php esc_html_e( 'Ocjena', 'farmaceut' ); ?></span>
-					<span class="filter-skupina__sazetak"><?php esc_html_e( '5 ★, 4 ★ i više, 3 ★ i više...', 'farmaceut' ); ?></span>
+					<?php
+					$farmaceut_ocjena_odabrano = ! empty( $farmaceut_filteri['ocjena'] ) ? array( Farmaceut_Shop_Filter_Upit::oznaka_ocjene( (int) $farmaceut_filteri['ocjena'] ) ) : array();
+					farmaceut_filteri_sazetak_ispis( __( '5 ★, 4 ★ i više, 3 ★ i više...', 'farmaceut' ), $farmaceut_ocjena_odabrano );
+					?>
 				</span>
 				<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 			</summary>
@@ -259,5 +282,6 @@ $farmaceut_odabrani_atributi = $farmaceut_filteri['atribut'] ?? array();
 	foreach ( $farmaceut_atributi as $farmaceut_slug => $farmaceut_atribut ) {
 		farmaceut_filteri_skupina_atributa( (string) $farmaceut_slug, $farmaceut_atribut, $farmaceut_odabrani_atributi[ $farmaceut_slug ] ?? array() );
 	}
+	unset( $GLOBALS['farmaceut_filteri_mobilni'] );
 	?>
 </div>

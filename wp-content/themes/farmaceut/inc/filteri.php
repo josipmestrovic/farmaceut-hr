@@ -199,8 +199,83 @@ function farmaceut_filteri_placeholder( string $slug ): string {
  *
  * @param string $slug Group slug.
  */
-function farmaceut_filteri_otvoreno( string $slug ): bool {
+function farmaceut_filteri_otvoreno( string $slug, bool $mobilni = false ): bool {
+	if ( $mobilni ) {
+		return false;
+	}
+
 	return in_array( $slug, array( 'kategorija', 'zdravstveni-cilj', 'zdravstveni_cilj', 'cilj' ), true );
+}
+
+/**
+ * Ispisuje sažetak skupine: placeholder ili odabrane vrijednosti.
+ *
+ * @param string   $placeholder Placeholder when nothing is selected.
+ * @param string[] $odabrani    Selected labels.
+ */
+function farmaceut_filteri_sazetak_ispis( string $placeholder, array $odabrani ): void {
+	$odabrani = array_values( array_filter( array_map( 'strval', $odabrani ) ) );
+	// translators: %d: selected option count.
+	$predlozak = esc_attr__( 'Odabrano (%d):', 'farmaceut' );
+	if ( ! $odabrani ) {
+		echo '<span class="filter-skupina__sazetak" data-filter-sazetak data-filter-placeholder="' . esc_attr( $placeholder ) . '" data-filter-odabrano="' . esc_attr( $predlozak ) . '">' . esc_html( $placeholder ) . '</span>';
+		return;
+	}
+	?>
+	<span class="filter-skupina__sazetak filter-skupina__sazetak--odabrano" data-filter-sazetak data-filter-placeholder="<?php echo esc_attr( $placeholder ); ?>" data-filter-odabrano="<?php echo esc_attr( $predlozak ); ?>">
+		<span class="filter-skupina__odabrano">
+			<?php
+			echo esc_html(
+				sprintf(
+					/* translators: %d: selected option count. */
+					__( 'Odabrano (%d):', 'farmaceut' ),
+					count( $odabrani )
+				)
+			);
+			?>
+		</span>
+		<span class="filter-skupina__vrijednosti"><?php echo esc_html( implode( ', ', $odabrani ) ); ?></span>
+	</span>
+	<?php
+}
+
+/**
+ * Nazivi odabranih kategorija iz stabla.
+ *
+ * @param array<int, array<string, mixed>> $cvorovi  Category tree.
+ * @param string[]                         $odabrani Selected slugs.
+ * @return string[]
+ */
+function farmaceut_filteri_odabrani_nazivi_stabla( array $cvorovi, array $odabrani ): array {
+	$nazivi = array();
+	foreach ( $cvorovi as $cvor ) {
+		if ( in_array( (string) $cvor['slug'], $odabrani, true ) ) {
+			$nazivi[] = (string) $cvor['naziv'];
+		}
+		if ( ! empty( $cvor['djeca'] ) ) {
+			$nazivi = array_merge( $nazivi, farmaceut_filteri_odabrani_nazivi_stabla( $cvor['djeca'], $odabrani ) );
+		}
+	}
+
+	return $nazivi;
+}
+
+/**
+ * Nazivi odabranih pojmova.
+ *
+ * @param array<int, array<string, mixed>> $pojmovi  Terms.
+ * @param string[]                         $odabrani Selected slugs.
+ * @return string[]
+ */
+function farmaceut_filteri_odabrani_nazivi( array $pojmovi, array $odabrani ): array {
+	$nazivi = array();
+	foreach ( $pojmovi as $pojam ) {
+		if ( in_array( (string) ( $pojam['slug'] ?? '' ), $odabrani, true ) ) {
+			$nazivi[] = (string) ( $pojam['naziv'] ?? $pojam['slug'] );
+		}
+	}
+
+	return $nazivi;
 }
 
 /**
@@ -332,11 +407,11 @@ function farmaceut_filteri_vise( int $broj ): void {
 function farmaceut_filteri_skupina_atributa( string $slug, array $atribut, array $odabrani ): void {
 	$pojmovi = $atribut['pojmovi'] ?? array();
 	?>
-	<details class="filter-skupina" <?php echo farmaceut_filteri_otvoreno( $slug ) ? 'open' : ''; ?> data-filter-skupina>
+	<details class="filter-skupina" <?php echo farmaceut_filteri_otvoreno( $slug, ! empty( $GLOBALS['farmaceut_filteri_mobilni'] ) ) ? 'open' : ''; ?> data-filter-skupina>
 		<summary class="filter-skupina__zaglavlje">
 			<span class="filter-skupina__tekst">
 				<span class="filter-skupina__naslov"><?php echo esc_html( (string) $atribut['naziv'] ); ?></span>
-				<span class="filter-skupina__sazetak"><?php echo esc_html( farmaceut_filteri_sazetak( $slug ) ); ?></span>
+				<?php farmaceut_filteri_sazetak_ispis( farmaceut_filteri_sazetak( $slug ), farmaceut_filteri_odabrani_nazivi( $pojmovi, $odabrani ) ); ?>
 			</span>
 			<?php farmaceut_ikona( 'chevron-down.svg', 18, 18 ); ?>
 		</summary>
